@@ -1,0 +1,45 @@
+name: Test Exam Generator
+
+on: [push, workflow_dispatch]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run exam generator
+        run: python exam_generator.py
+
+      - name: Verify generated files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+
+          exam = Path("exam.txt").read_text()
+          answers = Path("answer_key.txt").read_text()
+          lines = answers.splitlines()[2:]
+
+          assert len(lines) == 12
+          counts = Counter(
+              line.split(". ", 1)[1][0]
+              for line in lines
+          )
+          assert counts == dict.fromkeys("ABCD", 3)
+          assert "ENGLISH LANGUAGE EXAM" in exam
+
+          print("All checks passed successfully.")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Generated-English-Exam
+          path: |
+            exam.txt
+            answer_key.txt
