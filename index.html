@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Exam Generator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#102a43;color:white;padding:32px 20px;text-align:center}
+header h1{margin:0 0 12px}
+main{max-width:950px;margin:24px auto;padding:16px}
+.panel{background:white;padding:24px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 15px #0001}
+label{display:block;font-weight:bold;margin:15px 0 8px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+textarea{min-height:100px;direction:ltr}
+button{background:#1769aa;color:white;border:0;padding:14px 18px;border-radius:8px;font-size:16px;cursor:pointer;margin:6px 0}
+button:hover{background:#104e80}
+.secondary{background:#475569}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+#exam,#key{direction:ltr;text-align:left}
+.question{margin:18px 0;break-inside:avoid}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.exam-title{text-align:center}
+.meta{border-bottom:2px solid #222;padding-bottom:15px;line-height:2}
+footer{text-align:center;color:#64748b;padding:20px}
+@media print{
+body{background:white;color:black}
+header,.controls,footer{display:none!important}
+main{margin:0;padding:0;max-width:none}
+.panel{box-shadow:none;padding:0}
+body.print-exam #key{display:none}
+body.print-key #exam{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>English Exam Generator</h1>
+<div>منصة إنشاء اختبارات اللغة الإنجليزية</div>
+</header>
+<main>
+<section class="panel controls">
+<h2>إعداد الاختبار</h2>
+<label>اسم المدرسة</label>
+<input id="school" placeholder="School name">
+<label>عنوان الاختبار</label>
+<input id="title" value="English Language Exam">
+<div class="grid">
+<div>
+<label>عدد الأسئلة</label>
+<input id="count" type="number" min="1" value="20">
+</div>
+<div>
+<label>نموذج الاختبار</label>
+<select id="model">
+<option>A</option>
+<option>B</option>
+<option>C</option>
+<option>D</option>
+</select>
+</div>
+<div>
+<label>توزيع الإجابات</label>
+<select id="distribution">
+<option value="ordered">A B C D</option>
+<option value="balanced">متوازن عشوائياً</option>
+</select>
+</div>
+<div>
+<label>نوع الأسئلة</label>
+<select id="category">
+<option value="all">جميع الأقسام</option>
+<option value="grammar">القواعد</option>
+<option value="vocabulary">المفردات</option>
+<option value="spelling">الإملاء</option>
+<option value="custom">أسئلتي الخاصة</option>
+</select>
+</div>
+</div>
+<button onclick="generate()">إنشاء الاختبار</button>
+<button class="secondary" onclick="printPart('exam')">طباعة الاختبار / PDF</button>
+<button class="secondary" onclick="printPart('key')">طباعة نموذج الإجابة</button>
+<button class="secondary" onclick="downloadExam()">تحميل الاختبار TXT</button>
+<p id="status" role="status"></p>
+</section>
+
+<section class="panel controls">
+<h2>إضافة أسئلة خاصة</h2>
+<p>اكتب كل سؤال في سطر مستقل، وافصل بين السؤال والإجابة الصحيحة والخيارات الثلاثة بعلامة |</p>
+<textarea id="custom" placeholder="She ___ happy.|is|are|am|be"></textarea>
+<button onclick="addQuestions()">إضافة إلى بنك الأسئلة</button>
+<p id="bankInfo"></p>
+</section>
+
+<section class="panel" id="exam"></section>
+<section class="panel" id="key"></section>
+</main>
+<footer>English Exam Generator — MIT License</footer>
+
+<script>
+const bank=[
+["grammar","She ___ to school every day.","goes","go","going","gone"],
+["grammar","They ___ playing football now.","are","is","am","be"],
+["grammar","I ___ my homework yesterday.","finished","finish","finishes","finishing"],
+["grammar","He has ___ apple.","an","a","many","two"],
+["grammar","We ___ English every Monday.","study","studies","studying","studied"],
+["grammar","There ___ five books.","are","is","am","was"],
+["grammar","My brother is taller ___ me.","than","then","that","to"],
+["grammar","She can ___ very well.","swim","swims","swimming","swam"],
+["grammar","He ___ television last night.","watched","watch","watches","watching"],
+["grammar","How ___ water do you need?","much","many","long","often"],
+["grammar","If it rains, we ___ stay home.","will","was","has","are"],
+["grammar","She has ___ her lunch.","eaten","eat","eats","eating"],
+["grammar","This book belongs to me. It is ___.","mine","my","me","I"],
+["grammar","The letter was ___ yesterday.","sent","send","sending","sends"],
+["grammar","I have lived here ___ 2020.","since","for","at","on"],
+["vocabulary","The opposite of hot is ___.","cold","warm","big","fast"],
+["vocabulary","The opposite of expensive is ___.","cheap","large","tall","heavy"],
+["vocabulary","A doctor usually works in a ___.","hospital","farm","garage","stadium"],
+["vocabulary","A person who teaches is a ___.","teacher","pilot","driver","farmer"],
+["vocabulary","We use a ___ to tell the time.","clock","chair","plate","shoe"],
+["vocabulary","The opposite of early is ___.","late","small","short","clean"],
+["vocabulary","A place to borrow books is a ___.","library","bakery","airport","factory"],
+["vocabulary","The plural of child is ___.","children","childs","childes","child"],
+["vocabulary","A synonym of happy is ___.","glad","sad","angry","tired"],
+["vocabulary","The opposite of difficult is ___.","easy","hard","slow","dark"],
+["spelling","Choose the correct spelling.","beautiful","beautifull","beutiful","beauteful"],
+["spelling","Choose the correct spelling.","computer","computar","combuter","computor"],
+["spelling","Choose the correct spelling.","vegetables","vegetabels","vegatables","vegitables"],
+["spelling","Choose the correct spelling.","airport","airbort","airpot","aerport"],
+["spelling","Choose the correct spelling.","because","becaus","becouse","becuase"],
+["spelling","Choose the correct spelling.","Wednesday","Wensday","Wednesdey","Wednsday"],
+["spelling","Choose the correct spelling.","language","langauge","languege","languge"],
+["spelling","Choose the correct spelling.","different","diffrent","diferent","differant"],
+["spelling","Choose the correct spelling.","friend","freind","frend","friand"],
+["spelling","Choose the correct spelling.","school","shcool","scool","schoole"]
+];
+
+const $=id=>document.getElementById(id);
+let generated=false;
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function shuffle(items){
+const a=[...items];
+for(let i=a.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+function addQuestions(){
+const lines=$("custom").value.split("\n").filter(x=>x.trim());
+let added=0;
+for(const line of lines){
+const parts=line.split("|").map(x=>x.trim());
+if(parts.length===5&&parts.every(Boolean)&&new Set(parts.slice(1)).size===4){
+bank.push(["custom",...parts]);
+added++;
+}
+}
+$("bankInfo").textContent="تمت إضافة "+added+" من "+lines.length+" سؤال. إجمالي البنك: "+bank.length;
+if(added===lines.length)$("custom").value="";
+}
+
+function generate(){
+const category=$("category").value;
+const pool=bank.filter(q=>category==="all"||q[0]===category);
+const count=Number($("count").value);
+
+if(!Number.isInteger(count)||count<1||count>pool.length){
+$("status").textContent="عدد الأسئلة المتاحة في القسم: "+pool.length;
+return;
+}
+
+const questions=shuffle(pool).slice(0,count);
+let positions=Array.from({length:count},(_,i)=>i%4);
+if($("distribution").value==="balanced")positions=shuffle(positions);
+
+const letters="ABCD";
+let exam='<h2 class="exam-title">'+escapeHTML($("title").value)+'</h2>';
+exam+='<div class="meta">'+escapeHTML($("school").value)+'<br>Student name: ____________________<br>Class: __________ &nbsp; Model: '+$("model").value+'<br>Score: _____ / '+count+'</div>';
+exam+='<h3>Choose the correct answer:</h3>';
+let key='<h2>Answer Key - Model '+$("model").value+'</h2>';
+let totals=[0,0,0,0];
+
+questions.forEach((q,i)=>{
+const pos=positions[i];
+const options=shuffle(q.slice(3));
+options.splice(pos,0,q[2]);
+totals[pos]++;
+
+exam+='<div class="question"><strong>'+(i+1)+'. '+escapeHTML(q[1])+'</strong><div class="options">';
+options.forEach((option,j)=>{
+exam+='<div>'+letters[j]+'. '+escapeHTML(option)+'</div>';
+});
+exam+='</div></div>';
+
+key+='<p>'+(i+1)+'. '+letters[pos]+' — '+escapeHTML(q[2])+'</p>';
+});
+
+key+='<hr><p>'+totals.map((n,i)=>letters[i]+': '+n).join(' | ')+'</p>';
+$("exam").innerHTML=exam;
+$("key").innerHTML=key;
+$("status").textContent="تم إنشاء الاختبار بنجاح: "+count+" سؤال.";
+generated=true;
+}
+
+function printPart(part){
+if(!generated){alert("أنشئ الاختبار أولاً");return;}
+document.body.classList.remove("print-exam","print-key");
+document.body.classList.add("print-"+part);
+window.print();
+}
+
+function downloadExam(){
+if(!generated){alert("أنشئ الاختبار أولاً");return;}
+const blob=new Blob([$("exam").innerText],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="English-Exam.txt";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("bankInfo").textContent="إجمالي بنك الأسئلة: "+bank.length;
+generate();
+</script>
+</body>
+</html>
