@@ -1,6 +1,6 @@
 // Scope by deployment path so other independent projects on the same Pages host are left alone.
 const prefix = 'eth-v7:' + self.registration.scope + ':'
-const version = prefix + 'beta1.1'
+const version = prefix + 'beta1.2'
 const files = [
   './',
   './?student',

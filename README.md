@@ -1,31 +1,33 @@
-# English Teacher Hub 6 beta
+# English Teacher Hub · V7.0.0-beta.1
 
-English assessments for grades 1–12. The existing v5.1 question bank, exam editor and exports are included. The bank contains repeated template items and needs grade and curriculum review. Use a pilot class before relying on scores.
+**Next Generation Interactive Learning Edition**
 
-## Publish on the existing site
+Build an English assessment, create a game from the same material or give learners a bilingual practice space. The app runs from static files. There are no user accounts, ads, subscriptions, analytics services, API keys or paid inference calls.
 
-Unzip and upload the files at the repository root. Preserve LICENSE, history and the existing .github folder. This is a static site. No package install is needed for GitHub Pages. Check for V6 BETA and Classroom. Keep a backup of your existing files. For Windows, separately replace .github/workflows/windows-desktop.yml with the companion workflow and run Build Windows Desktop on main. The workflow builds an unsigned x64 installer and has not been run for this beta. The old workflow omits the PDF reader.
+![Teacher workspace with a grade library](docs/screens/library.png)
 
-## A first class
+## Run locally
 
-1. Open Grade 9, Exam Studio, All categories, 40 questions. Generate, check the questions and export the paper and answer key. Choose Use in class, then Use current exam. This creates a frozen activity. Later changes to the exam require a new activity.
-2. Under Classroom download the student task JSON and share it with the student link. Students open the link on mobile, choose the file, enter an assigned code, complete the questions and send back the downloaded response JSON. The student view supports installation from compatible browsers served over HTTPS. Open online before attempting offline use. The voice engine can require connectivity.
-3. Choose the matching activity before importing one or more responses. A repeated code is rejected. Remove an earlier response under Analytics before accepting a replacement. Codes are case insensitive.
-4. For paper, use Scanner and download the blank PNG. Print portrait on A4 without cropping. Up to 40 questions. Keep pages flat and evenly lit. Upload a clear upright photo with all squares visible. Tap the centers clockwise starting at the top left. Check all responses, confirm the activity code visually and enter the student code. Orange marks require a decision. A blank scores zero. Poor lighting, folds and inaccurate taps can cause errors even on green marks. Verify against the original paper.
-5. Analytics exports a real XLSX with Scores and Questions sheets. Protect these files. Paper and returned JSON results share a gradebook.
+With Node 24, run `npm start` in this directory and open [the teacher workspace](http://127.0.0.1:8137/), [student assignments](http://127.0.0.1:8137/?student) or [Kids Zone](http://127.0.0.1:8137/?kids). No package installation is required for these pages. Opening index.html directly in a browser can block module imports. The standalone [Arabic generator](generator.html) and Python CLI remain available.
 
-## Source Lab and Listening
+For a family tablet, open the site over HTTPS, let installation finish, test reopening offline, then use the browser's **Install** or **Add to Home Screen** action. See [installation, Windows packaging and reproducible checks](docs/INSTALL.md).
 
-Use a selectable-text PDF or TXT file. Extraction is local, limited to 16 MB, 100 pages and 60,000 characters. No OCR. Review extraction and edit drafts. Offline generation removes words from sentences and uses other words as distractors. Check every item for ambiguity. For a listening activity replace the sample script and its question, edit the choices and select the correct radio. Use reviewed questions, then Use in class. Generate new exam replaces the current lesson. Playback uses English speech synthesis on the device and may depend on platform services. The script is inside the student task. This is for practice.
+## What you can use
 
-## Optional AI on the teacher PC
+- **Exam Studio** builds papers and keys with local pictures and cropped uploads. KG and grades 1–12 have illustrated practice. Export PDF and DOCX, print, save, present flashcards or turn questions into a game.
+- **Source Lab and Listening** extract selectable PDF or TXT text, draft gap fills locally, and support manual review. Listening uses installed voices. Optional browser recording provides a local replay.
+- **Classroom** exchanges offline files. Grade student responses, check A4 answer sheets and export a two-sheet workbook. Keep the same teacher browser profile.
+- **Game Creator** turns clues, words, pictures or edited exam questions into four practice formats. Portable teacher files include solutions.
+- **Kids Zone** offers ten worlds and [100 activities](docs/ACTIVITIES.md) using 15 modes, English and Arabic navigation, keyboard and touch play, handwriting guides and local practice suggestions. Parents can export or reset progress.
+- **The bank** retains all 6,048 V6 rows. There are 2,042 new illustrated grade assignments, with 862 distinct picture and prompt combinations across grades. [Grade counts and editorial caveats](docs/CONTENT.md) explain repeated material.
+- **The picture library** contains 1,163 selected Twemoji illustrations and three original teaching diagrams. [Manifest](assets/manifest.json) · [Credits and licenses](docs/LICENSES.md)
 
-Use Node 24. Supply OPENAI_API_KEY and OPENAI_MODEL as private environment variables in the local server process only. Select a Responses-compatible text model available to your API project. Never commit credentials or paste them into the hosted page. Run node server.mjs in the unpacked folder. Open http://127.0.0.1:8137/ and use Source Lab. Only the explicit AI action sends the selected grade and up to 12,000 characters to OpenAI after confirmation. API charges may apply. Remove personal data first. If the provider returns invalid JSON, use manual editing or retry. The key and AI service are not bundled. The static site and installer support local drafts. The local server uses its own browser storage. Return responses on the same teacher device and origin used to create the activity.
+![Kids Zone with ten worlds](docs/screens/worlds.png)
 
-## Data and tests
+## Before using with a class
 
-No live sync, authentication or tamper resistance. Avoid names and personal information. Share task files only, never student data in GitHub. Class keys and results are stored in localStorage. Clearing site data loses activities. Keep a private backup of original responses and export scores. Photos stay in memory. Student files omit the answer key. Scripts and questions can be inspected. Use supervised review for formal grading.
+This is a review build. Back up returned responses and exported material before upgrades. Existing `eth5` exams and `eth.classes` activities remain on their original origin and profile. The paid V6 drafting route has been removed. No official curriculum mapping, pronunciation assessment or handwriting recognition is claimed. Review every paper and pilot the scanner before relying on marks. Files do not authenticate the learner and the child screen is a navigation aid. Supervise shared devices.
 
-Run npm test. For the Node-based integration harness install @napi-rs/canvas@0.1.100 with npm install --no-save and run npm run integration. It uses mock DOM elements and a generated image, and writes test-results.xlsx. Do not publish test output. Browser and physical device checks are still needed.
+[Teacher and family guide](docs/GUIDE.md) · [Actual screenshots](docs/VERIFY.md) · [Architecture and cost](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md)
 
-PDF.js 5.6.205 by Mozilla contributors is distributed in reader.js and worker.js under Apache 2.0. See PDFJS-LICENSE.txt. Existing application code remains under the repository MIT license.
+Original code remains under [MIT](LICENSE). Twemoji graphics © Twitter and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), optimized and resized. Preserve attribution on shared materials.

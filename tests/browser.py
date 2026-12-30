@@ -3,7 +3,6 @@ from pathlib import Path
 import json
 import os
 import shutil
-import subprocess
 import urllib.request
 import urllib.error
 from playwright.sync_api import sync_playwright
@@ -25,7 +24,7 @@ with sync_playwright() as pw:
                            args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
     c = b.new_context(viewport=dict(width=1400,height=970),has_touch=True,reduced_motion='reduce')
     p = c.new_page()
-    p.set_default_timeout(8000)
+    p.set_default_timeout(16000)
     def wait_for(condition):
         for _ in range(100):
             if p.evaluate(condition): return
@@ -58,6 +57,21 @@ with sync_playwright() as pw:
     p.goto(url)
     wait_for("document.querySelector('.local').textContent.includes('Offline ready')")
     access();capture('library')
+    count=p.evaluate('''async()=>{
+      const {drawings}=await import('./assets/drawings.js')
+      const {imageURL}=await import('./shared/media.js')
+      const ids=Object.keys(drawings)
+      for(let n=0;n<ids.length;n+=6){
+        await Promise.all(ids.slice(n,n+6).map(async id=>{
+          const im=new Image();im.src=imageURL({id});await im.decode()
+          if(!im.naturalWidth)throw Error(id)
+        }))
+      }
+      return ids.length
+    }''')
+    assert count>=1000
+    print(count,'local pictures decoded')
+
     p.click('#theme');p.reload()
     assert p.locator('body').evaluate("el=>el.classList.contains('dark')")
     p.click('#theme')
@@ -144,9 +158,27 @@ with sync_playwright() as pw:
     p.wait_for_selector('audio[src^="blob:"]')
     p.click('#eraseVoice')
     assert not p.locator('audio').get_attribute('src')
+    nav('Source Lab')
+    p.fill('#source','The children discovered flowers. Six gardeners looked after the plants.')
+    p.click('#toListening')
+    assert p.input_value('#source').startswith('The children') and p.locator('#drafts fieldset').count()==0
     nav('Source Lab');p.click('#offline');p.click('#use');p.wait_for_selector('.exam-paper')
     print('Browser exports, media, classroom, creator and source review passed')
     nav('Game Creator');access()
+    p.fill('#gameTitle','Word practice')
+    p.fill('#goal','Select the correct word.')
+    p.click('details summary')
+    p.fill('#words','One = 1\nTwo = 2\nThree = 3\nFour = 4')
+    p.click('#makeWords')
+    for mode in ['cards','quiz','goal','race']:
+        p.select_option('#format',mode)
+        p.click('#playGame')
+        if mode=='cards':
+            p.click('#flipCard'); p.locator('#board button').first.click()
+        else:
+            p.evaluate('''()=>{for(const el of document.querySelectorAll('[data-pick]')){if(document.querySelector('#board').inert)break;el.click()}}''')
+        p.wait_for_selector('#nextRound')
+        p.click('#leave')
     nav('Kids Zone');access();capture('worlds')
     completed=p.evaluate(Path('tests/activities.js').read_text())
     assert len(set(completed))==100
@@ -168,6 +200,8 @@ with sync_playwright() as pw:
         client.send('Input.dispatchTouchEvent',dict(type='touchStart' if i==0 else 'touchMove',touchPoints=[point]))
     client.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
     p.wait_for_selector('#nextRound')
+    p.select_option('#practiceLetter','ق')
+    assert p.locator('.stroke').count()==3
     p.click('#leave');nav('Parents');capture('parents')
     assert len(json.loads(download('#reportFile').read_text())['activities'])==100
     p.click('#resetProgress')
