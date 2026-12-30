@@ -17,9 +17,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path desktop-stage -Force | Out-Null
-          Copy-Item index.html,style.css,app.js,bank.js,engine.js,pdf.js desktop-stage/
+          Copy-Item index.html,style.css,app.js,bank.js,engine.js,pdf.js,reader.js,worker.js,student.webmanifest,icon192.png,icon512.png,PDFJS-LICENSE.txt desktop-stage/
           @'
-          {"name":"english-teacher-hub-desktop","version":"5.1.0","description":"Offline English assessment workspace","author":"English Teacher Hub contributors","license":"MIT","main":"main.cjs","scripts":{"dist":"electron-builder --win nsis --x64"},"devDependencies":{"electron":"39.2.7","electron-builder":"26.0.12"},"build":{"appId":"org.englishteacherhub.desktop","productName":"English Teacher Hub","files":["*.js","*.cjs","*.html","*.css","package.json"],"win":{"target":"nsis","artifactName":"English-Teacher-Hub-Setup-${version}.${ext}"},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true,"createDesktopShortcut":true}}}
+          {"name":"english-teacher-hub-desktop","version":"6.0.0-beta.1","description":"Offline English assessment workspace","author":"English Teacher Hub contributors","license":"MIT","main":"main.cjs","scripts":{"dist":"electron-builder --win nsis --x64"},"devDependencies":{"electron":"39.2.7","electron-builder":"26.0.12"},"build":{"appId":"org.englishteacherhub.desktop","productName":"English Teacher Hub","files":["*.js","*.cjs","*.html","*.css","*.txt","*.png","*.webmanifest","package.json"],"win":{"target":"nsis","artifactName":"English-Teacher-Hub-Setup-${version}.${ext}"},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true,"createDesktopShortcut":true}}}
           '@ | Set-Content desktop-stage/package.json -Encoding utf8
           @'
           const {app,BrowserWindow,session,shell,Menu}=require('electron');
