@@ -551,3 +551,5 @@ body:not(.dark) #theme svg + svg,
     break-inside: avoid;
   }
 }
+dialog.panel{width:min(640px,96vw);margin:auto;max-height:90vh;color:var(--ink)}dialog::backdrop{background:#14132c77}.picker h2{margin-inline-end:auto}.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.thumbs button{min-width:0;padding:6px;font-size:12px}.thumbs img{height:38px;max-width:100%;display:block;margin:0 auto 4px}.thumbs span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.picker [role=alert]{color:var(--accent)}.editorline input[type=text]{width:0;flex:1}.editrow textarea{min-height:68px}.toolbar button{overflow-wrap:anywhere}.panel button:hover{border-color:var(--accent)}
+.cards{font-size:clamp(20px,3vw,42px);text-align:center;width:min(1000px,95vw)!important}.cards h2{font-size:inherit}.cards img{margin:20px auto;height:23vh!important}.cards .toolbar{justify-content:center}.cards .reveal{color:var(--accent);font-weight:800}.paper .question button{font-size:12px;padding:4px 8px;border:1px solid #adb5ce;float:right;background:#fff;color:#5945c7}.paper .question button:hover{background:#ebe8ff}.paper .question{display:flow-root}

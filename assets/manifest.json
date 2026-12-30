@@ -10465,5 +10465,32 @@
     "source": "https://github.com/jdecked/twemoji/blob/v15.0.0/assets/svg/1f1ff-1f1fc.svg",
     "license": "CC-BY-4.0",
     "attribution": "Twemoji graphics © Twitter and contributors, optimized by @twemoji/svg 15.0.0. https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "classroom",
+    "label": "A red ball under a wooden desk, two books on top, a chair to the right and a board behind them.",
+    "category": "Scenes and diagrams",
+    "author": "English Teacher Hub contributors",
+    "source": "shared/scenes.js",
+    "license": "MIT",
+    "attribution": "English Teacher Hub contributors, see LICENSE"
+  },
+  {
+    "id": "cycle",
+    "label": "Three panels show a seed in soil, a green shoot and a flowering plant from left to right.",
+    "category": "Scenes and diagrams",
+    "author": "English Teacher Hub contributors",
+    "source": "shared/scenes.js",
+    "license": "MIT",
+    "attribution": "English Teacher Hub contributors, see LICENSE"
+  },
+  {
+    "id": "chart",
+    "label": "Books borrowed. Monday 12, Tuesday 20, Wednesday 16.",
+    "category": "Scenes and diagrams",
+    "author": "English Teacher Hub contributors",
+    "source": "shared/scenes.js",
+    "license": "MIT",
+    "attribution": "English Teacher Hub contributors, see LICENSE"
   }
 ]

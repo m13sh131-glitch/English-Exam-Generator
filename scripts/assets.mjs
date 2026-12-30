@@ -1,3 +1,4 @@
+import { scenes } from '../shared/scenes.js'
 import { readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 const read = (name) => readFileSync('node_modules/' + name, 'utf8')
 const subjects = JSON.parse(read('emojibase-data/en/data.json'))
@@ -95,15 +96,27 @@ for (const { emoji, label, hexcode, subgroup: i, version } of subjects) {
       'Twemoji graphics © Twitter and contributors, optimized by @twemoji/svg 15.0.0. https://creativecommons.org/licenses/by/4.0/',
   })
 }
+for (const [id, [label, svg]] of Object.entries(scenes)) {
+  catalog[id] = [label, 'Scenes and diagrams']
+  drawings[id] = svg
+  manifest.push({
+    id,
+    label,
+    category: 'Scenes and diagrams',
+    author: 'English Teacher Hub contributors',
+    source: 'shared/scenes.js',
+    license: 'MIT',
+    attribution: 'English Teacher Hub contributors, see LICENSE',
+  })
+}
 writeFileSync('assets/manifest.json', JSON.stringify(manifest, null, 2) + '\n')
 for (const [name, data] of Object.entries({ catalog, drawings }))
   writeFileSync('assets/' + name + '.js', 'export const ' + name + ' = ' + JSON.stringify(data) + '\n')
 console.log(manifest.length, 'illustrations', new Set(manifest.map((a) => a.label)).size, 'labels')
 const icons = {}
-for (const name of 'library book-open book-open-check file-pen-line files folder-open book-marked layers headphones graduation-cap scan-line chart-no-axes-column gamepad-2 users circle-help moon sun arrow-right arrow-up-right chevron-right check cloud-off monitor play volume-2 volume-x rotate-ccw house star earth languages settings pencil ruler plus palette shapes puzzle image upload save download printer menu x presentation school notebook-pen flask-conical trophy sparkles mic search panel-left user-round clipboard-list check-check undo-2 expand'
-  .replace('', '')
-  .replace('mic', 'mic')
-  .split(' ')) {
+for (const name of 'library book-open book-open-check file-pen-line files folder-open book-marked layers headphones graduation-cap scan-line chart-no-axes-column gamepad-2 users circle-help moon sun arrow-right arrow-up-right chevron-right check cloud-off monitor play volume-2 volume-x rotate-ccw house star earth languages settings pencil ruler plus palette shapes puzzle image upload save download printer menu x presentation school notebook-pen flask-conical trophy sparkles mic search panel-left user-round clipboard-list check-check undo-2 expand'.split(
+  ' ',
+)) {
   const svg = read('lucide-static/icons/' + name + '.svg')
   icons[name] = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.indexOf('</svg>')).trim()
 }
