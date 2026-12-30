@@ -814,7 +814,7 @@ add(
   'Arabic strokes|تتبع العربية',
   'trace',
   'Begin at the dot. Follow each arrow.|ابدأ من النقطة واتبع الأسهم.',
-  'ا ب ت ث د ر ز س ش ن و ي'.split(' ').map((prompt) => ({ prompt })),
+  letters.map((prompt) => ({ prompt })),
 )
 order(
   9,

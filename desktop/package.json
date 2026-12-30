@@ -1,0 +1,56 @@
+{
+  "name": "english-teacher-hub-desktop",
+  "version": "7.0.0-beta.1",
+  "description": "Offline English assessment and practice workspace",
+  "author": "English Teacher Hub contributors",
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": {
+    "win": "electron-builder --win nsis --x64 --publish never",
+    "linux": "electron-builder --linux AppImage --publish never",
+    "mac": "electron-builder --mac zip --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "org.englishteacherhub.desktop",
+    "productName": "English Teacher Hub",
+    "files": [
+      "*.js",
+      "*.cjs",
+      "*.html",
+      "*.css",
+      "*.txt",
+      "*.png",
+      "*.webmanifest",
+      "package.json",
+      "LICENSE",
+      "assets/**/*",
+      "teacher/**/*",
+      "kids/**/*",
+      "student/**/*",
+      "shared/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "English-Teacher-Hub-Setup-${version}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "identity": null
+    }
+  },
+  "overrides": {
+    "tar@7": "8.2.3",
+    "semver@7": "7.8.6",
+    "minimatch@9": "11.0.31",
+    "minimatch@10": "11.0.31"
+  }
+}

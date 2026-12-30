@@ -34,7 +34,9 @@ export function makePDF(items, meta, key = false, images = []) {
     cmd = [],
     y = 0
   const text = (x, y, s, size = 10, b = false) =>
-    cmd.push(`BT /${b ? 'F2' : 'F1'} ${size} Tf 1 0 0 1 ${x} ${y} Tm (${esc(s)}) Tj ET`)
+    cmd.push(
+      `BT /${b ? 'F2' : 'F1'} ${Math.min(size, (y === 793 ? 414 : 510) / Math.max(1, ascii(s).length)).toFixed(2)} Tf 1 0 0 1 ${x} ${y} Tm (${esc(s)}) Tj ET`,
+    )
   const line = (x, y, x2, y2) => cmd.push(`${x} ${y} m ${x2} ${y2} l S`)
   const rect = (x, y, w, h) => cmd.push(`${x} ${y} ${w} ${h} re S`)
   function start() {
@@ -79,15 +81,15 @@ export function makePDF(items, meta, key = false, images = []) {
       key
         ? i + 1 + '. ' + 'ABCD'[q.options.indexOf(q.correct)] + ' - ' + q.correct
         : i + 1 + '. ' + q.question,
-      65,
+      50,
     )
     const opts = q.options.map((o, j) => 'ABCD'[j] + '. ' + o)
-    const short = opts.every((o) => ascii(o).length <= 16)
+    const short = opts.every((o) => ascii(o).length <= 13)
     const rows = key ? [] : short ? [opts] : [opts.slice(0, 2), opts.slice(2)]
     const height =
       ih +
       question.length * 12 +
-      rows.reduce((n, r) => n + Math.max(...r.map((o) => wrap(o, short ? 16 : 33).length)) * 11, 0) +
+      rows.reduce((n, r) => n + Math.max(...r.map((o) => wrap(o, short ? 13 : 26).length)) * 11, 0) +
       9
     if (onPage && (y - height < 58 || onPage >= per)) {
       finish()
@@ -98,7 +100,9 @@ export function makePDF(items, meta, key = false, images = []) {
       resources.at(-1).push(i)
       y -= ih - 14
       cmd.push(
-        'q ' +
+        '/Figure << /Alt (' +
+          esc(img.alt) +
+          ') >> BDC q ' +
           (img.width * 0.75).toFixed(2) +
           ' 0 0 ' +
           (img.height * 0.75).toFixed(2) +
@@ -106,7 +110,7 @@ export function makePDF(items, meta, key = false, images = []) {
           y +
           ' cm /I' +
           i +
-          ' Do Q',
+          ' Do Q EMC',
       )
       y -= 14
     }
@@ -115,7 +119,7 @@ export function makePDF(items, meta, key = false, images = []) {
       y -= 12
     }
     for (let r of rows) {
-      let lines = r.map((o) => wrap(o, short ? 16 : 33))
+      let lines = r.map((o) => wrap(o, short ? 13 : 26))
       for (let j = 0; j < lines.length; j++)
         lines[j].forEach((t, k) => text(48 + j * (short ? 127 : 254), y - k * 11, t, 9))
       y -= Math.max(...lines.map((a) => a.length)) * 11

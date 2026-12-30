@@ -1,6 +1,10 @@
 // Guides use a 120 × 120 teaching grid. Each path is one ordered pen stroke.
 const bowl = 'M105 52 Q116 87 62 87 Q10 87 18 52'
 const teeth = 'M106 50 Q110 88 88 72 Q74 90 66 68 Q61 84 52 78 Q51 109 23 101 Q10 95 18 74'
+const jim = 'M32 39 Q43 26 64 38 L92 48 Q26 51 27 86 Q30 114 89 101'
+const sad = 'M59 72 Q96 22 105 56 Q115 80 54 74 Q45 67 45 74 Q44 103 24 98 Q10 94 15 75'
+const ta = 'M22 84 Q82 29 95 62 Q107 88 23 84 M40 16V70'
+const ain = 'M69 26 Q46 12 37 39 Q33 56 59 56 L86 45 Q24 60 31 89 Q36 111 87 98'
 export const guides = {
   A: 'M60 15L22 102 M60 15L98 102 M39 65H81',
   B: 'M30 16V102 M30 16H61C96 16 96 57 61 57H30 M30 57H63C104 57 104 102 63 102H30',
@@ -32,6 +36,22 @@ export const guides = {
   ب: bowl + ' M57 102h5',
   ت: bowl + ' M67 35h5 M48 35h5',
   ث: bowl + ' M57 22h5 M68 36h5 M46 36h5',
+  ج: jim + ' M57 76h5',
+  ح: jim,
+  خ: jim + ' M54 17h5',
+  ذ: 'M62 30 Q115 95 31 82 M55 14h5',
+  ص: sad,
+  ض: sad + ' M82 29h5',
+  ط: ta,
+  ظ: ta + ' M77 31h5',
+  ع: ain,
+  غ: ain + ' M52 10h5',
+  ف: 'M97 65 Q63 60 86 40 Q105 27 102 73 Q100 93 34 88 Q11 87 21 55 M90 18h5',
+  ق: 'M91 63 Q57 56 78 38 Q98 28 95 68 C90 112 11 113 27 64 M92 15h5 M73 15h5',
+  ك: 'M91 15L94 80 Q92 94 38 90 Q15 89 23 61 M60 37L45 49Q70 47 46 66',
+  ل: 'M86 16L89 79C89 110 17 113 29 69',
+  م: 'M63 61C114 69 78 28 66 45Q63 49 63 61Q26 60 35 79L41 106',
+  ه: 'M67 38C120 83 29 103 31 72Q32 50 67 38',
   د: 'M62 30 Q115 95 31 82',
   ر: 'M86 42Q99 82 32 97',
   ز: 'M86 42Q99 82 32 97 M80 24h5',
@@ -41,20 +61,12 @@ export const guides = {
   و: 'M86 62C36 62 70 12 84 46Q101 86 30 101',
   ي: 'M100 38C82 9 57 61 79 62C137 69 3 120 23 54 M62 101h5 M42 101h5',
 }
-export const forms = {
-  ا: 'ا ـا',
-  ب: 'ب بـ ـبـ ـب',
-  ت: 'ت تـ ـتـ ـت',
-  ث: 'ث ثـ ـثـ ـث',
-  د: 'د ـد',
-  ر: 'ر ـر',
-  ز: 'ز ـز',
-  س: 'س سـ ـسـ ـس',
-  ش: 'ش شـ ـشـ ـش',
-  ن: 'ن نـ ـنـ ـن',
-  و: 'و ـو',
-  ي: 'ي يـ ـيـ ـي',
-}
+export const forms = Object.fromEntries(
+  Array.from('ابتثجحخدذرزسشصضطظعغفقكلمنهوي', (c) => [
+    c,
+    'ادذرزو'.includes(c) ? c + ' ـ' + c : c + ' ' + c + 'ـ ـ' + c + 'ـ ـ' + c,
+  ]),
+)
 export function trace(root, char, t, fail, done) {
   const paths = guides[char].split(' M').map((s, i) => (i ? 'M' + s : s))
   root.innerHTML = `<div class="forms" dir="rtl">${forms[char] || char}</div><svg class="pen" viewBox="0 0 120 120" aria-label="${t('Trace|تتبّع')} ${char}" tabindex="0">

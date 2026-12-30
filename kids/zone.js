@@ -92,7 +92,7 @@ export function zone(app, leave, custom) {
  <div class="worlds">${worlds
    .map(([name, pic, color], i) => {
      const count = activities.filter((a) => a.world === i && data[a.id]).length
-     return `<button data-world="${i}" style="--sky:${color}"><span class="island">${art(pic)}</span><b>${t(name)}</b><small>${count === 10 ? '🏆 ' : ''}${count} / 10 ${t('complete|مكتملة')}</small></button>`
+     return `<button data-world="${i}" style="--sky:${color}"><span class="island">${art(pic)}</span><b>${t(name)}</b><small>${count === 10 ? '🏆 ' : ''}<bdi dir="ltr">${count} / 10</bdi> ${t('complete|مكتملة')}</small></button>`
    })
    .join('')}</div>
  <p class="muted">${t('Progress stays on this device. Twemoji © Twitter and contributors, CC BY 4.0.|يُحفظ التقدم على هذا الجهاز. الرسومات من تويتر والمساهمين برخصة CC BY 4.0.')}</p>`)
@@ -125,7 +125,7 @@ export function zone(app, leave, custom) {
      const p = data[g.id],
        level = p?.next || 1
      return `<section class="gamecard"><button data-game="${g.id}" data-level="${level}">${icon('play')} ${t(g.title)}</button><p>${t(g.instruction)}</p>
- <div><span aria-label="${p?.stars || 0} stars">${'⭐'.repeat(p?.stars || 0)}</span> ${t('Age|العمر')} ${['3–5', '6–8', '9–12'][g.age - 1]}</div>
+ <div><span role="img" aria-label="${p?.stars || 0} stars">${'⭐'.repeat(p?.stars || 0)}</span> ${t('Age|العمر')} ${['3–5', '6–8', '9–12'][g.age - 1]}</div>
  <div class="levels">${[1, 2, 3].map((l) => `<button data-game="${g.id}" data-level="${l}" ${l > (p?.unlocked || 1) ? 'disabled' : ''}>${t('Level|مستوى')} ${l}</button>`).join('')}</div></section>`
    })
    .join('')}</div>`)
@@ -139,8 +139,8 @@ export function zone(app, leave, custom) {
       )
     }
   }
-  function play(game, level) {
-    const rounds = prepare(game, level)
+  function play(game, level, chosen) {
+    const rounds = chosen ? Array.from({ length: 3 }, () => ({ prompt: chosen })) : prepare(game, level)
     let index = 0,
       score = 0
     function render() {
@@ -149,10 +149,11 @@ export function zone(app, leave, custom) {
         won = false
       shell(`<section class="playbox"><div class="roundtop"><button id="backGame">${icon('arrow-right')} ${t('Back|رجوع')}</button><b>${index + 1} / ${rounds.length}</b><button id="restart">${icon('rotate-ccw')} ${t('Restart|إعادة')}</button></div>
  <progress aria-label="${t('Progress|التقدم')}" value="${index}" max="${rounds.length}"></progress><h1>${e(t(game.title))}</h1>
- <p class="directions">${e(t(game.instruction))}</p><div id="board"></div><div id="feedback" role="status"></div>
+ <p class="directions">${e(t(game.instruction))}</p>${game.mode === 'trace' ? '<label class="repeat">' + t('Practice a letter|تدرّب على حرف') + '<select id="practiceLetter"><option value="">' + t('Mixed|متنوع') + '</option>' + game.rounds.map(({ prompt }) => '<option ' + (chosen === prompt ? 'selected' : '') + '>' + prompt + '</option>').join('') + '</select></label>' : ''}<div id="board"></div><div id="feedback" role="status"></div>
  <div class="guide"><button id="hint">${t('Hint|تلميح')}</button><button id="nextRound" class="primary" hidden>${index + 1 === rounds.length ? t('Finish|النهاية') : t('Next|التالي')}</button></div></section>`)
       $('backGame').onclick = () => (custom ? $('leave').click() : home())
-      $('restart').onclick = () => play(game, level)
+      if ($('practiceLetter')) $('practiceLetter').onchange = (ev) => play(game, level, ev.target.value)
+      $('restart').onclick = () => play(game, level, chosen)
       const advise = () => coach(game, r, t, attempts)
       $('hint').onclick = () => {
         attempts++
@@ -183,7 +184,7 @@ export function zone(app, leave, custom) {
         shell(
           `<section class="playbox"><img width="120" src="assets/fox.svg" alt=""><h1>${t('Activity complete!|أكملت النشاط!')}</h1><p class="reward">${'⭐'.repeat(stars)}</p><p>${score} / ${rounds.length} ${t('without hints or mistakes|دون تلميحات أو أخطاء')}</p><p>${!ok ? t('Storage unavailable.|تعذر الحفظ.') : !game.custom && level < 3 && stars >= 2 ? t('Next level open!|فُتح المستوى التالي!') : ''}</p><button id="again">${t('Play again|العب مرة أخرى')}</button> <button class="primary" id="finishGame">${t('Done|تم')}</button></section>`,
         )
-        $('again').onclick = () => play(game, level)
+        $('again').onclick = () => play(game, level, chosen)
         $('finishGame').onclick = () => (custom ? $('leave').click() : home())
       }
       mountRound($('board'), game, r, t, fail, done, index, rounds.length)

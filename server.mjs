@@ -22,7 +22,7 @@ http
     const path = req.url.split('?')[0]
     const name = path === '/' ? 'index.html' : path.slice(1)
     if (
-      !/^(index\.html|generator\.html|style\.css|(?:app|bank|engine|pdf|reader|worker|student-sw)\.js|(?:shared|teacher|student|assets|kids)\/[a-zA-Z0-9-]+\.(?:js|css|woff2|svg|json|txt)|student\.webmanifest|icon(?:192|512)\.png)$/.test(
+      !/^(index\.html|generator\.html|style\.css|(?:app|bank|engine|pdf|reader|worker|student-sw)\.js|(?:shared|teacher|student|assets|kids)\/[a-zA-Z0-9-]+\.(?:js|css|woff2|svg|json|txt)|(?:hub|student)\.webmanifest|icon(?:192|512)\.png)$/.test(
         name,
       )
     )

@@ -488,3 +488,14 @@ body.dark.child {
     font-size: 19px;
   }
 }
+.repeat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  gap: 12px;
+}
+.repeat select {
+  width: auto;
+  font-size: 17px;
+}

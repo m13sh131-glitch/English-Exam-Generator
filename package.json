@@ -7,7 +7,10 @@
     "test": "node --test tests.mjs tests/core.mjs",
     "start": "node server.mjs",
     "integration": "node integration.mjs",
-    "assets": "node scripts/assets.mjs"
+    "assets": "node scripts/assets.mjs",
+    "desktop": "node scripts/desktop.mjs",
+    "e2e": "python tests/browser.py",
+    "catalog": "node scripts/catalog.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.2.8",

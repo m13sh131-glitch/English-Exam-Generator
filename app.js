@@ -26,7 +26,6 @@ let saved = []
 try {
   saved = JSON.parse(localStorage.getItem('eth5') || '[]')
 } catch {}
-const colors = ['#287d83', '#4267a0', '#875c9b', '#b76b35', '#427b61', '#365a8c']
 const stage = (g) =>
   !g ? 'Early years' : g <= 6 ? 'Elementary School' : g <= 9 ? 'Middle School' : 'High School'
 const pool = () => bank.filter((q) => q.grade === grade && validate(q))
@@ -114,10 +113,6 @@ function studio() {
     meta = {}
   }
   app.innerHTML = `<div class="studio"><div class="panel no-print"><h2>Assessment settings</h2><label>Import exam or worksheet<input id="importPaper" type="file" accept=".json"></label><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="cat">${options()}</select></label><label>School<input id="school" value="${e(meta.school || '')}"></label><label>Teacher<input id="teacher" value="${e(meta.teacher || '')}"></label><label>Title<input id="title" maxlength="120" value="${e(meta.title || 'English Language Exam')}"></label><label>Term<select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Model<select id="model"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Questions<input id="count" type="number" min="1" max="100" value="20"></label><label>Answer distribution<select id="mode"><option value="ordered">A B C D</option><option value="balanced">Balanced random</option></select></label><label>Questions per page<select id="per"><option>20</option><option>15</option><option>10</option></select></label></div><div class="toolbar"><button class="primary" id="build">Generate new exam</button><button id="save">Save exam</button></div><details id="editDetails"><summary>Edit questions and pictures</summary><div id="editor"></div></details><details><summary>Share teacher content</summary>${licenseFields(meta)}<div class="toolbar"><button id="packExam">Export exam</button><button id="packSheet">Export worksheet</button></div>Includes answers. Share only with teachers.</details></div><div><div class="toolbar no-print"><button id="print">Download PDF</button><button id="key">Download answer key PDF</button><button class="primary" data-view="Classroom">Use in class</button><button id="docx">Download DOCX</button><button id="docKey">Key DOCX</button><button id="printView">Print</button><button id="cards">Flashcards / slides</button><button id="convert">Create game</button></div><div id="preview" class="paperwrap"><p>Generate an exam to preview it.</p></div></div></div>`
-  if (items.length && meta.grade !== grade) {
-    items = []
-    meta = {}
-  }
   if (items.length) {
     renderPaper()
     for (const k of ['term', 'model', 'per']) $(k).value = meta[k]
@@ -126,6 +121,7 @@ function studio() {
   $('build').onclick = () => {
     try {
       const cat = $('cat').value
+      if (+$('count').value > 100) throw Error('Choose up to 100 questions.')
       if (meta.audio && !confirm('Replace the listening activity with questions from the bank?')) return
       let candidates = pool().filter((q) => cat === 'all' || q.category === cat)
       const reviewed = candidates.filter((q) => q.source === 'Editorial practice v5.1')
@@ -166,9 +162,13 @@ function studio() {
     ['key', true],
   ])
     action(id, async () => {
-      const qs = items,
-        m = meta
-      if (/[^\x00-\x7f’‘–—]/.test(JSON.stringify([qs.map((q) => [q.question, q.options]), m]))) {
+      const qs = structuredClone(items),
+        m = { ...meta }
+      if (
+        /[^\x00-\x7f’‘–—]/.test(
+          JSON.stringify([qs.map((q) => [q.question, q.options]), m.title, m.teacher, m.school]),
+        )
+      ) {
         toast('For Unicode text use Print → Save as PDF.')
         document.body.classList.toggle('print-key', key)
         document.querySelector('.key-paper').hidden = !key
@@ -206,6 +206,7 @@ function studio() {
   $('importPaper').onchange = async (ev) => {
     try {
       const p = await readPack(ev.target.files[0])
+      if (!ev.target.isConnected) return
       if (p.kind === 'game') throw Error('Open games in Game Creator.')
       if (
         !confirm(
@@ -477,6 +478,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'gradeSelect') {
     grade = Number(ev.target.value)
+    if (['Source Lab', 'Listening'].includes(view)) return
     show(view)
   }
   const { edit, key, choice, index } = ev.target.dataset
@@ -948,6 +950,7 @@ function listening() {
 function sourceLab() {
   draft(false)
 }
+let importedScript = ''
 function draft(audio) {
   panel(
     audio ? 'Listening studio' : 'Create from a lesson',
@@ -964,9 +967,9 @@ function draft(audio) {
       '<textarea id="source" rows="7" maxlength="' +
       (audio ? 4000 : 60000) +
       '">' +
-      sample +
+      e(importedScript || sample) +
       '</textarea></label>' +
-      (audio ? voiceBox() : '') +
+      (audio ? voiceBox() : '<button id="toListening">Open text in Listening</button>') +
       '<div class="toolbar">' +
       button('offline', 'Draft gap-fill questions') +
       '<button id="manual">Add question</button></div><p class="muted" id="statusLab">Local gap-fill drafts are generated from your source. Review every answer first.' +
@@ -1001,20 +1004,33 @@ function draft(audio) {
             '"></label>',
         )
         .join('') +
-      '<button>Remove</button>'
+      '<button>Remove</button><button class="attach">Add picture</button><div class="draftPic"></div>'
     const group = uid()
     el.querySelectorAll('[type=radio]').forEach((x) => (x.name = group))
     el.querySelector('button').onclick = () => el.remove()
+    el.querySelector('.attach').onclick = () =>
+      choosePicture(el.image, (p) => {
+        el.image = p
+        el.querySelector('.draftPic').innerHTML = illustration({ image: p })
+      })
     box.append(el)
   }
   if (audio) {
     voices(() => $('source').value)
-    add({
-      question: 'Why did the students recommend planting trees?',
-      options: ['To measure rainfall', 'To widen the path', 'To provide shade', 'To grow fruit'],
-      correct: 'To provide shade',
-    })
+    if (!importedScript)
+      add({
+        question: 'Why did the students recommend planting trees?',
+        options: ['To measure rainfall', 'To widen the path', 'To provide shade', 'To grow fruit'],
+        correct: 'To provide shade',
+      })
   } else {
+    $('toListening').onclick = () => {
+      if (!$('source').value.trim() || $('source').value.length > 4000)
+        return toast('Choose a passage of 1 to 4,000 characters first.')
+      importedScript = $('source').value
+      show('Listening')
+      importedScript = ''
+    }
     $('doc').onchange = async (ev) => {
       try {
         const f = ev.target.files[0]
@@ -1075,6 +1091,7 @@ function draft(audio) {
         question: el.querySelector('input').value.trim(),
         options,
         correct: options[idx],
+        image: el.image,
         category: audio ? 'Listening' : 'Reading',
       }
     })
@@ -1291,5 +1308,14 @@ let gameSeed
 const pupil = new URLSearchParams(location.search).has('student')
 document.body.classList.toggle('pupil', pupil)
 show(pupil ? 'Student' : new URLSearchParams(location.search).has('kids') ? 'Kids Zone' : 'Library')
-if (pupil && location.protocol === 'https:' && 'serviceWorker' in navigator)
-  navigator.serviceWorker.register('./student-sw.js').catch(() => {})
+if (pupil && document.querySelector) document.querySelector('link[rel=manifest]').href = 'student.webmanifest'
+if (window.isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker
+    .register('./student-sw.js')
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => {
+      const badge = document.querySelector('.local')
+      if (badge) badge.innerHTML = '<i></i>Offline ready'
+    })
+    .catch(() => toast('Offline installation unavailable. Keep this page open.'))
+}

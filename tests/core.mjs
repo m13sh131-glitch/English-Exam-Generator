@@ -109,3 +109,44 @@ test('packages reject unsafe inputs and duplicate keys', async () => {
     checkTask({ ...task, questions: [{ ...task.questions[0], image: { id: '__proto__' } }] }),
   )
 })
+test('Windows workflow stages all local resources and disables privileged desktop access', () => {
+  const pkg = JSON.parse(read('desktop/package.json')),
+    main = read('desktop/main.cjs')
+  assert.equal(pkg.version, JSON.parse(read('package.json')).version)
+  assert.match(pkg.scripts.win, /--win nsis --x64 --publish never/)
+  assert.match(read('.github/workflows/windows-desktop.yml'), /node scripts\/desktop.mjs/)
+  for (const [key, value] of Object.entries({
+    contextIsolation: true,
+    nodeIntegration: false,
+    sandbox: true,
+    webSecurity: true,
+  }))
+    assert.match(main, new RegExp(key + ':\\s*' + value))
+  for (const dir of ['assets', 'kids', 'shared', 'student', 'teacher'])
+    assert.ok(pkg.build.files.includes(dir + '/**/*'))
+  for (const [, p] of read('student-sw.js').matchAll(/'\.\/([^'?]+)(?:\?[^']*)?'/g))
+    assert.ok(read(p).length, p)
+})
+test('register the entire tracing alphabet and check computed arithmetic and time keys', () => {
+  const activity = (id) => activities.find((a) => a.id === id)
+  assert.equal(activity('trace-ar').rounds.length, 28)
+  assert.equal(activity('trace-en').rounds.length, 26)
+  for (const [id, fn] of Object.entries({
+    sum: (a, b) => a + b,
+    difference: (a, b) => a - b,
+    times: (a, b) => a * b,
+    share: (a, b) => a / b,
+    race: (a) => a * 2,
+    score: (a) => a * 3,
+    goal: (a) => 10 - a,
+    tens: (a) => Math.floor(a / 10),
+  })) {
+    for (const r of activity(id).rounds)
+      assert.equal(Number(r.answer), fn(...r.prompt.match(/\d+/g).map(Number)))
+  }
+  for (const r of activity('clock').rounds) assert.equal(r.answer, r.prompt + ':00')
+  for (const r of activity('elapsed').rounds) {
+    const [a, b, c, d] = r.prompt.match(/\d+/g).map(Number)
+    assert.equal(+r.answer, (c - a) * 60 + d - b)
+  }
+})
