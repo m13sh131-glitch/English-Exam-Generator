@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Teacher Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#14243b;font-family:Arial,sans-serif}
+header{background:#102a43;color:white;padding:48px 20px;text-align:center}
+header h1{font-size:36px;margin:0 0 12px}
+header p{color:#d5e4f2;line-height:1.6}
+main{max-width:1200px;margin:auto;padding:24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:35px}
+.stat{background:white;border-radius:14px;padding:20px 8px;text-align:center;border:1px solid #e2e8f0}
+.stat strong{display:block;font-size:26px;color:#1769aa}
+.stat span{font-size:13px;color:#64748b}
+h2{margin-top:35px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
+.grade{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:18px;text-align:center;cursor:pointer;color:inherit;font:inherit;width:100%}
+.grade:hover{border-color:#1769aa;transform:translateY(-3px)}
+.book{aspect-ratio:3/4;max-width:160px;margin:auto;border-radius:4px 12px 12px 4px;color:white;padding:18px 10px;box-shadow:5px 6px 0 #d5dce5,inset 7px 0 #0002;display:flex;flex-direction:column;justify-content:space-between}
+.book small{font-size:10px;letter-spacing:2px}
+.book strong{font-size:24px}
+.book b{font-size:48px}
+.book span{font-size:12px}
+.grade h3{margin-bottom:5px}
+.grade p{color:#64748b;font-size:13px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.service{background:white;border:1px solid #dce4ed;border-radius:12px;padding:20px;text-align:center;color:#14243b;font:inherit;cursor:pointer}
+.service:hover{border-color:#1769aa}
+.service span{display:block;font-size:30px;margin-bottom:10px}
+.back{background:#102a43;color:white;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}
+.notice{background:#e8f1fa;border-radius:10px;padding:16px;line-height:1.6;margin:20px 0}
+select{padding:12px;border:1px solid #ccd6e0;border-radius:8px;font-size:16px}
+footer{text-align:center;padding:30px;color:#64748b;font-size:13px}
+footer a{color:#1769aa}
+[hidden]{display:none!important}
+@media(max-width:500px){
+main{padding:16px}
+header h1{font-size:28px}
+.grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>English Teacher Hub</h1>
+<p>Teaching resources for every grade.<br>
+Create. Teach. Assess. Inspire.</p>
+</header>
+
+<main>
+<section id="home">
+<div class="stats">
+<div class="stat"><strong>12</strong><span>Grade Levels</span></div>
+<div class="stat"><strong>3</strong><span>School Stages</span></div>
+<div class="stat"><strong>Free</strong><span>Open Source</span></div>
+</div>
+<div id="library"></div>
+</section>
+
+<section id="details" hidden>
+<button class="back" onclick="goHome()">Back to All Grades</button>
+<h2 id="gradeTitle"></h2>
+<p id="gradeStage"></p>
+<label for="term">Academic Term: </label>
+<select id="term">
+<option value="1">First Term</option>
+<option value="2">Second Term</option>
+</select>
+<div class="notice">
+Grade-specific curriculum resources are currently under development.
+</div>
+<div class="services" id="services"></div>
+<div id="message" role="status"></div>
+</section>
+</main>
+
+<footer>
+<p>English Teacher Hub</p>
+<p>Free and Open Source — MIT License</p>
+<a href="https://github.com/m13sh131-glitch/English-Exam-Generator">
+View Source Code on GitHub
+</a>
+</footer>
+
+<script>
+const stages=[
+{name:"Elementary School",start:1,end:6},
+{name:"Middle School",start:7,end:9},
+{name:"High School",start:10,end:12}
+];
+
+const colors=[
+"#167d83","#2365a1","#8c4a91",
+"#cf792d","#397f58","#385b9e",
+"#225d91","#24806f","#984b54",
+"#243f65","#78518b","#a06a31"
+];
+
+const services=[
+["Create Exam","📝"],
+["Create Quiz","📋"],
+["Question Bank","📚"],
+["Download Student Book","📖"],
+["Download Workbook","📘"],
+["Worksheets","📄"],
+["Unit Reviews","🎓"],
+["Answer Keys","✔"],
+["Export to PDF","📑"],
+["Export to Word","💻"]
+];
+
+let selectedGrade=1;
+
+function renderLibrary(){
+let html="";
+stages.forEach(stage=>{
+html+="<h2>"+stage.name+"</h2><div class='grid'>";
+for(let grade=stage.start;grade<=stage.end;grade++){
+html+=`
+<button class="grade" onclick="openGrade(${grade})">
+<div class="book" style="background:${colors[grade-1]}">
+<small>ENGLISH LANGUAGE</small>
+<strong>English</strong>
+<b>${grade}</b>
+<span>STUDENT RESOURCES</span>
+</div>
+<h3>Grade ${grade}</h3>
+<p>Explore Resources</p>
+</button>`;
+}
+html+="</div>";
+});
+document.getElementById("library").innerHTML=html;
+}
+
+function openGrade(grade){
+selectedGrade=grade;
+document.getElementById("home").hidden=true;
+document.getElementById("details").hidden=false;
+document.getElementById("gradeTitle").textContent="Grade "+grade;
+document.getElementById("gradeStage").textContent=
+stages.find(s=>grade>=s.start&&grade<=s.end).name;
+document.getElementById("message").textContent="";
+document.getElementById("services").innerHTML=
+services.map((s,i)=>`
+<button class="service" onclick="openService(${i})">
+<span>${s[1]}</span>${s[0]}
+</button>`).join("");
+window.scrollTo(0,0);
+}
+
+function openService(index){
+const message=document.getElementById("message");
+message.className="notice";
+message.textContent=services[index][0]+
+" for Grade "+selectedGrade+
+" is currently under development.";
+}
+
+function goHome(){
+document.getElementById("home").hidden=false;
+document.getElementById("details").hidden=true;
+window.scrollTo(0,0);
+}
+
+renderLibrary();
+</script>
+</body>
+</html>
