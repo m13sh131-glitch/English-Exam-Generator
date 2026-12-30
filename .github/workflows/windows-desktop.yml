@@ -1,0 +1,52 @@
+name: Build Windows Desktop
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test web application
+        run: npm test
+      - name: Prepare desktop application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path desktop-stage -Force | Out-Null
+          Copy-Item index.html,style.css,app.js,bank.js,engine.js,pdf.js desktop-stage/
+          @'
+          {"name":"english-teacher-hub-desktop","version":"5.1.0","description":"Offline English assessment workspace","author":"English Teacher Hub contributors","license":"MIT","main":"main.cjs","scripts":{"dist":"electron-builder --win nsis --x64"},"devDependencies":{"electron":"39.2.7","electron-builder":"26.0.12"},"build":{"appId":"org.englishteacherhub.desktop","productName":"English Teacher Hub","files":["*.js","*.cjs","*.html","*.css","package.json"],"win":{"target":"nsis","artifactName":"English-Teacher-Hub-Setup-${version}.${ext}"},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true,"createDesktopShortcut":true}}}
+          '@ | Set-Content desktop-stage/package.json -Encoding utf8
+          @'
+          const {app,BrowserWindow,session,shell,Menu}=require('electron');
+          const path=require('node:path');
+          const {pathToFileURL}=require('node:url');
+          const entry=pathToFileURL(path.join(__dirname,'index.html')).href;
+          function external(url){try{const u=new URL(url);if(u.protocol==='https:' && ['github.com','ien.edu.sa'].includes(u.hostname))shell.openExternal(u.href);}catch{}}
+          function create(){
+            const win=new BrowserWindow({width:1280,height:850,minWidth:760,minHeight:540,backgroundColor:'#f5f7fb',title:'English Teacher Hub',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+            win.webContents.setWindowOpenHandler(({url})=>{external(url);return {action:'deny'};});
+            win.webContents.on('will-navigate',(event,url)=>{if(url!==entry){event.preventDefault();external(url);}});
+            win.loadFile('index.html');
+          }
+          app.whenReady().then(()=>{session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{role:'quit'}]},{label:'Edit',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},{label:'View',submenu:[{role:'reload'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]}]));create();});
+          app.on('window-all-closed',()=>app.quit());
+          '@ | Set-Content desktop-stage/main.cjs -Encoding utf8
+      - name: Install build dependencies
+        working-directory: desktop-stage
+        run: npm install --no-audit --no-fund
+      - name: Build installer
+        working-directory: desktop-stage
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist -- --publish never
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: English-Teacher-Hub-Windows-x64
+          path: desktop-stage/dist/*Setup*.exe
+          if-no-files-found: error
