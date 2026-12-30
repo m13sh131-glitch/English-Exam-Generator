@@ -1,0 +1,251 @@
+const grade01 = (() => {
+  const questions = [];
+
+  function add(category, question, correct, wrong) {
+    if (new Set([correct, ...wrong]).size !== 4) return;
+    questions.push({
+      id: "G01-" + String(questions.length + 1).padStart(4, "0"),
+      grade: 1,
+      category,
+      question,
+      correct,
+      options: [correct, ...wrong]
+    });
+  }
+
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+  alphabet.forEach((letter, i) => {
+    const wrong = [3, 7, 11].map(n => alphabet[(i+n)%26]);
+
+    add("Alphabet",
+      `What is the lowercase form of ${letter}?`,
+      letter.toLowerCase(),
+      wrong.map(x => x.toLowerCase()));
+
+    add("Alphabet",
+      `What is the uppercase form of ${letter.toLowerCase()}?`,
+      letter, wrong);
+
+    if (i < 25) {
+      add("Alphabet",
+        `Which letter comes after ${letter}?`,
+        alphabet[i+1],
+        [alphabet[(i+3)%26], alphabet[(i+7)%26], letter]);
+    }
+
+    if (i > 0) {
+      add("Alphabet",
+        `Which letter comes before ${letter}?`,
+        alphabet[i-1],
+        [letter, alphabet[(i+4)%26], alphabet[(i+8)%26]]);
+    }
+  });
+
+  const vocabulary = {
+    Animals: [
+      "cat","dog","bird","fish","duck",
+      "cow","horse","sheep","goat","rabbit",
+      "lion","tiger","bear","monkey","elephant"
+    ],
+    Fruits: [
+      "apple","banana","orange","grape","pear",
+      "mango","peach","lemon","melon","strawberry"
+    ],
+    Colors: [
+      "red","blue","green","yellow","black",
+      "white","pink","brown","purple","orange"
+    ],
+    School: [
+      "book","pen","pencil","ruler","bag",
+      "desk","chair","eraser","board","paper"
+    ],
+    Body: [
+      "head","hand","arm","leg","foot",
+      "nose","mouth","eye","ear","finger"
+    ],
+    Family: [
+      "mother","father","sister","brother",
+      "grandmother","grandfather"
+    ],
+    Food: [
+      "bread","rice","milk","egg","cheese",
+      "cake","soup","chicken","salad","sandwich"
+    ],
+    Clothes: [
+      "shirt","dress","hat","shoes","socks",
+      "coat","jacket","skirt","shorts","trousers"
+    ],
+    Toys: [
+      "ball","doll","kite","robot",
+      "puzzle","teddy bear"
+    ],
+    Transport: [
+      "car","bus","train","plane",
+      "boat","bike","truck","taxi"
+    ]
+  };
+
+  const words = [...new Set(
+    Object.values(vocabulary).flat()
+  )];
+
+  words.forEach(word => {
+    const first = word[0].toUpperCase();
+    const last = word[word.length-1].toUpperCase();
+
+    add("Phonics",
+      `Which letter does "${word}" begin with?`,
+      first,
+      alphabet.filter(x => x !== first).slice(0,3));
+
+    add("Letters",
+      `Which letter does "${word}" end with?`,
+      last,
+      alphabet.filter(x => x !== last).slice(0,3));
+
+    const missing = word[0];
+    const wrong = alphabet
+      .map(x => x.toLowerCase())
+      .filter(x => x !== missing)
+      .slice(0,3);
+
+    add("Spelling",
+      `Complete the word: _${word.slice(1)} (${word.length} letters). The word is "${word}".`,
+      missing, wrong);
+  });
+
+  const groups = Object.keys(vocabulary);
+
+  groups.forEach(group => {
+    vocabulary[group].forEach(word => {
+      const wrong = groups
+        .filter(g => g !== group &&
+          !vocabulary[g].includes(word))
+        .slice(0,3);
+
+      if (word !== "orange") {
+        add("Vocabulary",
+          `Which group does "${word}" belong to?`,
+          group, wrong);
+      }
+    });
+  });
+
+  const numbers = [
+    "zero","one","two","three","four",
+    "five","six","seven","eight","nine",
+    "ten","eleven","twelve","thirteen",
+    "fourteen","fifteen","sixteen",
+    "seventeen","eighteen","nineteen","twenty"
+  ];
+
+  numbers.forEach((word, i) => {
+    const indexes = [3,7,11].map(n => (i+n)%21);
+
+    add("Numbers",
+      `Choose the word for ${i}.`,
+      word, indexes.map(n => numbers[n]));
+
+    add("Numbers",
+      `Choose the number for "${word}".`,
+      String(i), indexes.map(String));
+  });
+
+  const grammar = [
+    ["I ___ happy.","am","is","are","be"],
+    ["She ___ my sister.","is","am","are","be"],
+    ["He ___ my brother.","is","am","are","be"],
+    ["We ___ friends.","are","is","am","be"],
+    ["They ___ students.","are","is","am","be"],
+    ["It ___ a cat.","is","am","are","be"],
+    ["You ___ kind.","are","is","am","be"],
+    ["This is ___ apple.","an","a","am","are"],
+    ["This is ___ book.","a","an","am","are"],
+    ["This is ___ egg.","an","a","am","are"],
+    ["This is ___ dog.","a","an","am","are"],
+    ["This is ___ orange.","an","a","am","are"],
+    ["This is ___ pencil.","a","an","am","are"],
+    ["I ___ a student.","am","is","are","be"],
+    ["The sky ___ blue.","is","am","are","be"],
+    ["My shoes ___ black.","are","is","am","be"],
+    ["Birds can ___.","fly","flies","flying","flew"],
+    ["Fish can ___.","swim","swims","swimming","swam"],
+    ["I can ___ a book.","read","reads","reading","reader"],
+    ["She can ___ a song.","sing","sings","singing","sang"]
+  ];
+
+  grammar.forEach(q =>
+    add("Grammar",q[0],q[1],q.slice(2))
+  );
+
+  const everyday = [
+    ["What do you say when you meet someone?",
+      "Hello","Goodbye","Good night","No"],
+    ["What do you say before going to sleep?",
+      "Good night","Good morning","Hello","Welcome"],
+    ["What do you say when someone helps you?",
+      "Thank you","Goodbye","Good night","Hello"],
+    ["What do you say when you leave?",
+      "Goodbye","Hello","Good morning","Welcome"],
+    ["How are you?",
+      "I am fine.","My name is Ali.","It is red.","I am seven."],
+    ["What is your name?",
+      "My name is Sara.","I am fine.","It is blue.","Thank you."],
+    ["How old are you?",
+      "I am six.","My name is Omar.","It is green.","Hello."],
+    ["What color is grass?",
+      "Green","Blue","Pink","Purple"],
+    ["What color is snow?",
+      "White","Red","Brown","Green"],
+    ["Which animal says meow?",
+      "Cat","Dog","Cow","Duck"],
+    ["Which animal says moo?",
+      "Cow","Cat","Dog","Bird"],
+    ["Which animal says quack?",
+      "Duck","Cat","Cow","Dog"]
+  ];
+
+  everyday.forEach(q =>
+    add("Everyday English",q[0],q[1],q.slice(2))
+  );
+
+  const reading = [
+    ["Ali has a red bag. He goes to school.",
+      "What color is Ali's bag?",
+      "Red","Blue","Green","Black"],
+    ["Sara has a small cat. Its name is Mimi.",
+      "What animal does Sara have?",
+      "Cat","Dog","Bird","Fish"],
+    ["Omar is seven years old. He likes apples.",
+      "How old is Omar?",
+      "Seven","Five","Six","Eight"],
+    ["Lina has three pencils in her bag.",
+      "How many pencils does Lina have?",
+      "Three","One","Two","Four"],
+    ["Adam has a blue bike. He rides it.",
+      "What color is Adam's bike?",
+      "Blue","Red","Yellow","White"],
+    ["Mona likes milk. She drinks it every morning.",
+      "What does Mona like?",
+      "Milk","Juice","Tea","Water"],
+    ["There are two birds in the tree.",
+      "How many birds are there?",
+      "Two","Three","Four","Five"],
+    ["Ahmed has a ball. The ball is yellow.",
+      "What color is the ball?",
+      "Yellow","Green","Red","Blue"],
+    ["Nora reads a book in her room.",
+      "What does Nora read?",
+      "A book","A map","A letter","A menu"],
+    ["Hassan has a brother named Sami.",
+      "Who is Sami?",
+      "His brother","His father","His teacher","His friend"]
+  ];
+
+  reading.forEach(q =>
+    add("Reading",q[0]+"\n"+q[1],q[2],q.slice(3))
+  );
+
+  return questions;
+})();
