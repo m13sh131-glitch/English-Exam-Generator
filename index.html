@@ -1,1 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Teacher Hub | Studio</title><link rel="stylesheet" href="style.css?v=6"><link rel="manifest" href="student.webmanifest"></head><body><aside><a class="brand" href="./"><span>EH</span> English Teacher Hub</a><small>TEACHER WORKSPACE</small><nav id="nav"></nav><div class="asidefoot">Open-source education<br><a href="https://github.com/m13sh131-glitch/English-Exam-Generator">View repository ↗</a></div></aside><main><header><div><small>TEACHER WORKSPACE / <span id="crumb">Library</span></small><h1 id="heading">Curriculum library</h1></div><button id="theme" aria-label="Toggle theme">◐</button></header><div id="app"></div></main><div id="toast" role="status"></div><script type="module" src="app.js?v=6"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; worker-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#5947cc" />
+    <link rel="icon" href="icon192.png" />
+    <title>English Teacher Hub | Studio</title>
+    <link rel="stylesheet" href="style.css?v=7" />
+    <link rel="stylesheet" href="teacher/shell.css" />
+    <link rel="stylesheet" href="kids/play.css" />
+    <link rel="manifest" href="hub.webmanifest" />
+  </head>
+  <body>
+    <a class="skip" href="#app">Skip to content</a>
+    <aside>
+      <a class="brand" href="./"
+        ><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#6551dc" />
+          <path fill="white" d="M7 11q7-1 12 3v17q-6-4-12-3zm26 0q-7-1-12 3v17q6-4 12-3z" />
+          <path fill="#ffba52" d="M20 3q1 5 5 5-4 1-5 5-1-4-5-5 4 0 5-5" /></svg
+        ><span>English<br />Teacher Hub</span></a
+      >
+      <nav id="nav" aria-label="Workspace"></nav>
+      <div class="asidefoot">
+        <button data-view="Kids Zone">
+          <img src="assets/fox.svg" alt="" />Kids Zone
+          <svg
+            class="icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M6 18 18 6M7 6h11v11" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <small id="crumb">Library</small>
+          <h1 id="heading">Curriculum library</h1>
+        </div>
+        <div id="tools"></div>
+      </header>
+      <div id="app" tabindex="-1"></div>
+    </main>
+    <div id="toast" role="status"></div>
+    <script type="module" src="app.js?v=7"></script>
+  </body>
+</html>

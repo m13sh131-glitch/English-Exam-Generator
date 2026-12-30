@@ -1,0 +1,501 @@
+body.child aside,
+body.child header,
+body.child .skip {
+  display: none;
+}
+body.child main {
+  margin: auto;
+  padding: 20px 4vw;
+  max-width: 1380px;
+}
+body.child {
+  background: radial-gradient(ellipse at 30% 10%, #e9f9ff, transparent 60%), #f4f0ff;
+}
+body.dark.child {
+  background: #151833;
+}
+.zone {
+  font-size: 17px;
+  text-align: center;
+}
+.kidbar,
+.roundtop,
+.welcome,
+.levels,
+.guide,
+.choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.zone button {
+  min-height: 48px;
+  border-radius: 16px;
+  font-weight: 750;
+  box-shadow: 0 3px 0 var(--line);
+  touch-action: manipulation;
+}
+.zone button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #7863d6;
+}
+.zone button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.kidbar {
+  justify-content: start;
+  gap: 10px;
+}
+.kidbar button:first-child {
+  margin-inline-end: auto;
+}
+.kidbar button[aria-pressed='true'],
+.levels button:enabled,
+.gamecard > button {
+  color: #fff;
+  background: #5948cc;
+  border-color: #5948cc;
+  box-shadow: 0 4px 0 #3f32a2;
+}
+.welcome {
+  margin: 28px 0;
+  padding: 18px 3vw;
+  gap: 24px;
+  text-align: start;
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: 0 6px 0 #6857b70d;
+}
+.welcome img {
+  width: 104px;
+  max-width: 22vw;
+  animation: bob 4s ease-in-out infinite;
+}
+.welcome p {
+  margin: 6px 0 0;
+}
+.welcome label {
+  margin-inline-start: auto;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.welcome select {
+  width: auto;
+}
+.welcome strong {
+  font-size: 22px;
+}
+.worlds,
+.gamegrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px 18px;
+  position: relative;
+  margin: 25px 0;
+}
+.worlds button {
+  position: relative;
+  background: var(--surface);
+  padding: 0 0 18px;
+  overflow: hidden;
+  border: 5px solid var(--surface);
+  border-radius: 26px;
+  box-shadow: 0 6px 0 #35216313;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.worlds b {
+  font-size: 18px;
+  line-height: 1.23;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  min-height: 52px;
+}
+.worlds small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.island {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(120px, 12vw, 176px);
+  position: relative;
+  margin-bottom: 9px;
+  background:
+    radial-gradient(ellipse at 20% 20%, #fff 0 6%, transparent 6.8%),
+    radial-gradient(ellipse at 14% 23%, white 0 6%, transparent 6.7%),
+    radial-gradient(ellipse at 26% 23%, #fff 0 6%, transparent 6.7%),
+    radial-gradient(circle at 80% 26%, #fff8cd 0 8%, transparent 8.4%), linear-gradient(var(--sky), #fff9ed);
+  border-radius: 21px;
+  overflow: hidden;
+}
+.island:after,
+.island:before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  width: 143%;
+  height: 66%;
+  background: #90cf96;
+  bottom: -31%;
+  left: 7%;
+  transform: rotate(-9deg);
+}
+.island:after {
+  left: -55%;
+  background: #6ebba3;
+  transform: rotate(9deg);
+  bottom: -36%;
+}
+.worlds button:nth-child(3n) .island:after {
+  background: #8e9aec;
+}
+.worlds button:nth-child(3n) .island:before {
+  background: #acb4f7;
+}
+.island img {
+  width: 46%;
+  max-height: 75%;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 5px 0 #3625441f);
+  transition: transform 0.3s;
+}
+.worlds button:hover img {
+  transform: rotate(-7deg) scale(1.12);
+}
+.gamegrid {
+  grid-template-columns: repeat(auto-fit, minmax(284px, 1fr));
+}
+.gamecard,
+.playbox {
+  background: var(--surface);
+  border-radius: 24px;
+  box-shadow: 0 5px 0 #36254410;
+  padding: 20px;
+}
+.gamecard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gamecard p {
+  margin: 0;
+  flex: 1;
+}
+.levels {
+  gap: 7px;
+}
+.levels button {
+  padding: 6px 10px;
+  font-size: 15px;
+}
+.playbox {
+  max-width: 890px;
+  margin: 26px auto;
+  padding: clamp(16px, 3vw, 42px);
+}
+.roundtop {
+  justify-content: space-between;
+}
+.roundtop svg {
+  transform: rotate(180deg);
+}
+[dir='rtl'] .roundtop svg {
+  transform: none;
+}
+.playbox progress {
+  width: 100%;
+  height: 14px;
+  accent-color: #36a983;
+  margin: 20px 0;
+}
+.playbox h1 {
+  margin-bottom: 10px;
+}
+.directions {
+  font-size: 20px;
+}
+.prompt,
+.built,
+.forms,
+.reward {
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  margin: 24px 0;
+}
+.built {
+  min-height: 55px;
+  border-bottom: 2px dashed var(--accent);
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+.forms {
+  letter-spacing: 0;
+}
+.glyph {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+.prompt .glyph {
+  width: 120px;
+  height: 120px;
+}
+.prompt img {
+  margin: auto;
+}
+.prompt details {
+  font-size: 16px;
+}
+.prompt summary {
+  cursor: pointer;
+}
+.choices,
+.memory,
+.pairs {
+  max-width: 720px;
+  margin: 15px auto;
+  gap: 18px;
+}
+.choices button,
+.pairs button,
+.memory button {
+  font-size: clamp(20px, 2.5vw, 28px);
+  min-width: 80px;
+  max-width: 100%;
+  min-height: 68px;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  border: 2px solid #b6a8f4;
+  box-shadow: 0 5px 0 #a394e6;
+}
+.choices .glyph,
+.memory .glyph,
+.pairs .glyph,
+.track .glyph {
+  width: 47px;
+  height: 47px;
+  vertical-align: middle;
+}
+.choices.balloon button {
+  border-radius: 50%;
+  width: 92px;
+  height: 108px;
+  background: #f6b7ca;
+  color: #412039;
+  border-color: #de799f;
+  box-shadow: 0 4px #e28bad;
+  animation: bob 3s ease-in-out infinite;
+}
+.balloon button:nth-child(2n) {
+  background: #97dbfc;
+  border-color: #77c2e5;
+  box-shadow: 0 4px #77c2e5;
+  animation-delay: -1s;
+}
+.choices.sort button {
+  border-radius: 8px 8px 30px 30px;
+}
+.choices.treasure,
+.memory,
+.pairs,
+.maze,
+.jigsaw {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 350px;
+  margin: auto;
+}
+.memory {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  max-width: 490px;
+}
+.pairs {
+  grid-auto-flow: column;
+  grid-template: repeat(var(--rows), auto) / 1fr 1fr;
+  max-width: 510px;
+  gap: 10px 22px;
+}
+.pairs button {
+  font-size: 20px;
+}
+.jigsaw {
+  grid-template-columns: 1fr 1fr;
+  width: min(66vw, 270px);
+  gap: 3px;
+}
+.jigsaw button {
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  aspect-ratio: 1;
+  background-size: 200% 200%;
+  box-shadow: none;
+}
+.maze {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  width: min(65vw, 260px);
+  font-size: 24px;
+}
+.maze span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #daf3dc;
+  border-radius: 5px;
+}
+.maze .wall {
+  background: #386653;
+}
+.clock,
+.pen {
+  display: block;
+  margin: auto;
+  width: min(90%, 280px);
+}
+.pen {
+  touch-action: none;
+  background: white;
+  border: 2px solid #bdb2f3;
+  border-radius: 24px;
+}
+.step {
+  padding: 10px;
+}
+.zone button.lit {
+  outline: 4px solid #068963;
+  outline-offset: -4px;
+  box-shadow: 0 4px 0 #068963;
+}
+.zone button.miss {
+  outline: 3px dashed #bd5527;
+}
+.track {
+  height: 52px;
+  position: relative;
+  text-align: right;
+  font-size: 30px;
+  border-bottom: 4px dashed var(--line);
+}
+.track span {
+  position: absolute;
+  transition: left 0.4s;
+  transform: scaleX(-1);
+}
+#feedback {
+  margin: 25px 0 10px;
+  min-height: 34px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+}
+#nextRound {
+  min-width: 160px;
+}
+.zone [draggable='true'] {
+  cursor: grab;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+.still * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 1050px) {
+  .worlds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .worlds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .worlds b {
+    font-size: 16px;
+  }
+  .kidbar,
+  .roundtop {
+    gap: 7px;
+  }
+  .kidbar button,
+  .roundtop button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .welcome {
+    gap: 10px;
+    padding: 16px;
+    margin: 20px 0;
+  }
+  .welcome h1 {
+    font-size: 24px;
+  }
+  .welcome div {
+    flex: 1;
+  }
+  .welcome label {
+    margin: 0;
+  }
+  .welcome p {
+    font-size: 14px;
+  }
+  .choices {
+    gap: 10px;
+  }
+  .choices button {
+    min-width: 52px;
+  }
+  .zone .pairs button,
+  .zone .memory button {
+    padding: 6px;
+    min-width: 0;
+  }
+  .treasure button {
+    padding: 6px;
+  }
+  .zone .prompt {
+    font-size: 24px;
+  }
+  .playbox {
+    margin: 15px auto;
+  }
+  .gamegrid {
+    grid-template-columns: 1fr;
+  }
+  .maze span {
+    font-size: 19px;
+  }
+}
+.repeat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  gap: 12px;
+}
+.repeat select {
+  width: auto;
+  font-size: 17px;
+}

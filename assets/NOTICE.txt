@@ -1,0 +1,5 @@
+Twemoji © Twitter, Inc. and other contributors. Artwork licensed under Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Source https://github.com/jdecked/twemoji. Selected SVGs via @twemoji/svg 15.0.0 (optimized by Samuel Kopp), repackaged locally, scaled and sometimes rasterized. See manifest.json for individual sources. Preserve credit when distributing exports.
+
+English names and categories from Emojibase data (see Emojibase.txt) with edits. Unicode data terms (Unicode.txt) https://www.unicode.org/license.txt.
+Interface icons from Lucide 0.468.0 (Lucide.txt). DM Sans Latin variable font (DM-Sans.txt).
+Original interface illustrations and lesson diagrams © English Teacher Hub contributors under MIT (../LICENSE).
