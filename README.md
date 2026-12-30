@@ -1,5 +1,4 @@
 # English-Exam-Generator
-# English Exam Generator
 
 A Python tool designed to help teachers create English language exams and answer keys.
 
