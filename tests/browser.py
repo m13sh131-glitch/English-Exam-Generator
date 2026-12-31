@@ -57,7 +57,14 @@ with sync_playwright() as pw:
     p.goto(url)
     wait_for("document.querySelector('.local').textContent.includes('Offline ready')")
     access();capture('library')
-    count=p.evaluate('''async()=>{
+    # Chromium may spend tens of seconds releasing 1,166 SVG documents.
+    # Keep the full decode check independent of the timed UI interactions.
+    pictures=b.new_context(service_workers='block')
+    preview=pictures.new_page()
+    preview.on('pageerror',lambda exc:errors.append(str(exc)))
+    preview.on('request',lambda r:external.append(r.url) if r.url.startswith('http') and not r.url.startswith(url) else None)
+    preview.goto(url)
+    count=preview.evaluate('''async()=>{
       const {drawings}=await import('./assets/drawings.js')
       const {imageURL}=await import('./shared/media.js')
       const ids=Object.keys(drawings)
@@ -69,6 +76,7 @@ with sync_playwright() as pw:
       }
       return ids.length
     }''')
+    pictures.close()
     assert count>=1000
     print(count,'local pictures decoded')
 
