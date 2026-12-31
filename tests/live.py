@@ -29,4 +29,6 @@ with sync_playwright() as pw:
  with p.expect_download() as d:p.click('#saveLive')
  assert 'Robin' in d.value.path().read_text()
  p.click('#endLive')
+ s.wait_for_selector('#join:visible')
+ assert not s.evaluate("sessionStorage.getItem('seat')")
  print('Two-browser live join, submit, reload, reveal, CSV and closure passed')

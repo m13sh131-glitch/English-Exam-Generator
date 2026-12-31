@@ -12,10 +12,39 @@ export const addresses = () =>
     .map((a) => a.address)
 export function room(url, now = Date.now) {
   let session
+  const waiting = new Map()
+  function wake() {
+    for (const finish of [...waiting.values()]) finish()
+  }
+  // At most one outstanding state request per authenticated seat. Recheck
+  // server time and authorization after every wait, even on a timeout.
+  handle.watch = async (body, res) => {
+    const read = () => handle({ action: 'state', token: body.token })
+    const before = read()
+    if (body.known !== before.revision) return before
+    const ms = before.phase === 'Question' ? Math.min(3200, Math.max(0, session.until - now())) : 3200
+    await new Promise((resolve) => {
+      const finish = () => {
+        clearTimeout(timer)
+        res.removeListener('close', finish)
+        waiting.delete(body.token)
+        resolve()
+      }
+      const timer = setTimeout(finish, ms)
+      waiting.get(body.token)?.()
+      waiting.set(body.token, finish)
+      res.once('close', finish)
+      if (res.destroyed) finish()
+    })
+    if (res.destroyed) return
+    const after = read()
+    return after.revision === body.known ? { unchanged: true, remaining: after.remaining } : after
+  }
+  return handle
   const fail = (msg) => {
     throw Error(msg)
   }
-  return function handle(body, teacher = false) {
+  function handle(body, teacher = false) {
     const { action, code, nickname, team, token, choice, round } = body
     if (teacher && action === 'create') {
       const { items, seconds, teams } = body
@@ -35,6 +64,7 @@ export function room(url, now = Date.now) {
       const image = qr(0, 'M')
       image.addData(join)
       image.make()
+      wake()
       session = {
         items,
         seconds,
@@ -51,6 +81,7 @@ export function room(url, now = Date.now) {
     const s = session
     if (!s || s.expires <= now()) {
       session = undefined
+      wake()
       fail('No active session.')
     }
     const players = [...s.players.values()]
@@ -79,6 +110,7 @@ export function room(url, now = Date.now) {
       if (!player) fail('Rejoin the lobby.')
       player.last = now()
     }
+    const phase = s.phase
     if (s.phase === 'Question' && now() >= s.until) s.phase = 'Review'
     if (teacher) {
       if (action === 'next' && ['Lobby', 'Review'].includes(s.phase)) {
@@ -92,9 +124,11 @@ export function room(url, now = Date.now) {
       if (action === 'reveal' && s.phase === 'Question') s.phase = 'Review'
       if (action === 'end') {
         session = undefined
+        wake()
         return { phase: 'Closed' }
       }
     }
+    if (phase !== s.phase) wake()
     const q = s.items[s.round]
     if (!teacher && action === 'answer') {
       if (
@@ -108,6 +142,7 @@ export function room(url, now = Date.now) {
         fail('Answer already recorded, invalid or closed.')
       player.answers[round] = choice
       if (q.options[choice] === q.correct) player.score++
+      waiting.get(token)?.()
     }
     const shown = ['Review', 'Complete'].includes(s.phase)
     const scores = players
@@ -151,7 +186,12 @@ export function room(url, now = Date.now) {
           p.score,
           ...s.items.map((_, i) => 'ABCD'[p.answers[i]] || '-'),
         ])
-    } else Object.assign(state, { token: player.token, selected: player.answers[s.round] })
+    } else
+      Object.assign(state, {
+        token: player.token,
+        selected: player.answers[s.round],
+        revision: [s.phase, s.round, player.answers[s.round]].join('/'),
+      })
     return state
   }
 }
@@ -186,9 +226,15 @@ export function api(handle, host, teacher = false) {
       for await (const chunk of req) chunks.push(chunk)
       const data = JSON.parse(Buffer.concat(chunks).toString())
       if (!data || typeof data.action !== 'string') throw Error('Invalid request.')
+      if (!teacher && data.action === 'watch') {
+        const state = await handle.watch(data, res)
+        if (!res.destroyed) send(200, state)
+        return
+      }
       return send(200, handle(data, teacher))
     } catch (err) {
-      return send(400, { error: err instanceof SyntaxError ? 'Invalid request.' : err.message })
+      if (!res.destroyed)
+        return send(400, { error: err instanceof SyntaxError ? 'Invalid request.' : err.message })
     }
   }
 }

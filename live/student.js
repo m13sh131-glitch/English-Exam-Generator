@@ -1,7 +1,10 @@
 const $ = (id) => document.getElementById(id)
 $('code').value = location.hash.slice(1)
 let token = sessionStorage.getItem('seat'),
-  busy = false,
+  request,
+  timer,
+  known,
+  deadline,
   last = ''
 const node = (tag, text) => {
   const el = document.createElement(tag)
@@ -10,20 +13,41 @@ const node = (tag, text) => {
   return el
 }
 async function send(action = 'state', args = {}) {
-  if (busy) return
-  busy = true
+  if (request && (action !== 'answer' || request.submitting)) return
+  request?.abort()
+  clearTimeout(timer)
+  const current = (request = new AbortController())
+  current.submitting = action === 'answer'
+  let delay = 1500
   try {
     const res = await fetch('/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, token, ...args }),
-      signal: AbortSignal.timeout(4500),
+      body: JSON.stringify({ action, token, known, ...args }),
+      signal: AbortSignal.any([AbortSignal.timeout(6000), current.signal]),
     })
     const s = await res.json()
+    if (current !== request) return
+    if (s.unchanged) {
+      delay = 80
+      if (deadline) deadline = performance.now() + 1000 * s.remaining
+      return
+    }
     if (s.error) {
+      if (token && res.status === 400 && action !== 'answer') {
+        token = known = deadline = null
+        sessionStorage.removeItem('seat')
+        $('join').hidden = false
+        $('game').replaceChildren()
+        $('game').hidden = $('leave').hidden = true
+        last = ''
+      }
       $('status').textContent = s.error
       return
     }
+    delay = 80
+    known = s.revision
+    deadline = s.phase === 'Question' ? performance.now() + s.remaining * 1000 : null
     token = s.token
     sessionStorage.setItem('seat', token)
     $('game').hidden = $('leave').hidden = false
@@ -50,9 +74,15 @@ async function send(action = 'state', args = {}) {
     s.teamScores?.forEach((t) => node('h3', t))
     s.scores?.forEach((r) => node('p', r.nickname + ' · ' + r.score))
   } catch {
+    if (current !== request) return
+    deadline = null
+    known = null
     $('status').textContent = 'Disconnected. ' + (token ? 'Trying again…' : 'Check your network.')
   } finally {
-    busy = false
+    if (current === request) {
+      request = null
+      if (token) timer = setTimeout(() => send(known ? 'watch' : 'state'), delay)
+    }
   }
 }
 $('connect').onclick = () =>
@@ -64,5 +94,7 @@ $('leave').onclick = () => {
 }
 if (token) send()
 setInterval(() => {
-  if (token) send()
-}, 1800)
+  if (deadline)
+    $('status').textContent =
+      'Connected · Question · ' + Math.max(0, Math.ceil((deadline - performance.now()) / 1000)) + ' s'
+}, 250)

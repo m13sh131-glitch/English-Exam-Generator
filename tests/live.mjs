@@ -47,3 +47,23 @@ test('local transport requires same origin, bounded requests and limits bursts',
   for (let i = 0; i < 44; i++) await send()
   assert.equal((await send()).status, 429)
 })
+
+import { EventEmitter } from 'node:events'
+test('60 waiting seats receive a round, immediate answers and close without leaking keys', async () => {
+  const handle = room('http://127.0.0.1:8138/')
+  const { code } = handle({ action: 'create', items, seconds: 30, teams: false }, true)
+  const seats = Array.from({ length: 60 }, (_, i) => handle({ action: 'join', nickname: 'P' + i, code }))
+  assert.throws(() => handle({ action: 'join', nickname: 'Extra', code }))
+  const watch = (s) => handle.watch({ known: s.revision, token: s.token }, new EventEmitter())
+  const pending = seats.map(watch)
+  handle({ action: 'next' }, true)
+  const states = await Promise.all(pending)
+  assert.ok(states.every((s) => s.question && !s.correct && !s.roster))
+  const answers = states.map(watch)
+  for (const { token } of states) handle({ action: 'answer', token, choice: 2, round: 0 })
+  const answered = await Promise.all(answers)
+  assert.ok(answered.every((s) => s.selected === 2 && !s.correct))
+  const end = answered.map(watch)
+  handle({ action: 'end' }, true)
+  assert.ok((await Promise.allSettled(end)).every((r) => r.status === 'rejected'))
+})
