@@ -50,3 +50,7 @@ The first PR job exposed a lifecycle regression after deferring startup. The sta
 ### Final review record
 
 All 21 Node tests, integration, the four browser scripts, actual English OCR and independent XLSX reading passed on c680bd6. GitHub run 53020053458 completed successfully and uploaded the review artifacts. Current documentation, license clarification and remaining gates are listed in [V8-REPORT.md](V8-REPORT.md). The documentation link check found no missing local targets.
+
+### Package verification
+
+Testing the ZIP independently exposed an omitted student-sw.js. The cache inventory does not list its own worker. Included the worker explicitly in both archives, then added tests/archive.py to CI. Local verification passed the extracted web app under a nested deployment path and reopened all four original routes offline. Use archives produced after this correction.

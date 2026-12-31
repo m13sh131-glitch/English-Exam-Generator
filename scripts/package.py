@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 base = Path('desktop-stage')
 version = json.loads(Path('package.json').read_text())['version']
 assets = set(re.findall(r"'\./([^'?]+)(?:\?[^']*)?'", Path('student-sw.js').read_text()))
-common = {'LICENSE', 'PDFJS-LICENSE.txt'}
+common = {'LICENSE', 'PDFJS-LICENSE.txt', 'student-sw.js'}
 for subdir in ('assets', 'teacher', 'shared', 'student', 'kids'):
     for path in Path(subdir).iterdir():
         if path.suffix in ('.txt','.json'):

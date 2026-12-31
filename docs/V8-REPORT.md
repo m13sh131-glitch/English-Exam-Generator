@@ -37,7 +37,7 @@ No native Windows installer was built in this Linux environment. There is no nat
 
 ## 4 · Actual checks
 
-The baseline passed 12 Node tests, integration, Python assertions, Chromium regression and desktop staging before edits. The final code revision c680bd6 passed local tests and the [GitHub PR job](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53020053458). An earlier PR job exposed the scanner controller initialization regression. It was fixed and the failed path rerun. The local environment used Linux, Node 24.22.3, Python 3.12 and system Chromium 156.0.8078.79.
+The baseline passed 12 Node tests, integration, Python assertions, Chromium regression and desktop staging before edits. The application at c680bd6 passed local tests and the [GitHub PR job](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53020053458). An earlier PR job exposed the scanner controller initialization regression. It was fixed and the failed path rerun. The local environment used Linux, Node 24.22.3, Python 3.12 and system Chromium 156.0.8078.79.
 
 | Test | Observed result |
 |---|---|
@@ -48,13 +48,14 @@ The baseline passed 12 Node tests, integration, Python assertions, Chromium regr
 | tests/studio.py | Passed Word table and PDF selection, Markdown, review, A–D switching, edit history, saved project and nonempty Letter PDF pages. The local run also read a synthetic image with installed English Tesseract. Planner restore and axe, absent AI engine, catalog duplicate, HTML interaction, deck reinstall, editable 25-slide PPTX with JPEG and teacher notes all passed. |
 | tests/offline.py | Preserved unrelated cache on migration. Passed offline worker registration, wrong ID rejection, unresolved mark blocking, gradebook restore, learner filter, CSV, revision selection, offline catalog and seven routes at 320, 768 and 1,280 px. |
 | tests/live.py | Two Chromium contexts on loopback joined, answered, reloaded, reconnected, revealed, exported and closed. No physical network claim. |
+| tests/archive.py | A separate extracted-ZIP test caught the missing worker script in earlier artifacts. After the packaging fix both ZIPs contained the worker. The extracted web ZIP passed first installation, offline teacher, student, Kids Zone and Arabic generator routes and the empty designer recovery entry from a nested Pages-style path. |
 | Synthetic scanner | Six generated sheets covering base, rotated, sideways, blur, lighting gradient and perspective. 222/222 intentional single marks matched. All 18 intentionally blank, faint or multiple rows flagged. Wrong ID and obscured corner rejected. These controlled fixtures cannot estimate field accuracy. |
 
 Firefox and WebKit binaries were unavailable. Automated touch and microphone tests used synthetic input. Remaining checks include real printers, shadows, erasures, camera orientation, phones, pens, tablets, local Arabic OCR data, actual voices and microphones, native installers, full keyboard and screen reader audits, high zoom, LAN concurrency and a real offline model. No physical or classroom pilot was run.
 
 ## 5 · Builds and review artifacts
 
-Pinned root install, asset and catalog regeneration, desktop staging, desktop dependency installation with lifecycle scripts disabled, Electron main syntax, electron-builder 26.18.0 availability and archive integrity passed. The PR workflow uploaded temporary artifacts. The web ZIP is the static application. The desktop-source ZIP needs Electron installation and packaging on a compatible host. Neither contains a native installer or private data. Use [installation and build instructions](INSTALL.md).
+Pinned root install, asset and catalog regeneration, desktop staging, desktop dependency installation with lifecycle scripts disabled, Electron main syntax, electron-builder 26.18.0 availability and archive integrity passed. Use only the latest build containing tests/archive.py. Earlier CI artifacts omit the service worker script even though repository-based tests passed. The corrected archives include 64 web and 67 desktop-source files. The web ZIP is the static application. The desktop-source ZIP needs Electron installation and packaging on a compatible host. Neither contains a native installer or private data. Use [installation and build instructions](INSTALL.md).
 
 ## 6 · Local performance
 

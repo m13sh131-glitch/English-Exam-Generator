@@ -38,6 +38,7 @@ For V8 checks stop the ordinary server and run `node server.mjs --live 127.0.0.1
 ```sh
 python tests/studio.py
 python tests/offline.py
+python tests/archive.py
 python tests/live.py
 python tests/perf.py
 ```
