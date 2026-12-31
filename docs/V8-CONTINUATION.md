@@ -95,3 +95,15 @@ Tests · 8 core tests and syntax, both archives and offline extraction passed. n
 Remaining work and limitations · No system Wine. Downloaded Wine failed to start and builder update metadata failed until publishing was disabled. Cross-build uses the pinned NSIS reader. No Windows launch, install, print, camera, upgrade or uninstall test. Rebuild after any app edits.
 
 Next step · Add validated activity rosters and stale-tab protection to the existing gradebook. Then cover workspace restore, resources, practice, speech and localization.
+
+### Track roster participation and prevent stale gradebook overwrites
+
+Latest engineering commit `81a1ff1dafc8` · Optional activity rosters reconcile private codes, missing responses and extra codes. Class-only reporting protects individual printouts. New backups validate rosters. Stale gradebook writes fail before replacement and history skips unnecessary item analysis.
+
+Modified files · app.js integration.mjs student-sw.js teacher/backup.js teacher/insights.js tests/offline.py tests/v8.mjs and this log.
+
+Tests · Seven V8 tests, integration and Chromium offline tests passed, including restore, private report scope and conflicting second-tab changes. The integration harness now retains writes in memory to model storage accurately.
+
+Remaining work and limitations · No student identity service. A localStorage comparison cannot guarantee simultaneous writes across processes. Other stores still need recovery. Native field checks remain open.
+
+Next step · Implement validated workspace backup, rollback and transactional IndexedDB restore. Verify with synthetic data and quota failures.
