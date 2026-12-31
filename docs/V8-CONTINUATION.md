@@ -83,3 +83,15 @@ Tests · All three live tests including 60 simultaneous synthetic seats passed. 
 Remaining work and limitations · Trusted private HTTP only. No physical LAN capacity or latency measurement. Remaining native, roster, storage, localization, resource, game and speech work is tracked above.
 
 Next step · Verify the built NSIS payload and document the Linux cross-build, then add roster reconciliation to gradebook backup and analytics.
+
+### Build and verify an unsigned Windows x64 installer with native export and print controls
+
+Latest engineering commit `206d0fd183a2` · Added single-instance focus, app ID, save dialogs and a one-way print menu. Disabled publishing and differential packaging. Added a Linux cross-build and executable, ASAR and checksum checks. Installer remains a local artifact.
+
+Modified files · desktop/main.cjs desktop/native.cjs desktop/package.json desktop/preload.cjs docs/INSTALL.md package.json scripts/cross-windows.mjs scripts/desktop.mjs scripts/package.py scripts/windows.mjs tests/archive.py tests/core.mjs and this log.
+
+Tests · 8 core tests and syntax, both archives and offline extraction passed. npm run cross:windows succeeded with ELECTRON_BUILDER_COMPRESSION_LEVEL=1. Verified x64 executable, ASAR file equality and NSIS archive including app-64.7z and uninstaller via 7-Zip.
+
+Remaining work and limitations · No system Wine. Downloaded Wine failed to start and builder update metadata failed until publishing was disabled. Cross-build uses the pinned NSIS reader. No Windows launch, install, print, camera, upgrade or uninstall test. Rebuild after any app edits.
+
+Next step · Add validated activity rosters and stale-tab protection to the existing gradebook. Then cover workspace restore, resources, practice, speech and localization.
