@@ -155,3 +155,15 @@ Tests · Offline Chromium checked both directions, retained a mixed-content titl
 Remaining work and limitations · Some detailed prose, validation messages, report and network strings remain English. Native speakers and assistive technology users should review. First full browser pass timed out at the theme button after image decoding, isolated rerun in progress.
 
 Next step · Resolve any browser regression. Run Node, integration, Python, browser, artifact, catalog and performance checks, rebuild and inspect final Windows x64 installer and refresh draft #2.
+
+### Separate the full SVG decode workload from timed classroom interactions
+
+Latest engineering commit `667b07692b27` · Chromium needed 44.8 seconds to resume interaction after the bulk SVG check. A disposable context now exercises every illustration and reports page errors and unexpected requests to the same assertions.
+
+Modified files · tests/browser.py and this log.
+
+Tests · npm run e2e passed locally with the original interaction timeout, all 1,166 pictures and 100 activity completions. The previous push also passed GitHub run 53058046291.
+
+Remaining work and limitations · Other browser engines and physical devices still need testing. Detailed student and live prompts still need Arabic coverage.
+
+Next step · Provide an independent language switch on file and live student screens and check answers survive a switch.
