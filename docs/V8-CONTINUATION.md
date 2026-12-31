@@ -143,3 +143,15 @@ Tests · Nine V8 tests and Chromium offline suite passed. Each new packet round-
 Remaining work and limitations · Examples need teacher review. No official alignment, licensed textbook imports or external catalog. Physical and model checks remain open.
 
 Next step · Implement Arabic teacher navigation, safe localized controls and RTL layout. Test language switching with stored content, review performance and run complete regression.
+
+### Localize teacher navigation and controls with offline Arabic and RTL layouts
+
+Latest engineering commit `73c719ff45d5` · On-demand Arabic labels, accessible language toggle, mirrored library and search, persistent teacher selection, independent Kids Zone preferences and reduced-motion UI. Paper content and option values stay unchanged.
+
+Modified files · docs/screens/teacher-ar.png student-sw.js teacher/arabic.js teacher/shell.css teacher/start.js tests/offline.py and this log.
+
+Tests · Offline Chromium checked both directions, retained a mixed-content title, Arabic keyboard search, Kids Zone return and 15 responsive states. Axe found no violations in sampled Arabic Library, Exam Studio, Backups or Resources. Both npm audits returned zero advisories.
+
+Remaining work and limitations · Some detailed prose, validation messages, report and network strings remain English. Native speakers and assistive technology users should review. First full browser pass timed out at the theme button after image decoding, isolated rerun in progress.
+
+Next step · Resolve any browser regression. Run Node, integration, Python, browser, artifact, catalog and performance checks, rebuild and inspect final Windows x64 installer and refresh draft #2.
