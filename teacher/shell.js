@@ -59,7 +59,7 @@ const tints = [
 ]
 export const gradeName = (g) => (g ? 'Grade ' + g : 'Kindergarten')
 export function libraryScreen(root, counts) {
-  root.innerHTML = `<section class="banner"><div><span class="edition">${icon('sparkles')} V7.0 BETA</span><h2>Ready to create?</h2><p>Turn your lesson into illustrated exams and activities.</p><button data-view="Exam Studio" class="primary">Open Exam Studio ${icon('arrow-right')}</button></div></section>
+  root.innerHTML = `<section class="banner"><div><span class="edition">${icon('sparkles')} V8.0 BETA</span><h2>Ready to create?</h2><p>Turn your lesson into illustrated exams and activities.</p><button data-view="Exam Studio" class="primary">Open Exam Studio ${icon('arrow-right')}</button></div></section>
  <div class="browse"><h2>Browse by grade</h2><div id="levels">${['All grades', 'Elementary', 'Middle', 'High school', 'KG'].map((n, i) => `<button aria-pressed="${!i}">${n}</button>`).join('')}</div></div><div class="grades"></div><p class="muted">General English practice · Includes legacy templates. Review questions before sharing.</p>`
   const levels = root.querySelector?.('#levels')
   if (!levels) return

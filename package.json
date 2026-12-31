@@ -1,10 +1,10 @@
 {
   "name": "english-teacher-hub",
-  "version": "7.0.0-beta.1",
+  "version": "8.0.0-beta.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests.mjs tests/core.mjs",
+    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs",
     "start": "node server.mjs",
     "integration": "node integration.mjs",
     "assets": "node scripts/assets.mjs",
