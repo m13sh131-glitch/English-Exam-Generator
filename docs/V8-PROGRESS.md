@@ -46,3 +46,7 @@ Added a single public-runner PR check and kept Windows packaging manual. The loc
 ### Review fixes
 
 The first PR job exposed a lifecycle regression after deferring startup. The standalone integration harness calls the scanner before routing through show(). Initialize its cancellation controller at module load. Reproduced the failure and passed integration after the fix. Added an offline-tested private gradebook backup with validation and atomic replacement and allowed Designer recovery before building a new paper. The 21st Node test checks restored answer sets, IDs and duplicate codes.
+
+### Final review record
+
+All 21 Node tests, integration, the four browser scripts, actual English OCR and independent XLSX reading passed on c680bd6. GitHub run 53020053458 completed successfully and uploaded the review artifacts. Current documentation, license clarification and remaining gates are listed in [V8-REPORT.md](V8-REPORT.md). The documentation link check found no missing local targets.

@@ -17,3 +17,10 @@ The [MIT license](../LICENSE) and existing copyright notice remain intact. Origi
 > Twemoji graphics © Twitter and contributors, [source](https://github.com/jdecked/twemoji), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Optimized, scaled and rasterized for teaching use. Original diagrams © English Teacher Hub contributors, MIT.
 
 For the web and desktop build graphs, inspect the two package-lock.json files for exact versions, integrity and declared licenses. Both npm audits returned zero known vulnerabilities after pinning patched build dependencies. The desktop dependency tree still emits deprecation notices for transitive packages including glob, rimraf, inflight and boolean. Verify the overrides on native hosts before release. Registry audits do not scan the vendored reader, platform libraries, user material or the content of illustrations. No legal or security certification is implied.
+
+## V8 additions
+
+- qrcode-generator 2.0.4 by Kazuhiko Arase is MIT. Installed from the pinned development lock for the optional live host. It does not ship in either static ZIP. Preserve its package notices if redistributing the Node host with dependencies.
+- python-pptx 1.0.2 (MIT) and its Pillow dependency are user-installed for local conversion and QA. The source converter does not embed either tool. Tesseract OCR (Apache-2.0) and chosen language files are separately installed. Check the terms of any added language data or model. No model weights, executable OCR runtime or service client SDK is bundled.
+- assets/shelves.js contains 13 optimized previews from the same licensed graphics, excluded from unique counts. The garden text is original MIT material. No curriculum textbook or third-party worksheet is included.
+- The web and unpackaged desktop review ZIPs carry LICENSE, PDFJS-LICENSE.txt, assets/NOTICE.txt, the catalog and attribution files. Preserve them when redistributing. Verify notices from Electron itself during native packaging. Runtime source remains MIT subject to the separate notices and CC BY obligations. This inventory does not constitute legal certification.

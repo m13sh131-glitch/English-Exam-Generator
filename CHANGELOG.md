@@ -1,5 +1,15 @@
 # Changes
 
+## 8.0.0-beta.1 · Intelligent education platform
+
+- Added Word import, page selection, optional native OCR, cited drafts, review metadata, four seeded exam versions, page design, weekly planning, slide editing and resource installation.
+- Added experimental sheet registration, learner analytics, revision papers, gradebook backups and optional private-network rounds.
+- Added typed recall, a bilingual mission route, stroke feedback, audio comparison and a separately enabled local model adapter.
+- Reduced library payload and added keyboard search, scope-specific cache migration, PR validation and review archives.
+- Reprint paper sheets before scanning. V7 storage keys and teacher packages remain readable. New projects and recall mode require V8. No production deployment or release has been made by this change.
+
+See [measured results and limitations](docs/V8-REPORT.md).
+
 ## 7.0.0-beta.1 · Next Generation Interactive Learning Edition
 
 Proposed for owner review. No release or deployment has been performed.

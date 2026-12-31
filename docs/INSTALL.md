@@ -8,6 +8,12 @@
 4. In Chrome or Edge use **Install app** from the browser menu. On iPhone or iPad, open the HTTPS site in Safari, use **Share → Add to Home Screen**, then open the installed app while connected and repeat the offline check there. On Android use Chrome's install or home-screen menu. Installation UI and storage sharing vary by browser. The student route selects the student manifest. If the main app opens instead, choose Student. Keep a bookmark for the exact route.
 5. To update, close all app tabs and reopen online. A waiting service worker activates after old clients close. Clear storage only after exporting data. Different origins, desktop installs and profiles have separate stores.
 
+## Review archives and upgrades
+
+For the static web ZIP, extract all files to an empty directory, run `python -m http.server 8137 --bind 127.0.0.1` there and open http://127.0.0.1:8137/. The archive has no Node services. Serve it from a dedicated folder with no private material. The desktop-source ZIP contains an unpackaged Electron project. Extract it separately and follow the install and build steps below starting at the desktop-stage dependency installation. The full repository is required for the optional Node services, development tests and PowerPoint script.
+
+Keep the same profile and origin for the existing exams, activities, games and family progress. Back up before upgrading. Save edits in all tabs before selecting Update ready, or close all old tabs. If a tab has stale files, reconnect, close other copies and reload. Back up local records before clearing site data. Reprint V7 blank answer sheets. V7 cannot play the new recall format. Keep teacher files off learner devices.
+
 ## Reproduce the checks
 
 Use a clean checkout of the review commit. The web app has no bundling step. Development inputs are pinned in package-lock.json. Node 24 and Python 3.12 were used for verification.
@@ -19,6 +25,7 @@ npm run catalog
 git diff --exit-code -- assets docs/ACTIVITIES.md docs/CONTENT.md
 npm test
 npm run integration
+npm run package
 python exam_generator.py
 python -m pip install -r tests/requirements.txt
 npm start
@@ -26,11 +33,25 @@ npm start
 
 In a second shell run `npm run e2e` with Chromium available on PATH. Set CHROMIUM to a specific executable path or use `python -m playwright install chromium` when a browser is missing. Set CAPTURE=1 to refresh actual screenshots. Use a private test environment. The harness creates a fresh browser profile, grants a synthetic audio device to the test and runs fixture data. It does not use your microphone. Generated exam.txt, answer_key.txt and test-results.xlsx are ignored. Run `npm audit` in the root and separately in desktop when network access is available.
 
+For V8 checks stop the ordinary server and run `node server.mjs --live 127.0.0.1 --ocr`. In a second terminal run the following.
+
+```sh
+python tests/studio.py
+python tests/offline.py
+python tests/live.py
+python tests/perf.py
+```
+
+Use `WITH_OCR=1 python tests/studio.py` with Tesseract and English data for the additional image test. On PowerShell set `$env:WITH_OCR='1'` before starting Python. The model-unavailable test expects no active model endpoint. The performance script measures seven clean contexts with service workers blocked. See [results](V8-REPORT.md).
+
+For OCR alone install Tesseract via the operating system with eng and optionally ara language data. Verify with `tesseract --list-langs`, run `npm run ocr` and choose JPEG or PNG in Source Lab. A confirmation sends the re-rendered image to the local executable. See [local AI](LOCAL-AI.md) and [classroom hosting](CLASSROOM.md).
+
 ## Unsigned Windows x64 installer
 
 Prefer local builds to avoid consuming hosted minutes. On a clean Windows machine with Node 24, run from the repository root in PowerShell.
 
 ```powershell
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run desktop
 Set-Location desktop-stage
@@ -39,8 +60,8 @@ $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
 npm run win
 ```
 
-The installer is written to `desktop-stage/dist/English-Teacher-Hub-Setup-7.0.0-beta.1.exe`. Build tools need access to npm and Electron/NSIS distribution files. No publishing step is enabled. The manual Build Windows Desktop workflow uses the same staging script and uploads a short-lived artifact. Run it only when free allowance and owner approval are confirmed. No hosted build was requested by the implementation.
+The installer is written to `desktop-stage/dist/English-Teacher-Hub-Setup-8.0.0-beta.1.exe`. Build tools need access to npm and Electron/NSIS distribution files. No publishing step is enabled. The manual Build Windows Desktop workflow uses the same staging script and uploads a short-lived artifact. Run it only when free allowance and owner approval are confirmed. No hosted build was requested by the implementation.
 
-The installer has no signing certificate. Windows SmartScreen or organizational policy can warn or block it. Verify the source and build locally in an isolated profile. Do not disable organizational protections. Check installation, offline cold start, printing, local PDF extraction and an upgrade using a copy of prior data before distribution. Use the browser for microphone recording because desktop permissions are denied.
+The installer has no signing certificate. Windows SmartScreen or organizational policy can warn or block it. Verify the source and build locally in an isolated profile. Do not disable organizational protections. Check installation, offline cold start, printing, local PDF extraction and an upgrade using a copy of prior data before distribution. Test the native permission prompt. Use a trusted browser if capture is unavailable.
 
 For Linux or macOS, use the same staging and install steps on the corresponding host and run `npm run linux` or `npm run mac` inside desktop-stage. These target AppImage and an unsigned Mac ZIP. Native toolchains, Gatekeeper and distribution downloads can affect builds. There is no store submission or notarization. The lockfiles pin npm dependencies. Platform packaging tools and timestamps may prevent byte-for-byte identical installers.

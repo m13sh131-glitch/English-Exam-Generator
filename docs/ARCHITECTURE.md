@@ -1,6 +1,22 @@
 # Architecture and zero-cost report
 
-## Browser modules
+## V8 decisions
+
+The app remains a static ES module graph without a bundler or mandatory backend. teacher/start.js renders a generated library subset, search, status and navigation. First tool use loads app.js, the original bank, art and controller. Lazy routes import the designer, planner, deck, resources, live controls and model UI on demand. An AbortController scopes delayed view loading, media listeners and scanner cleanup. The first offline installation still downloads the complete allowlist. V8 removes stale caches only for the same scope.
+
+| Module | Contract and reason |
+|---|---|
+| teacher/source.js and scripts/ocr.mjs | Selection and extraction stay separate from question generation. Word extraction uses browser DecompressionStream and a fixed XML part. Opt-in Tesseract avoids browser language downloads. |
+| teacher/quality.js and design.js | JSDoc item shape, runtime review, heuristic advice, explicit quotas, deterministic position permutations, measured DOM pagination and HTML print output. Standard downloads retain V7 renderers. |
+| teacher/omr.js and scan-worker.js | Shared geometry for generation and registration. Typed arrays, local luminance, connected components, projected bit checks and row densities run off the UI thread where available. |
+| teacher/insights.js and backup.js | Frozen class results stay under the V7 key. Group comparisons and revision are derived on demand. File replacement validates IDs and answers before a single storage write. |
+| shared/vault.js | A schema-8 envelope carries data and SHA-256. IndexedDB stores current and previous revisions per record. Each replacement is a single transaction. No cross-tab merge or multi-store transaction. |
+| teacher/planner.js, deck.js and resources.js | Weekly lessons, editable slides and versioned manifests. Legacy packages are wrapped on import. HTML playback shares the same player. Python conversion runs independently. |
+| live/host.mjs, live/student.js and teacher/live.js | Two HTTP listeners separate host controls and student actions. Polling simplifies reconnects. The only additional runtime dependency is a QR encoder. |
+| teacher/ai.js and scripts/inference.mjs | A fixed-origin Node adapter avoids arbitrary URLs, renderer privileges and CORS exceptions. Tasks require explicit input. Model text cannot execute actions. |
+| scripts/desktop.mjs and scripts/package.py | Stage allowlisted files, check offline inventory and write reproducible ZIPs with relative paths and license files. |
+
+## Inherited browser modules
 
 | Area | Responsibilities |
 |---|---|
@@ -16,13 +32,13 @@
 | student-sw.js, manifests | Versioned static cache with relative paths, offline entry points |
 | scripts, desktop | Regeneration, review inventories, staging, native wrappers |
 
-The app intentionally retains parts of the V6 controller. All distributed JavaScript is local. PDF.js is imported when reading PDF text. The initial web payload includes the SVG dictionary so the library works offline without thousands of requests. Search renders 16 thumbnails at a time. The service worker preloads the PDF reader and allowlisted resources and never caches a learner's files. Increment the cache revision when changing deployed resources. The previous worker may control already-open tabs until they close.
+The app intentionally retains parts of the V6 controller. All distributed JavaScript is local. PDF.js is imported when reading PDF text. The full SVG dictionary loads with the controller. Search renders 16 thumbnails at a time. The service worker preloads the PDF reader and allowlisted resources and never caches a learner's files. Increment the cache revision when changing deployed resources. The previous worker may control already-open tabs until they close.
 
 ## State and practice
 
 An exam item holds a prompt, exactly four options, the exact correct option and an optional image. The image carries a local library ID or bounded JPEG, height and alternative text. Editing an option retains its selected key position. Task creation copies only the prompt, options and picture. Responses contain the activity ID, assigned code and answer indices. Regrade against the original frozen questions. Keep private backups of activities before replacing devices.
 
-Teacher packages use format eth/7 and one of exam, worksheet or game. Title, grade, author, license, script, items and bundled attribution travel together. Game packages add objective, mode and difficulty. The student exchange keeps task6 and response6. A worksheet is an editable assessment set using the same print engine. A slide deck runs in the browser.
+Legacy teacher packages use format eth/7 and one of exam, worksheet or game. Title, grade, author, license, script, items and bundled attribution travel together. Game packages add objective, mode and difficulty. The student exchange keeps task6 and response6. A worksheet is an editable assessment set using the same print engine. A slide deck runs in the browser.
 
 Kids Zone stores only settings and per-activity aggregates. Age preference controls ordering. Levels sample up to three, four or five rounds and normally two, three or four options. Pair layouts increase in size instead. The rule-based coach draws on the skill and current expected answer. Hints or mistakes mark a round as assisted. Eventually reaching the solution advances the game. The star scale is one for completion, two from 60% unaided and three for all unaided. Two stars unlock the next level. A perfect run raises suggested difficulty and below 60% lowers it, within levels 1–3. The parent report uses cumulative unaided rounds divided by completed rounds, with an 80% strength threshold. Matching boards count as single rounds. Keyboard tracing, assistance outside the app and shared profiles affect these numbers. No diagnostic interpretation is supported.
 
@@ -31,9 +47,9 @@ Kids Zone stores only settings and per-activity aggregates. Age preference contr
 | Feature | Free execution | Limit |
 |---|---|---|
 | Lessons and games | Local JavaScript, SVG, Canvas, Web Audio | CPU, memory and installed fonts |
-| Drafts and recommendations | Gap-fill extraction and explicit rules | No model inference, teacher review required |
+| Drafts and recommendations | Gap-fill extraction and explicit rules | Optional loopback inference, teacher review required |
 | Speech and replay | Device voices flagged local, optional MediaRecorder | Browser permissions and installed language packs |
-| Sharing | User-selected files and downloads | No server backup or synchronization |
+| Sharing | User-selected files and downloads | Optional local live rounds, no hosted backup |
 | Browser installation | Local Node server or existing static Pages site | Connectivity on first load and updates, storage eviction |
 | Packaging | Local open-source build tools, manual optional workflow | Downloads, hardware, normal free-tier limits |
 
