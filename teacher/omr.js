@@ -1,5 +1,33 @@
-const letters = 'ABCD'
-const sheetBits = (id) => '1011' + parseInt(id.slice(0, 8), 16).toString(2).padStart(32, '0') + '01'
+export const letters = 'ABCDE'
+export function paperItems(choices, key) {
+  const options = [...letters.slice(0, choices)]
+  if (
+    ![2, 3, 4, 5].includes(choices) ||
+    typeof key !== 'string' ||
+    !key.length ||
+    key.length > 40 ||
+    [...key].some((k) => !options.includes(k))
+  )
+    throw Error('Enter 1–40 letters within the selected choice range.')
+  return [...key].map((correct, i) => ({
+    question: 'Question ' + (i + 1),
+    category: 'External paper',
+    options,
+    correct,
+  }))
+}
+const bits = (n, size) => n.toString(2).padStart(size, '0')
+// Keep the beta.1 frame for ordinary four-choice exams. External papers use
+// a different prefix, plus a second row binding the next UUID bits and length.
+function bands(id, count, choices) {
+  const first = bits(parseInt(id.slice(0, 8), 16), 32) + '01'
+  if (choices == null) return [[1304, '1011' + first]]
+  if (![2, 3, 4, 5].includes(choices)) throw Error('Invalid grid.')
+  return [
+    [1304, '0' + bits(choices, 3) + first],
+    [1330, bits(parseInt(id.replaceAll('-', '').slice(8, 16), 16), 32) + bits(count, 6)],
+  ]
+}
 // Registration points map the sheet plane into camera coordinates.
 export function projection([a, b, c, d]) {
   const x = b.x - c.x,
@@ -42,7 +70,7 @@ export function sheet(c) {
   ctx.fillText('Fill one circle completely in dark ink. Keep all four square markers visible.', 85, 237)
   ctx.lineWidth = 2
   c.items.forEach((q, i) => {
-    for (let j = 0; j < 4; j++) {
+    for (let j = 0; j < (c.paperChoices ?? 4); j++) {
       const [x, y] = bubble(i, j)
       ctx.textAlign = 'center'
       if (i % 20 === 0) ctx.fillText(letters[j], x, 285)
@@ -53,12 +81,17 @@ export function sheet(c) {
     }
   })
   ctx.fillStyle = '#102435'
-  Array.from(sheetBits(c.id)).forEach((bit, i) => {
-    if (bit === '1') ctx.fillRect(110 + i * 20, 1294, 15, 20)
-  })
+  for (const [y, code] of bands(c.id, c.items.length, c.paperChoices))
+    Array.from(code).forEach((bit, i) => {
+      if (bit === '1') ctx.fillRect(110 + i * 20, y - 10, 15, 20)
+    })
   ctx.font = '17px Arial'
   ctx.fillText(
-    'English Teacher Hub    /    ' + c.items.length + ' questions    /    ' + c.id.slice(0, 8),
+    (c.paperChoices ? 'Grid 2 · ' + c.paperChoices + ' choices' : 'English Teacher Hub') +
+      '    /    ' +
+      c.items.length +
+      ' questions    /    ' +
+      c.id.slice(0, 8),
     500,
     1360,
   )
@@ -129,7 +162,8 @@ function markers(gray, w, h) {
     throw Error('Markers unclear. Tap the four squares clockwise starting at top left.')
   return corners
 }
-export function analyze({ data, width: w, height: h }, id, count, points) {
+export function analyze({ data, width: w, height: h }, id, count, points, choices) {
+  if (!Number.isInteger(count) || count < 1 || count > 40) throw Error('Invalid row count.')
   const gray = new Uint8Array(w * h)
   for (let i = 0; i < gray.length; i++)
     gray[i] = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8
@@ -148,22 +182,24 @@ export function analyze({ data, width: w, height: h }, id, count, points) {
       }
     return total / n
   }
-  const bits = sheetBits(id)
+  const expected = bands(id, count, choices)
   for (let turn = 0; turn < 4; turn++) {
     corners = found.map((_, i) => found[(i + turn) % 4])
     map = projection(corners)
     if (
-      [...bits].every((bit, i) => {
-        const x = 117 + i * 20
-        const value = light(x, 1304, 4) / Math.max(1, light(x, 1283, 3))
-        return bit === '1' ? value < 0.5 : value > 0.75
-      })
+      expected.every(([y, code]) =>
+        [...code].every((bit, i) => {
+          const x = 117 + i * 20
+          const value = light(x, y, 4) / Math.max(1, light(x, 1283, 3))
+          return bit === '1' ? value < 0.5 : value > 0.75
+        }),
+      )
     )
       break
     if (turn === 3) throw Error('Sheet ID unreadable or wrong activity. Check the printout or reset corners.')
   }
   const rows = Array.from({ length: count }, (_, i) => {
-    const fill = [0, 1, 2, 3].map((j) => {
+    const fill = Array.from({ length: choices ?? 4 }, (_, j) => {
       const [x, y] = bubble(i, j)
       const background = (light(x - 26, y, 4) + light(x + 26, y, 4)) / 2
       return Math.max(0, 1 - light(x, y, 9) / Math.max(1, background))

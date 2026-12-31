@@ -1,3 +1,4 @@
+import { paperItems } from './omr.js'
 import { review, decodeImages, validText } from '../shared/packages.js'
 import { safeJSON, seal, verify } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
@@ -13,7 +14,7 @@ export async function gradebook(record) {
     throw Error('Invalid gradebook.')
   const ids = new Set()
   const result = []
-  for (const { id, title, items, audio, rows, model, created } of data.classes) {
+  for (const { id, title, items, audio, rows, model, created, paperChoices } of data.classes) {
     if (
       typeof id !== 'string' ||
       !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ||
@@ -26,17 +27,34 @@ export async function gradebook(record) {
     )
       throw Error('Check activity identifiers and results.')
     ids.add(id)
-    review(items)
+    if (paperChoices !== undefined) {
+      if (
+        !Array.isArray(items) ||
+        items.some((q) => typeof q?.correct !== 'string' || q.correct.length !== 1)
+      )
+        throw Error('Invalid external key.')
+      const expected = paperItems(paperChoices, items.map((q) => q.correct).join(''))
+      if (
+        items.some(
+          (q, i) =>
+            q.question !== expected[i].question ||
+            q.category !== expected[i].category ||
+            JSON.stringify(q.options) !== JSON.stringify(expected[i].options) ||
+            Object.keys(q).length !== 4,
+        )
+      )
+        throw Error('Invalid external question.')
+    } else review(items)
     const codes = new Set()
     for (const row of rows) {
       if (
         typeof row?.code !== 'string' ||
         !/^[a-z0-9_-]{1,32}$/i.test(row.code) ||
         codes.has(row.code.toLowerCase()) ||
-        !['Mobile', 'Paper'].includes(row.source) ||
+        (paperChoices !== undefined ? row.source !== 'Paper' : !['Mobile', 'Paper'].includes(row.source)) ||
         !Array.isArray(row.answers) ||
         row.answers.length !== items.length ||
-        row.answers.some((v) => !Number.isInteger(v) || v < -1 || v > 3)
+        row.answers.some((v) => !Number.isInteger(v) || v < -1 || v >= (paperChoices ?? 4))
       )
         throw Error('Duplicate code or invalid response.')
       codes.add(row.code.toLowerCase())
@@ -55,6 +73,7 @@ export async function gradebook(record) {
       items,
       audio,
       rows,
+      paperChoices,
       model: ['A', 'B', 'C', 'D'].includes(model) ? model : 'A',
       created: typeof created === 'string' ? created.slice(0, 24) : undefined,
     })

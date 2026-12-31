@@ -71,5 +71,42 @@ with sync_playwright() as w:
    nav(name);p.wait_for_selector(sel)
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,name,p.evaluate('document.documentElement.scrollWidth'))
  nav('Resources');p.click('#example');p.wait_for_selector('#installResource')
+ nav('Classroom')
+ p.get_by_text('Grade an external paper').click()
+ p.select_option('#paperChoices','5')
+ p.fill('#externalKey','EA');p.click('#externalPaper')
+ assert not p.locator('#send').count()
+ nav('Scanner')
+ p.evaluate("""async()=>{
+   const {sheet,bubble}=await import('./teacher/omr.js')
+   const c=JSON.parse(localStorage['eth.classes'])[0]
+   const cv=sheet(c), ctx=cv.getContext('2d')
+   for(const [i,j] of [[0,4],[1,0]]){ctx.beginPath();ctx.arc(...bubble(i,j),13,0,7);ctx.fill()}
+   window.mockCamera=async config=>{
+     if(config.audio!==false)throw Error('Unexpected audio request')
+     const stream=cv.captureStream(4)
+     window.track=stream.getTracks()[0]
+     const timer=setInterval(()=>{if(track.readyState==="ended")clearInterval(timer);else ctx.fillRect(0,0,1,1)},100)
+     return stream
+   }
+   navigator.mediaDevices.getUserMedia=mockCamera
+ }""")
+ p.click('#openCamera');p.wait_for_selector('#snap:enabled')
+ p.click('#snap');p.wait_for_selector('#paperCode')
+ assert p.evaluate("track.readyState==='ended'")
+ assert p.locator('#marks select').first.input_value()=='4'
+ p.fill('#paperCode','CODE5');p.check('#reviewed');p.click('#gradePaper')
+ wait("JSON.parse(localStorage['eth.classes'])[0].rows.length===1")
+ p.click('#openCamera');p.wait_for_selector('#snap:enabled')
+ p.select_option('#activity','1')
+ assert p.evaluate("track.readyState==='ended'")
+ p.evaluate("()=>{navigator.mediaDevices.getUserMedia=async()=>{throw Error('denied')}}")
+ p.click('#openCamera');p.get_by_text('Camera unavailable.',exact=False).wait_for()
+ assert p.is_enabled('#openCamera')
+ p.evaluate("()=>{navigator.mediaDevices.getUserMedia=()=>new Promise(r=>window.grant=r)}")
+ p.click('#openCamera');nav('Library')
+ p.evaluate('async()=>grant(await mockCamera({audio:false}))')
+ wait("track.readyState==='ended'")
+ print('External Grid 2, synthetic camera, capture and navigation cleanup, permission refusal and late grant passed')
  assert not errors,errors
  print('Scoped migration, offline scanner worker, review gate, filters, CSV, targeted revision and responsive routes passed')

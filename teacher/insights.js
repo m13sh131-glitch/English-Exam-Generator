@@ -32,8 +32,8 @@ export function summary(c) {
       xs = hits.map((r) => r[i])
     if (!skills.has(skill)) skills.set(skill, [])
     skills.get(skill).push(i)
-    const counts = [0, 0, 0, 0, 0]
-    for (const r of c.rows) counts[r.answers[i] < 0 ? 4 : r.answers[i]]++
+    const counts = Array(q.options.length + 1).fill(0)
+    for (const r of c.rows) counts[r.answers[i] < 0 ? q.options.length : r.answers[i]]++
     return {
       skill,
       counts,
@@ -95,7 +95,7 @@ export function insights(root, classes, c, practice) {
    })
    .join('')}</div>
  <div class="toolbar no-print"><label>Report for<select id="learner"><option value="">Whole class</option>${c.rows.map((r, i) => '<option value="' + i + '">' + e(r.code) + '</option>').join('')}</select></label><button id="csv">Scores CSV</button><button id="printReport">Print report / PDF</button></div><div id="reportBody"></div>
- <details class="no-print"><summary>Distractors and item discrimination</summary><p>Counts show A to D and blanks. The correlation compares each item with the remaining score. It is hidden for fewer than 10 responses or zero variance. Interpret small samples cautiously.</p>${s.questions.map(({ counts, r }, i) => '<p>Q' + (i + 1) + ' · ' + counts.map((v, j) => ('ABCD'[j] || 'Blank') + ' ' + v).join(' · ') + ' · r ' + (r == null ? '—' : r.toFixed(2)) + '</p>').join('')}</details>`
+ <details class="no-print"><summary>Distractors and item discrimination</summary><p>Counts show each choice and blanks. The correlation compares each item with the remaining score. It is hidden for fewer than 10 responses or zero variance. Interpret small samples cautiously.</p>${s.questions.map(({ counts, r }, i) => '<p>Q' + (i + 1) + ' · ' + counts.map((v, j) => (j === counts.length - 1 ? 'Blank' : 'ABCDE'[j]) + ' ' + v).join(' · ') + ' · r ' + (r == null ? '—' : r.toFixed(2)) + '</p>').join('')}</details>`
   const $ = (id) => el.querySelector('#' + id)
   const history = classes.map((a) => [a, summary(a)])
   function report() {
@@ -118,7 +118,7 @@ export function insights(root, classes, c, practice) {
         ' items</div>'
       )
     })
-    const missed = c.items.filter((_, i) => mean(hits.map((h) => h[i])) < 0.8)
+    const missed = c.paperChoices ? [] : c.items.filter((_, i) => mean(hits.map((h) => h[i])) < 0.8)
     $('reportBody').innerHTML =
       `<div id="reportPrint"><h2>${e(c.title)} · ${learner ? e(learner.code) + ' · ' + pct(s.scores[+v]) : 'Class · ' + pct(s.average)}</h2><div class="grid">${tiles.join('')}</div><p>${weak.length ? 'Review ' + weak.map(e).join(', ') + '. Model one example, retry missed items and explain the answers.' : 'All recorded skills reached 80%.'} The 80% practice threshold is a teaching aid. Check item counts and context.</p>
  <h3>Activity history · newest first</h3><p>Compare only related activities. Matching uses the same student code.</p>${history
@@ -155,7 +155,7 @@ export function insights(root, classes, c, practice) {
       'Class-results.csv',
       csv([
         ['Code', 'Percent', ...c.items.map((_, i) => 'Q' + (i + 1))],
-        ...c.rows.map((r, i) => [r.code, pct(s.scores[i]), ...r.answers.map((a) => 'ABCD'[a] || 'Blank')]),
+        ...c.rows.map((r, i) => [r.code, pct(s.scores[i]), ...r.answers.map((a) => 'ABCDE'[a] || 'Blank')]),
       ]),
       'text/csv',
     )

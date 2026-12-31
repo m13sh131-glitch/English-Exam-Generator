@@ -1,4 +1,5 @@
-import { sheet, projection, bubble, analyze } from './teacher/omr.js'
+import { cameraPreview } from './teacher/camera.js'
+import { sheet, projection, bubble, analyze, paperItems, letters } from './teacher/omr.js'
 import { creator } from './teacher/creator.js'
 import { microphone, stopRecording } from './shared/voice.js'
 import { zone } from './kids/zone.js'
@@ -15,7 +16,6 @@ import { bank } from './shared/content.js'
 import { generate, validate, signature, escape as e, shuffle } from './engine.js'
 const $ = (id) => document.getElementById(id),
   app = $('app')
-const letters = 'ABCD'
 let grade = 1,
   view = 'Library',
   items = [],
@@ -740,7 +740,7 @@ function run(id, fn) {
     }
   }
 }
-function choose(refresh) {
+function choose() {
   if (!active) {
     panel('No class activity yet', '<button data-view="Classroom">Create a class activity</button>')
     return false
@@ -764,12 +764,12 @@ function choose(refresh) {
     '</select></label></section><section class="panel" id="work"></section>'
   $('activity').onchange = () => {
     active = classes[+$('activity').value]
-    refresh()
+    show(view)
   }
   return true
 }
 function classroom() {
-  choose(classroom)
+  choose()
   if (!active) app.innerHTML = ''
   app.insertAdjacentHTML(
     'afterbegin',
@@ -843,6 +843,35 @@ function classroom() {
       active = c
       classroom()
     })
+  app.insertAdjacentHTML(
+    'beforeend',
+    '<section class="panel"><details><summary>Grade an external paper</summary><p>Use a separate printed exam and a matching Grid 2 answer sheet. The key is private. Reprint V7 sheets.</p><label>Paper title<input id="externalTitle" maxlength="80"></label><label>Choices per question<select id="paperChoices"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><label>Answer key · up to 40 letters<input id="externalKey" maxlength="120" placeholder="ABCD ABCD"></label><button id="externalPaper">Create paper activity</button></details></section>',
+  )
+  run('externalPaper', () => {
+    const paperChoices = +$('paperChoices').value
+    const key = $('externalKey')
+      .value.toUpperCase()
+      .replace(/[ ,\s]/g, '')
+    const qs = paperItems(paperChoices, key)
+    if (!confirm('Confirm ' + qs.length + ' answers: ' + key + '?')) return
+    const c = {
+      paperChoices,
+      items: qs,
+      title: $('externalTitle').value.trim() || 'External paper',
+      id: uid(),
+      created: new Date().toISOString(),
+      audio: '',
+      rows: [],
+      model: 'A',
+    }
+    classes.unshift(c)
+    if (!saveClasses()) {
+      classes.shift()
+      return
+    }
+    active = c
+    classroom()
+  })
   if (!active) return
   const c = active
   $('work').innerHTML =
@@ -855,26 +884,35 @@ function classroom() {
     ' results · ' +
     c.id.slice(0, 8) +
     '</p><div class="toolbar">' +
-    button('send', 'Download student task') +
-    '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div><details><summary>Manage activity</summary><button id="deleteClass">Delete activity and results</button></details>'
-  $('link').value =
-    location.protocol === 'file:' || location.hostname === '127.0.0.1'
-      ? 'https://m13sh131-glitch.github.io/English-Exam-Generator/?student'
-      : location.href.split(/[?#]/)[0] + '?student'
-  run('send', () => file('Task-' + c.id.slice(0, 8) + '.json', JSON.stringify(makeTask(c))))
-  $('receive').onchange = async (ev) => {
-    const reports = []
-    for (const f of ev.target.files) {
-      try {
-        const r = await jsonFile(f)
-        if (r.type !== 'response6' || r.id !== c.id) throw Error('Wrong activity')
-        record(c, r.code, r.answers, 'Mobile')
-        reports.push(f.name + ' accepted')
-      } catch (err) {
-        reports.push(f.name + ' — ' + err.message)
+    (c.paperChoices
+      ? '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>Grid 2 · ' +
+        c.paperChoices +
+        ' choices · Key ' +
+        c.items.map((q) => e(q.correct)).join('') +
+        '</p>'
+      : button('send', 'Download student task') +
+        '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div>') +
+    '<details><summary>Manage activity</summary><button id="deleteClass">Delete activity and results</button></details>'
+  if (!c.paperChoices) {
+    $('link').value =
+      location.protocol === 'file:' || location.hostname === '127.0.0.1'
+        ? 'https://m13sh131-glitch.github.io/English-Exam-Generator/?student'
+        : location.href.split(/[?#]/)[0] + '?student'
+    run('send', () => file('Task-' + c.id.slice(0, 8) + '.json', JSON.stringify(makeTask(c))))
+    $('receive').onchange = async (ev) => {
+      const reports = []
+      for (const f of ev.target.files) {
+        try {
+          const r = await jsonFile(f)
+          if (r.type !== 'response6' || r.id !== c.id) throw Error('Wrong activity')
+          record(c, r.code, r.answers, 'Mobile')
+          reports.push(f.name + ' accepted')
+        } catch (err) {
+          reports.push(f.name + ' — ' + err.message)
+        }
       }
+      $('report').textContent = reports.join(' · ')
     }
-    $('report').textContent = reports.join(' · ')
   }
   run('deleteClass', () => {
     if (confirm('Permanently delete this activity and all its results?')) {
@@ -896,7 +934,8 @@ function record(c, code, answers, source) {
     !validCode(code) ||
     !Array.isArray(answers) ||
     answers.length !== c.items.length ||
-    !answers.every((x) => Number.isInteger(x) && x >= -1 && x < 4)
+    (c.paperChoices && source !== 'Paper') ||
+    !answers.every((x) => Number.isInteger(x) && x >= -1 && x < (c.paperChoices ?? 4))
   )
     throw Error('Check student code and responses.')
   if (c.rows.some((r) => r.code.toLowerCase() === code.toLowerCase())) throw Error('Duplicate student code')
@@ -1018,7 +1057,7 @@ function student() {
   }
 }
 function analytics() {
-  if (!choose(analytics)) return
+  if (!choose()) return
   const c = active,
     n = c.items.length,
     rows = c.rows,
@@ -1391,7 +1430,7 @@ function draft(audio) {
   })
 }
 function scanner() {
-  if (!choose(scanner)) return
+  if (!choose()) return
   const c = active,
     w = $('work')
   if (c.items.length > 40) {
@@ -1425,7 +1464,14 @@ function scanner() {
     worker?.terminate()
     img?.close?.()
   })
+  const stopCamera = w.prepend
+    ? cameraPreview(w, signal, (file) => {
+        queue = [file]
+        next()
+      })
+    : () => {}
   async function next() {
+    stopCamera()
     const ticket = ++serial
     worker?.terminate()
     marks.innerHTML = ''
@@ -1458,8 +1504,8 @@ function scanner() {
         const pixels = ctx.getImageData(0, 0, cv.width, cv.height)
         worker = new Worker(new URL('./teacher/scan-worker.js', import.meta.url), { type: 'module' })
         worker.onmessage = ({ data }) => {
-          worker.terminate()
           if (ticket !== serial || signal.aborted || !w.isConnected) return
+          worker.terminate()
           if (data.error) {
             guide.textContent = data.error
             return
@@ -1470,7 +1516,7 @@ function scanner() {
         worker.onerror = () => {
           guide.textContent = 'Automatic alignment unavailable. Tap the four squares.'
         }
-        worker.postMessage([pixels, c.id, c.items.length], [pixels.data.buffer])
+        worker.postMessage([pixels, c.id, c.items.length, undefined, c.paperChoices], [pixels.data.buffer])
       }
     } catch (err) {
       guide.textContent = err.message
@@ -1509,7 +1555,9 @@ function scanner() {
         })
       )
         throw Error('Corner order is incorrect. Reset and tap clockwise.')
-      display(analyze(ctx.getImageData(0, 0, cv.width, cv.height), c.id, c.items.length, points))
+      display(
+        analyze(ctx.getImageData(0, 0, cv.width, cv.height), c.id, c.items.length, points, c.paperChoices),
+      )
     } catch (err) {
       guide.textContent = err.message
     }
@@ -1517,7 +1565,7 @@ function scanner() {
   function display({ corners, rows }) {
     const map = projection(corners)
     const answers = rows.map(({ answer }, i) => {
-      for (const j of answer < 0 ? [0, 1, 2, 3] : [answer]) {
+      for (const j of answer < 0 ? rows[i].fill.keys() : [answer]) {
         const [x, y] = map(...bubble(i, j))
         ctx.strokeStyle = answer < 0 ? '#ef6735' : '#0bbe82'
         ctx.lineWidth = 3
@@ -1545,7 +1593,7 @@ function scanner() {
             ' ' +
             rows[i].confidence +
             '%<select>' +
-            ['Check', 'Blank', 'A', 'B', 'C', 'D']
+            ['Check', 'Blank', ...letters.slice(0, c.paperChoices ?? 4)]
               .map(
                 (v, j) =>
                   '<option value="' +

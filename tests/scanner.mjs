@@ -65,3 +65,43 @@ test('synthetic registration, mark rejection and ID mismatch', () => {
     }
   }
 })
+
+import { paperItems } from '../teacher/omr.js'
+import { gradebook } from '../teacher/backup.js'
+import { seal } from '../shared/vault.js'
+import { summary } from '../teacher/insights.js'
+test('external paper grids bind the number of choices, rows and second ID band', async () => {
+  globalThis.document = { createElement: () => createCanvas(1000, 1414) }
+  for (const paperChoices of [2, 3, 4, 5]) {
+    const key = 'ABCDE'.slice(0, paperChoices).repeat(8)
+    const items = paperItems(paperChoices, key)
+    const c = { id, title: 'External', paperChoices, items, audio: '', rows: [] }
+    const ctx = sheet(c).getContext('2d')
+    const answers = items.map((q, i) => {
+      const j = q.options.indexOf(q.correct)
+      ctx.beginPath()
+      ctx.arc(...bubble(i, j), 13, 0, 7)
+      ctx.fill()
+      return j
+    })
+    const img = ctx.getImageData(0, 0, 1000, 1414)
+    const read = (n = items.length, k = paperChoices, ref = id) => analyze(img, ref, n, undefined, k)
+    assert.deepEqual(
+      read().rows.map((r) => r.answer),
+      answers,
+    )
+    assert.throws(() => read(items.length - 1), /ID/)
+    assert.throws(() => read(items.length, paperChoices === 2 ? 3 : 2), /ID/)
+    assert.throws(() => read(items.length, paperChoices, id.replace('229a', '3333')), /ID/)
+    assert.throws(() => analyze(img, id, items.length), /ID/)
+    c.rows.push({ code: 'P1', source: 'Paper', answers })
+    const pack = () => seal({ format: 'eth-classes/8', classes: [c] })
+    const restored = (await gradebook(await pack()))[0]
+    assert.equal(summary(restored).average, 1)
+    assert.equal(summary(restored).questions[0].counts.length, paperChoices + 1)
+    answers[0] = paperChoices
+    await assert.rejects(gradebook(await pack()))
+  }
+  assert.throws(() => paperItems(2, 'AC'))
+  assert.throws(() => paperItems(5, 'A'.repeat(41)))
+})
