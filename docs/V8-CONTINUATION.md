@@ -131,3 +131,15 @@ Tests · Eight V8 tests passed including Arabic combining marks. Chromium studio
 Remaining work and limitations · No installed model or physical speech device tested. Vocabulary and activities need teacher review. No recognition or pronunciation scoring.
 
 Next step · Add searchable grade and format filters and validated original resource sets. Then localize teacher navigation, verify access and rebuild all artifacts.
+
+### Expand the searchable offline library with original teaching sets
+
+Latest engineering commit `b04e6e242e32` · Six new MIT practice sets join The garden. Search by skill or title and filter by suggested grade and type. Existing package review and installation handle games, flashcards, a worksheet, exam and interactive presentation.
+
+Modified files · assets/collection.js student-sw.js teacher/resources.js tests/offline.py tests/v8.mjs and this log.
+
+Tests · Nine V8 tests and Chromium offline suite passed. Each new packet round-tripped with its license and digest. Offline search installed At the library and reopened the editable tile game.
+
+Remaining work and limitations · Examples need teacher review. No official alignment, licensed textbook imports or external catalog. Physical and model checks remain open.
+
+Next step · Implement Arabic teacher navigation, safe localized controls and RTL layout. Test language switching with stored content, review performance and run complete regression.
