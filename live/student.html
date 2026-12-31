@@ -1,24 +1,32 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
-    Classroom Live</title
-  ><link rel="stylesheet" href="/style.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Classroom Live</title>
+  <link rel="stylesheet" href="/style.css" />
   <body class="pupil">
     <main>
-      <h1>Classroom Live</h1>
+      <button id="language" lang="ar">العربية</button>
+      <h1 data-label="Classroom Live">Classroom Live</h1>
       <p id="status" role="status"></p>
       <section class="panel" id="join">
-        <label>Join code<input id="code" inputmode="numeric" maxlength="6" /></label
-        ><label>Nickname · no real names<input id="nickname" maxlength="20" /></label
-        ><label
-          >Team if enabled<select id="team">
-            <option>Sun</option>
-            <option>Moon</option>
-          </select></label
-        ><button id="connect" class="primary">Join class</button>
+        <label
+          ><span data-label="Join code"></span><input id="code" dir="ltr" inputmode="numeric" maxlength="6"
+        /></label>
+        <label
+          ><span data-label="Nickname · no real names"></span><input id="nickname" dir="auto" maxlength="20"
+        /></label>
+        <label
+          ><span data-label="Team if enabled"></span>
+          <select id="team">
+            <option value="Sun" data-label="Sun"></option>
+            <option value="Moon" data-label="Moon"></option>
+          </select>
+        </label>
+        <button id="connect" data-label="Join class" class="primary"></button>
       </section>
       <div class="panel" id="game" hidden></div>
-      <button id="leave" hidden>Forget session</button>
+      <button id="leave" data-label="Forget session" hidden></button>
     </main>
     <script type="module" src="/student.js"></script>
   </body>

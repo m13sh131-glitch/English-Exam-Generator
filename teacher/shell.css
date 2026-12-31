@@ -819,3 +819,11 @@ nav small {
     transition: none;
   }
 }
+body.pupil #teacherLanguage {
+  display: block;
+  margin-block-end: 1rem;
+  margin-inline-start: auto;
+}
+body.pupil.teacherArabic main {
+  margin-inline: auto;
+}

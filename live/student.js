@@ -6,9 +6,81 @@ let token = sessionStorage.getItem('seat'),
   known,
   deadline,
   last = ''
-const node = (tag, text) => {
+// Keep this page independent of teacher modules on the private student port.
+// Only explicit labels are translated. Student names and answer strings stay intact.
+const translations = new Map(
+  Object.entries({
+    'Classroom Live': 'الفصل المباشر',
+    'Join code': 'رمز الانضمام',
+    'Nickname · no real names': 'اسم مستعار · لا تستخدم اسمك الحقيقي',
+    'Team if enabled': 'الفريق عند تفعيل الفرق',
+    Sun: 'الشمس',
+    Moon: 'القمر',
+    'Join class': 'الانضمام إلى الفصل',
+    'Forget session': 'نسيان الجلسة',
+    Connected: 'متصل',
+    Lobby: 'غرفة الانتظار',
+    Question: 'السؤال',
+    Review: 'المراجعة',
+    Complete: 'النتائج',
+    'Wait for your teacher': 'انتظر معلمك',
+    'Final scores': 'النتائج النهائية',
+    Submitted: 'تم التسليم',
+    Answer: 'الإجابة',
+    'No active session.': 'لا توجد جلسة نشطة.',
+    'Check the code or ask the teacher to open a lobby.':
+      'تحقق من الرمز أو اطلب من المعلم فتح غرفة الانتظار.',
+    'Choose another nickname.': 'اختر اسمًا مستعارًا آخر.',
+    'Pick a team.': 'اختر فريقًا.',
+    'Rejoin the lobby.': 'انضم إلى غرفة الانتظار مجددًا.',
+    'Answer already recorded, invalid or closed.': 'سبق تسجيل الإجابة أو أنها غير صالحة أو انتهى وقت السؤال.',
+    'Local requests only.': 'الطلبات المحلية فقط.',
+    'Busy.': 'الخادم مشغول.',
+    'Wait a few seconds.': 'انتظر بضع ثوانٍ.',
+    'Request too large.': 'الطلب كبير جدًا.',
+    'Invalid request.': 'الطلب غير صالح.',
+    'Disconnected. Trying again…': 'انقطع الاتصال. جارٍ إعادة المحاولة…',
+    'Disconnected. Check your network.': 'انقطع الاتصال. تحقق من الشبكة.',
+  }),
+)
+let ar = sessionStorage.getItem('language') === 'ar'
+const label = (key) => (ar ? (translations.get(key) ?? key) : key)
+let statusKey = ''
+function status(key) {
+  statusKey = key
+  const seconds =
+    deadline == null
+      ? ''
+      : ' · ' + Math.max(0, Math.ceil((deadline - performance.now()) / 1000)) + (ar ? ' ث' : ' s')
+  $('status').textContent = ['Lobby', 'Question', 'Review', 'Complete'].includes(key)
+    ? label('Connected') + ' · ' + label(key) + seconds
+    : label(key)
+}
+function localize() {
+  document.documentElement.lang = ar ? 'ar' : 'en'
+  document.documentElement.dir = ar ? 'rtl' : 'ltr'
+  document.title = label('Classroom Live')
+  $('language').textContent = ar ? 'English' : 'العربية'
+  $('language').lang = ar ? 'en' : 'ar'
+  for (const el of document.querySelectorAll('[data-label]')) el.textContent = label(el.dataset.label)
+  status(statusKey)
+}
+$('language').onclick = () => {
+  ar = !ar
+  sessionStorage.setItem('language', ar ? 'ar' : 'en')
+  localize()
+}
+localize()
+const node = (tag, text, key) => {
   const el = document.createElement(tag)
-  el.textContent = text
+  el.dir = 'auto'
+  if (key) {
+    const prefix = document.createElement('span')
+    prefix.dataset.label = key
+    prefix.textContent = label(key)
+    el.append(prefix)
+  }
+  if (text) el.append(text)
   $('game').append(el)
   return el
 }
@@ -42,7 +114,7 @@ async function send(action = 'state', args = {}) {
         $('game').hidden = $('leave').hidden = true
         last = ''
       }
-      $('status').textContent = s.error
+      status(s.error)
       return
     }
     delay = 80
@@ -52,13 +124,13 @@ async function send(action = 'state', args = {}) {
     sessionStorage.setItem('seat', token)
     $('game').hidden = $('leave').hidden = false
     $('join').hidden = true
-    $('status').textContent =
-      'Connected · ' + s.phase + (s.phase === 'Question' ? ' · ' + s.remaining + ' s' : '')
+    status(s.phase)
     const signature = JSON.stringify([s.phase, s.round, s.selected])
     if (signature === last) return
     last = signature
     $('game').replaceChildren()
-    node('h2', s.question || (s.phase === 'Lobby' ? 'Wait for your teacher' : 'Final scores'))
+    if (s.question) node('h2', s.question)
+    else node('h2', '', s.phase === 'Lobby' ? 'Wait for your teacher' : 'Final scores')
     if (s.image) {
       const im = node('img', '')
       im.src = s.image
@@ -69,15 +141,18 @@ async function send(action = 'state', args = {}) {
       s.options.forEach((o, choice) => {
         node('button', o).onclick = () => send('answer', { choice, round: s.round })
       })
-    } else if (s.phase === 'Question') node('p', 'Submitted · ' + s.options[s.selected])
-    if (s.phase === 'Review') node('p', 'Answer · ' + s.correct + ' ' + s.explanation)
-    s.teamScores?.forEach((t) => node('h3', t))
+    } else if (s.phase === 'Question') node('p', ' · ' + s.options[s.selected], 'Submitted')
+    if (s.phase === 'Review') node('p', ' · ' + s.correct + ' ' + s.explanation, 'Answer')
+    s.teamScores?.forEach((t) => {
+      const [team, score] = t.split(' · ')
+      node('h3', ' · ' + score, team)
+    })
     s.scores?.forEach((r) => node('p', r.nickname + ' · ' + r.score))
   } catch {
     if (current !== request) return
     deadline = null
     known = null
-    $('status').textContent = 'Disconnected. ' + (token ? 'Trying again…' : 'Check your network.')
+    status('Disconnected. ' + (token ? 'Trying again…' : 'Check your network.'))
   } finally {
     if (current === request) {
       request = null
@@ -94,7 +169,5 @@ $('leave').onclick = () => {
 }
 if (token) send()
 setInterval(() => {
-  if (deadline)
-    $('status').textContent =
-      'Connected · Question · ' + Math.max(0, Math.ceil((deadline - performance.now()) / 1000)) + ' s'
+  if (deadline && statusKey === 'Question') status('Question')
 }, 250)

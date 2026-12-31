@@ -321,6 +321,34 @@ Print report / PDF|طباعة التقرير أو حفظه بصيغة PDF
 Distractors and item discrimination|البدائل وتمييز الأسئلة
 Start quiz|بدء الاختبار
 Task file|ملف المهمة
+Open your assignment|افتح مهمتك
+Use the file your teacher sent you. Your answers stay on this device until you send your response file.|استخدم الملف الذي أرسله معلمك. تبقى إجاباتك على هذا الجهاز حتى ترسل ملف الإجابات.
+Student code (letters, numbers, - or _)|رمز الطالب (أحرف إنجليزية أو أرقام أو - أو _)
+Questions answered|عدد الأسئلة التي أجبت عنها
+Download responses|تنزيل الإجابات
+Send the downloaded response file back to your teacher.|أرسل ملف الإجابات الذي نزّلته إلى معلمك.
+Invalid task file.|ملف المهمة غير صالح.
+Enter a valid student code.|أدخل رمز طالب صالحًا.
+Choose a JSON file under 6 MB.|اختر ملف JSON أصغر من ٦ ميغابايت.
+Local English|صوت إنجليزي محلي
+Speech is unavailable on this device.|النطق الصوتي غير متاح على هذا الجهاز.
+Install a local English device voice for offline playback.|ثبّت صوتًا إنجليزيًا محليًا لتشغيل الصوت دون اتصال.
+Starting audio…|جارٍ تشغيل الصوت…
+Playing|قيد التشغيل
+Finished|اكتمل التشغيل
+Playback stopped or voice unavailable.|توقف التشغيل أو أن الصوت غير متاح.
+Individual|فردي
+Teams|فرق
+Reveal|عرض الإجابة
+Finish|إنهاء
+Next question|السؤال التالي
+Answer ·|الإجابة ·
+Mean points ·|متوسط النقاط ·
+One device · show & reveal|جهاز واحد · عرض وكشف الإجابة
+QR join link|رمز الاستجابة السريعة للانضمام
+Session closed.|أُغلقت الجلسة.
+Start the optional host and open the loopback teacher address.|شغّل الخادم المحلي وافتح عنوان المعلم على جهازه.
+Start npm run live on the teacher computer first.|شغّل npm run live على جهاز المعلم أولًا.
 Submit answers|إرسال الإجابات
 Private workspace backup|نسخة خاصة من مساحة العمل
 Download private backup|تنزيل نسخة خاصة
@@ -332,6 +360,24 @@ About this release|حول هذا الإصدار`
 )
 
 export function arabic(text) {
+  const join = /^Join with code (\d+)$/.exec(text)
+  if (join) return 'انضم بالرمز ' + join[1]
+  const session =
+    /^Connected · (Lobby|Question|Review|Complete) · (\d+) \/ (\d+) answered(?: · (\d+) s)?$/.exec(text)
+  if (session) {
+    const phase = { Lobby: 'غرفة الانتظار', Question: 'السؤال', Review: 'المراجعة', Complete: 'النتائج' }[
+      session[1]
+    ]
+    return (
+      'متصل · ' +
+      phase +
+      ' · أجاب ' +
+      session[2] +
+      ' من ' +
+      session[3] +
+      (session[4] ? ' · ' + session[4] + ' ث' : '')
+    )
+  }
   const grade = /^Grade (\d+)$/.exec(text)
   if (grade) return 'الصف ' + grade[1]
   const questions = /^(\d+) questions$/.exec(text)
@@ -347,6 +393,15 @@ const surfaces = [
   'button[id]',
   'button[data-trash]',
   'button[data-uninstall]',
+  '#taskHelp',
+  '#taskReturn',
+  '#take',
+  '#speaker option[value=""]',
+  '#voiceState',
+  '#toast',
+  '#teams option',
+  '#connection',
+  '#session [data-live-label]',
   '#commands span',
   '.local',
   '#heading',
@@ -380,7 +435,7 @@ const surfaces = [
   '[data-delete]',
 ].join(',')
 const exclude =
-  '#teacherLanguage,#take,#session,#quizbody,#drafts,#editor .editorline,.zone,.paper,.folio,#stage,#slides,#reportBody,#resourcePreview pre,#work > h2:first-child:not(.section),[data-library],.quizopt'
+  '#teacherLanguage,#take fieldset,#take h2,#quizbody,#drafts,#editor .editorline,.zone,.paper,.folio,#stage,#slides,#reportBody,#resourcePreview pre,#work > h2:first-child:not(.section),[data-library],.quizopt'
 const originals = new WeakMap()
 let observer
 function translateElement(element, enabled) {

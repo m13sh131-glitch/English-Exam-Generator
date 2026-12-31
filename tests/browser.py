@@ -154,7 +154,16 @@ with sync_playwright() as pw:
     p.fill('#code','T1')
     for i,q in enumerate(data):
         p.check(f'[name="a{i}"][value="{q["options"].index(q["correct"])}"]')
+    before=p.locator('#take fieldset').all_text_contents()
+    p.click('#teacherLanguage')
+    wait_for("document.documentElement.dir==='rtl' && document.querySelector('#submitFile').textContent==='تنزيل الإجابات'")
+    assert p.input_value('#code')=='T1' and p.locator('#take fieldset').all_text_contents()==before
+    assert p.locator('#take :checked').count()==8
+    no_overflow()
     response=json.loads(download('#submitFile').read_text())
+    p.click('#teacherLanguage')
+    wait_for("document.documentElement.dir==='ltr'")
+    assert p.inner_text('#submitFile')=='Download responses'
     task['questions'][0]['image']['data']='https://example.invalid/remote.jpg'
     upload('#task',task);wait_for("document.querySelector('#take').textContent.includes('Invalid task')")
     p.goto(url);nav('Classroom');upload('#receive',response)

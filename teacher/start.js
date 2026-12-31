@@ -6,6 +6,9 @@ const pupil = route.has('student')
 document.body.classList.toggle('pupil', pupil)
 if (pupil) document.querySelector('link[rel=manifest]').href = 'student.webmanifest'
 $('tools').innerHTML = toolbar() + '<button id="teacherLanguage" lang="ar">العربية</button>'
+// The student view hides the teacher header. Keep its language preference separate.
+if (pupil) $('app').before($('teacherLanguage'))
+const languageKey = pupil ? 'eth.studentLanguage' : 'eth.language'
 let arabicUI = false
 let labels
 async function setLanguage(enabled) {
@@ -18,7 +21,7 @@ async function setLanguage(enabled) {
     toggle.lang = enabled ? 'en' : 'ar'
     toggle.textContent = enabled ? 'English' : 'العربية'
     try {
-      localStorage.setItem('eth.language', enabled ? 'ar' : 'en')
+      localStorage.setItem(languageKey, enabled ? 'ar' : 'en')
     } catch {}
   } catch {
     $('toast').textContent = 'Reconnect to load Arabic. أعد الاتصال لتحميل العربية.'
@@ -29,7 +32,7 @@ async function setLanguage(enabled) {
 }
 $('teacherLanguage').onclick = () => setLanguage(!arabicUI)
 try {
-  if (!pupil && !route.has('kids') && localStorage.getItem('eth.language') === 'ar') setLanguage(true)
+  if (!route.has('kids') && localStorage.getItem(languageKey) === 'ar') setLanguage(true)
 } catch {}
 $('theme').onclick = () => {
   const dark = document.body.classList.toggle('dark')

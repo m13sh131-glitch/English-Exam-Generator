@@ -1048,23 +1048,23 @@ function voices(get) {
 function student() {
   panel(
     'Open your assignment',
-    '<label>Task file<input type="file" id="task" accept=".json"></label><p>Use the file your teacher sent you. Your answers stay on this device until you send your response file.</p><div id="take"></div>',
+    '<label>Task file<input type="file" id="task" accept=".json"></label><p id="taskHelp">Use the file your teacher sent you. Your answers stay on this device until you send your response file.</p><div id="take"></div>',
   )
   $('task').onchange = async (ev) => {
     try {
       const t = await checkTask(await jsonFile(ev.target.files[0]))
       $('take').innerHTML =
-        '<h2>' +
+        '<h2 dir="auto">' +
         e(t.title) +
-        '</h2><label>Student code (letters, numbers, - or _)<input id="code" maxlength="32"></label>' +
+        '</h2><label>Student code (letters, numbers, - or _)<input id="code" dir="ltr" maxlength="32"></label>' +
         (t.audio ? voiceBox() : '') +
-        '<progress id="progress" value="0" max="' +
+        '<progress id="progress" aria-label="Questions answered" value="0" max="' +
         t.questions.length +
         '"></progress>' +
         t.questions
           .map(
             (q, i) =>
-              '<fieldset><legend>' +
+              '<fieldset dir="ltr"><legend dir="auto">' +
               (i + 1) +
               '. ' +
               e(q.question) +
@@ -1088,7 +1088,7 @@ function student() {
           )
           .join('') +
         button('submitFile', 'Download responses') +
-        '<p>Send the downloaded response file back to your teacher.</p><small>' +
+        '<p id="taskReturn">Send the downloaded response file back to your teacher.</p><small>' +
         e(credit) +
         '</small>'
       if (t.audio) voices(() => t.audio)
@@ -1099,7 +1099,15 @@ function student() {
         const answers = t.questions.map((_, i) =>
           Number(document.querySelector('[name=a' + i + ']:checked')?.value ?? -1),
         )
-        if (answers.includes(-1) && !confirm('Submit with unanswered questions?')) return
+        if (
+          answers.includes(-1) &&
+          !confirm(
+            document.documentElement.lang === 'ar'
+              ? 'هل تريد تسليم الإجابات مع ترك بعض الأسئلة فارغة؟'
+              : 'Submit with unanswered questions?',
+          )
+        )
+          return
         file('Response-' + code + '.json', JSON.stringify({ type: 'response6', id: t.id, answers, code }))
       })
     } catch (err) {
