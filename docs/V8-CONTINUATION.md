@@ -47,3 +47,15 @@ Tests · 21/21 Node, integration and WITH_OCR=1 studio passed. PyMuPDF reopened 
 Remaining work and limitations · Visual PDFs are images. Use Print for selectable text. Native Word may repaginate. Long blocks still need manual edits. Open items 2–7 remain.
 
 Next step · Connect explicit camera preview and capture to the existing scanner worker. Version the grid and keep beta.1 four-choice scans compatible.
+
+### Capture live sheets locally and grade versioned two to five choice papers
+
+Latest engineering commit `66142bb1cec9` · External paper keys use Grid 2 with two ID bands and frozen answer counts. Existing four-choice sheets still work. Reviewed results round-trip through gradebook validation, analytics and exports. Camera capture stops on use, exit or activity switch.
+
+Modified files · app.js student-sw.js teacher/backup.js teacher/camera.js teacher/insights.js teacher/omr.js tests/offline.py tests/scanner.mjs and this log.
+
+Tests · Both scanner tests, JPEG integration and offline Chromium passed, including a simulated five-choice video track, mismatches, rejected permission and a late grant after navigation. The camera fixture needed continuous canvas frames.
+
+Remaining work and limitations · No physical accuracy claim. External keys have no question text for revision or student task export. Reprint pre-V8 sheets. Open items 3–7 remain.
+
+Next step · Wire desktop export dialogs and native print shortcuts, verify staging and build the unsigned installer on the local machine.
