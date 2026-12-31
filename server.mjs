@@ -18,6 +18,8 @@ http
       res.writeHead(status)
       res.end()
     }
+    if (process.argv.includes('--ocr') && req.headers.host === host && req.method === 'POST')
+      return (await import('./scripts/ocr.mjs')).recognize(req, res)
     if (req.headers.host !== host || req.method !== 'GET') return fail(403)
     const path = req.url.split('?')[0]
     const name = path === '/' ? 'index.html' : path.slice(1)

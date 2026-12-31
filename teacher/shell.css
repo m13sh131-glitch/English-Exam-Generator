@@ -634,3 +634,28 @@ dialog::backdrop {
 .paper .question {
   display: flow-root;
 }
+
+.folio + .folio {
+  margin-top: 18px;
+}
+.folio .block {
+  cursor: grab;
+}
+.folio .selected {
+  outline: 2px solid #6551dc;
+  outline-offset: 1px;
+}
+#inspector {
+  display: grid;
+  gap: 10px;
+}
+#variants {
+  display: flex;
+  gap: 5px;
+}
+#layoutPaper {
+  max-height: 80vh;
+}
+#layoutPaper .folio img {
+  margin: 0;
+}

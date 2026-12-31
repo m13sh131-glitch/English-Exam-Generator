@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs",
     "start": "node server.mjs",
+    "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
     "assets": "node scripts/assets.mjs",
     "desktop": "node scripts/desktop.mjs",

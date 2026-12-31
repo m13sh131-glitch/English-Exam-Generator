@@ -10,3 +10,40 @@ test('snapshots keep independent revisions and reject damage and prototype field
   await assert.rejects(verify(row))
   assert.throws(() => safeJSON('{"meta":{"__proto__":{}}}'))
 })
+import { versions, diagnose, drafts, selectBlueprint } from '../teacher/quality.js'
+import { pageList, chapters, wordXML } from '../teacher/source.js'
+import { bank } from '../shared/content.js'
+test('100 blueprint sizes produce reproducible aligned keys, exposure and balance', () => {
+  for (let n = 1; n <= 100; n++) {
+    const input = bank.slice(0, n)
+    const models = versions(input, n)
+    assert.deepEqual(versions(input, n), models)
+    const seen = new Map()
+    for (const { items, key } of models) {
+      const counts = [0, 0, 0, 0]
+      items.forEach((q, i) => {
+        assert.equal(q.options['ABCD'.indexOf(key[i])], q.correct)
+        counts[q.answerIndex]++
+        if (!seen.has(q.id)) seen.set(q.id, new Set())
+        seen.get(q.id).add(key[i])
+      })
+      assert.ok(Math.max(...counts) - Math.min(...counts) <= 1)
+    }
+    assert.equal(seen.size, n)
+    assert.ok([...seen.values()].every((s) => s.size === 4))
+  }
+})
+test('source ranges, quality flags and traceability', async () => {
+  assert.deepEqual(pageList('2,3-5,4', 6), [2, 3, 4, 5])
+  assert.throws(() => pageList('1-50000', 50000))
+  assert.equal(chapters('Chapter 1\nOne\n# Two\nTest').length, 2)
+  await assert.rejects(wordXML(new ArrayBuffer(100)))
+  const qs = drafts(
+    '# Page 2\nFlowers bring bees into gardens. Students discover new plants near school.',
+    'test',
+  )
+  assert.equal(qs.length, 2)
+  assert.match(qs[0].source, /Page 2/)
+  assert.ok(diagnose([qs[0], qs[0]]).some((s) => s.includes('Repeated')))
+  assert.throws(() => selectBlueprint([], [{ count: 1 }], 'a'))
+})

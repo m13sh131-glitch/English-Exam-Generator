@@ -51,7 +51,22 @@ function toast(s) {
 function nav() {
   $('nav').innerHTML = navigation(view)
 }
+let controller,
+  variants = []
 function show(v) {
+  controller?.abort()
+  controller = new AbortController()
+  app.oninput = null
+  const signal = controller.signal
+  const lazy = async (loader, fn) => {
+    app.innerHTML = '<p role="status">Opening…</p>'
+    try {
+      const mod = await loader()
+      if (!signal.aborted) fn(mod)
+    } catch (err) {
+      if (!signal.aborted) app.textContent = err.message
+    }
+  }
   stopRecording()
   view = v
   nav()
@@ -67,6 +82,36 @@ function show(v) {
       },
       'Kids Zone': () => zone(app, () => show('Library')),
       Parents: () => parents(app),
+      Designer: () =>
+        lazy(
+          () => import('./teacher/design.js'),
+          ({ design }) =>
+            design(
+              app,
+              items,
+              meta,
+              (p) => {
+                const { items: qs, ...m } = p
+                grade = m.grade
+                items = qs
+                variants = []
+                meta = { ...meta, ...m }
+                show('Exam Studio')
+              },
+              toast,
+            ),
+        ),
+      Blueprint: () =>
+        lazy(
+          () => import('./teacher/design.js'),
+          ({ blueprint }) =>
+            blueprint(app, items, (v, all) => {
+              variants = all
+              items = structuredClone(v.items)
+              meta.model = v.model
+              show('Exam Studio')
+            }),
+        ),
       'Source Lab': sourceLab,
       Listening: listening,
       Classroom: classroom,
@@ -109,10 +154,11 @@ function gradeSelect() {
 }
 function studio() {
   if (items.length && meta.grade !== grade) {
+    variants = []
     items = []
     meta = {}
   }
-  app.innerHTML = `<div class="studio"><div class="panel no-print"><h2>Assessment settings</h2><label>Import exam or worksheet<input id="importPaper" type="file" accept=".json"></label><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="cat">${options()}</select></label><label>School<input id="school" value="${e(meta.school || '')}"></label><label>Teacher<input id="teacher" value="${e(meta.teacher || '')}"></label><label>Title<input id="title" maxlength="120" value="${e(meta.title || 'English Language Exam')}"></label><label>Term<select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Model<select id="model"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Questions<input id="count" type="number" min="1" max="100" value="20"></label><label>Answer distribution<select id="mode"><option value="ordered">A B C D</option><option value="balanced">Balanced random</option></select></label><label>Questions per page<select id="per"><option>20</option><option>15</option><option>10</option></select></label></div><div class="toolbar"><button class="primary" id="build">Generate new exam</button><button id="save">Save exam</button></div><details id="editDetails"><summary>Edit questions and pictures</summary><div id="editor"></div></details><details><summary>Share teacher content</summary>${licenseFields(meta)}<div class="toolbar"><button id="packExam">Export exam</button><button id="packSheet">Export worksheet</button></div>Includes answers. Share only with teachers.</details></div><div><div class="toolbar no-print"><button id="print">Download PDF</button><button id="key">Download answer key PDF</button><button class="primary" data-view="Classroom">Use in class</button><button id="docx">Download DOCX</button><button id="docKey">Key DOCX</button><button id="printView">Print</button><button id="cards">Flashcards / slides</button><button id="convert">Create game</button></div><div id="preview" class="paperwrap"><p>Generate an exam to preview it.</p></div></div></div>`
+  app.innerHTML = `<div class="studio"><div class="panel no-print"><h2>Assessment settings</h2><label>Import exam or worksheet<input id="importPaper" type="file" accept=".json"></label><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="cat">${options()}</select></label><label>School<input id="school" value="${e(meta.school || '')}"></label><label>Teacher<input id="teacher" value="${e(meta.teacher || '')}"></label><label>Title<input id="title" maxlength="120" value="${e(meta.title || 'English Language Exam')}"></label><label>Term<select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Model<select id="model"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Questions<input id="count" type="number" min="1" max="100" value="20"></label><label>Answer distribution<select id="mode"><option value="ordered">A B C D</option><option value="balanced">Balanced random</option></select></label><label>Questions per page<select id="per"><option>20</option><option>15</option><option>10</option></select></label></div><div class="toolbar"><button class="primary" id="build">Generate new exam</button><button id="save">Save exam</button></div><details id="editDetails"><summary>Edit questions and pictures</summary><div id="editor"></div></details><details><summary>Share teacher content</summary>${licenseFields(meta)}<div class="toolbar"><button id="packExam">Export exam</button><button id="packSheet">Export worksheet</button></div>Includes answers. Share only with teachers.</details></div><div><div class="toolbar no-print"><button id="designer" class="primary">Design pages</button><button id="blueprint">Review &amp; versions</button><span id="variants"></span><button id="print">Download PDF</button><button id="key">Download answer key PDF</button><button class="primary" data-view="Classroom">Use in class</button><button id="docx">Download DOCX</button><button id="docKey">Key DOCX</button><button id="printView">Print</button><button id="cards">Flashcards / slides</button><button id="convert">Create game</button></div><div id="preview" class="paperwrap"><p>Generate an exam to preview it.</p></div></div></div>`
   if (items.length) {
     renderPaper()
     for (const k of ['term', 'model', 'per']) $(k).value = meta[k]
@@ -126,6 +172,7 @@ function studio() {
       let candidates = pool().filter((q) => cat === 'all' || q.category === cat)
       const reviewed = candidates.filter((q) => q.source === 'Editorial practice v5.1')
       if (cat === 'all' && grade === 9 && reviewed.length >= Number($('count').value)) candidates = reviewed
+      variants = []
       items = generate(candidates, Number($('count').value), $('mode').value)
       meta = Object.fromEntries(
         ['school', 'teacher', 'title', 'term', 'model', 'per'].map((k) => [k, $(k).value]),
@@ -155,6 +202,8 @@ function studio() {
   const action = (id, fn) =>
     run(id, () => {
       review(items)
+      if (!['designer', 'blueprint'].includes(id) && items.some((q) => q.status === 'Rejected'))
+        throw Error('Remove or revise rejected questions first.')
       return fn()
     })
   for (const [id, key] of [
@@ -181,6 +230,21 @@ function studio() {
     })
   action('docx', () => word(items, meta, zip))
   action('docKey', () => word(items, meta, zip, true))
+  action('designer', () => show('Designer'))
+  action('blueprint', () => show('Blueprint'))
+  if (variants.length) {
+    $('variants').innerHTML = variants
+      .map((v) => '<button data-variant="' + v.model + '">' + v.model + '</button>')
+      .join('')
+    $('variants').onclick = (ev) => {
+      const v = variants.find((x) => x.model === ev.target.dataset.variant)
+      if (v && confirm('Open the original version ' + v.model + '? Save current edits first.')) {
+        items = structuredClone(v.items)
+        meta.model = v.model
+        studio()
+      }
+    }
+  }
   action('cards', () => cards(items))
   action('printView', () => window.print())
   action('convert', () => {
@@ -221,6 +285,7 @@ function studio() {
       )
         return
       const { items: qs, ...m } = p
+      variants = []
       items = qs
       grade = p.grade
       meta = { ...m, term: 'First Term', per: '15', model: 'A' }
@@ -462,6 +527,7 @@ document.addEventListener('click', (ev) => {
   }
   if (d.open !== undefined) {
     let s = saved[Number(d.open)]
+    variants = []
     items = structuredClone(s.items)
     meta = { ...s.meta }
     grade = meta.grade
@@ -481,14 +547,21 @@ document.addEventListener('change', (ev) => {
     if (['Source Lab', 'Listening'].includes(view)) return
     show(view)
   }
-  const { edit, key, choice, index } = ev.target.dataset
+  const { edit, key, choice, index, field, row } = ev.target.dataset
+  if (
+    ['skill', 'difficulty', 'type', 'objective', 'unit', 'lesson', 'explanation', 'status'].includes(field) &&
+    items[+row]
+  ) {
+    items[+row][field] = ev.target.value
+  }
   if (edit !== undefined) {
     items[+edit].question = ev.target.value
     renderPaper(false)
   }
   if (key !== undefined) {
     const q = items[+key]
-    q.correct = q.options[+ev.target.value]
+    q.answerIndex = +ev.target.value
+    q.correct = q.options[q.answerIndex]
     renderPaper(false)
   }
   if (choice !== undefined) {
@@ -607,7 +680,14 @@ function classroom() {
   if (items.length)
     run('publishClass', () => {
       review(items)
+      if (
+        items.some((q) => q.status === 'Rejected') ||
+        !confirm('I checked the questions and key for distribution.')
+      )
+        return
       const c = {
+        model: meta.model,
+        created: new Date().toISOString(),
         id: uid(),
         title: $('ct').value.trim() || 'English assessment',
         items: structuredClone(items),
@@ -961,7 +1041,7 @@ function draft(audio) {
       '"></label></div>' +
       (audio
         ? ''
-        : '<label>Upload a text-based PDF or TXT file<input id="doc" type="file" accept=".pdf,.txt"></label>') +
+        : '<div class="formgrid"><label>PDF pages · up to 100<input id="pages" placeholder="1-4, 8"></label><label>Image OCR · local server<select id="ocrLang"><option value="eng">English</option><option value="ara">Arabic</option></select></label><label>PDF, DOCX, TXT, Markdown or image<input id="doc" type="file" accept=".pdf,.txt,.md,.markdown,.docx,.png,.jpg,.jpeg"></label><label>Chapter or page<select id="chapter"><option>All sections</option></select></label></div><button id="cancelDoc" hidden>Cancel import</button>') +
       '<label>' +
       (audio ? 'Listening script' : 'Source text') +
       '<textarea id="source" rows="7" maxlength="' +
@@ -971,8 +1051,9 @@ function draft(audio) {
       '</textarea></label>' +
       (audio ? voiceBox() : '<button id="toListening">Open text in Listening</button>') +
       '<div class="toolbar">' +
-      button('offline', 'Draft gap-fill questions') +
-      '<button id="manual">Add question</button></div><p class="muted" id="statusLab">Local gap-fill drafts are generated from your source. Review every answer first.' +
+      '<label>Rule-based draft<select id="kindDraft"><option>Gap fill</option><option>Vocabulary</option></select></label>' +
+      button('offline', 'Draft questions') +
+      '<button id="manual">Add question</button></div><p class="muted" id="statusLab">Rule-based drafts are generated from your source. Review every answer first.' +
       (audio ? ' Speech uses device voices.' : ' Local rules only.') +
       '</p><div id="drafts"></div>' +
       button('use', 'Use reviewed questions'),
@@ -984,8 +1065,17 @@ function draft(audio) {
   function add(q = { question: '', options: ['', '', '', ''], correct: null }) {
     const el = document.createElement('fieldset')
     el.className = 'card'
+    el.citation = {
+      source: q.source || 'Teacher',
+      type: q.type || 'Choice',
+      explanation: q.explanation || '',
+    }
     el.innerHTML =
-      '<label>Question<input maxlength="320" value="' +
+      '<legend>' +
+      e(el.citation.source) +
+      '</legend><p dir="auto">' +
+      e(q.explanation) +
+      '</p><label>Question<input maxlength="400"  value="' +
       e(q.question) +
       '"></label>' +
       q.options
@@ -1031,55 +1121,37 @@ function draft(audio) {
       show('Listening')
       importedScript = ''
     }
+    let job
+    const cancel = $('cancelDoc')
+    cancel.onclick = () => {
+      job?.abort()
+      cancel.hidden = true
+      $('statusLab').textContent = 'Import cancelled.'
+    }
+    controller.signal.addEventListener('abort', () => job?.abort())
     $('doc').onchange = async (ev) => {
+      job?.abort()
+      const current = (job = new AbortController())
+      cancel.hidden = false
       try {
-        const f = ev.target.files[0]
-        if (!f || f.size > 16000000) throw Error('Choose a file under 16 MB.')
-        let text = ''
-        $('statusLab').textContent = 'Reading document…'
-        if (/\.txt$/i.test(f.name)) text = await f.text()
-        else {
-          const pdf = await import('./reader.js')
-          pdf.GlobalWorkerOptions.workerSrc = new URL('./worker.js', import.meta.url).href
-          const doc = await pdf.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise
-          try {
-            for (let i = 1; i <= Math.min(100, doc.numPages) && text.length < 60000; i++) {
-              const p = await doc.getPage(i)
-              text += (await p.getTextContent()).items.map((x) => x.str).join(' ') + '\n'
-            }
-          } finally {
-            await doc.destroy()
-          }
-        }
-        $('source').value = text.slice(0, 60000)
-        box.replaceChildren()
-        $('statusLab').textContent = text.trim()
-          ? 'Review extracted text. Limit: first 100 pages or 60,000 characters.'
-          : 'No selectable text. Paste the lesson instead.'
+        const { ingest } = await import('./teacher/source.js')
+        if (!current.signal.aborted) await ingest(ev.target.files[0], current.signal)
       } catch (err) {
-        $('statusLab').textContent = err.message
+        toast(err.message)
+      } finally {
+        if (current === job) {
+          cancel.hidden = true
+          ev.target.value = ''
+        }
       }
     }
   }
   run('manual', () => add())
-  run('offline', () => {
-    const text = $('source').value,
-      words = [...new Set(text.toLowerCase().match(/[a-z]{5,}/g) || [])]
-    if (words.length < 4) throw Error('Use a longer passage.')
-    const used = new Set()
-    for (const s of text.split(/(?<=[.!?])\s+/)) {
-      if (s.length < 24 || s.length > 310) continue
-      const word = shuffle(s.match(/\b[a-z]{5,}\b/g) || []).find((w) => !used.has(w))
-      if (!word) continue
-      used.add(word)
-      add({
-        question: s.replace(new RegExp('\\b' + word + '\\b'), '_____'),
-        options: shuffle([word, ...shuffle(words.filter((w) => w !== word)).slice(0, 3)]),
-        correct: word,
-      })
-      if (used.size === 12) break
-    }
-    if (!used.size) throw Error('Add complete English sentences or draft manually.')
+  run('offline', async () => {
+    const { drafts } = await import('./teacher/quality.js')
+    if (box.isConnected === false) return
+    const qs = drafts($('source').value, $('source').dataset?.source, $('kindDraft').value || 'Gap fill')
+    for (const q of qs) add(q)
   })
   run('use', () => {
     const qs = [...box.children].map((el) => {
@@ -1092,6 +1164,9 @@ function draft(audio) {
         options,
         correct: options[idx],
         image: el.image,
+        ...el.citation,
+        status: 'Approved',
+        subject: 'English',
         category: audio ? 'Listening' : 'Reading',
       }
     })
@@ -1099,6 +1174,7 @@ function draft(audio) {
       throw Error('Check each question, four unique choices and correct answer.')
     review(qs)
     if (!confirm('I reviewed the generated questions, choices and key for accuracy.')) return
+    variants = []
     items = qs
     meta = {
       title: $('lesson').value,

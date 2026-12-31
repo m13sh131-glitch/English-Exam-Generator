@@ -1,0 +1,408 @@
+import { escape as e } from '../engine.js'
+import { illustration } from '../shared/media.js'
+import { credit, review, decodeImages, validImage } from '../shared/packages.js'
+import { choosePicture } from './pictures.js'
+import { put, get, seal, verify, safeJSON, erase } from '../shared/vault.js'
+import { download } from '../shared/storage.js'
+import { diagnose, versions, selectBlueprint } from './quality.js'
+
+const defaults = {
+  paper: 'A4',
+  landscape: false,
+  columns: 1,
+  margin: 12,
+  compact: false,
+  mono: false,
+  footer: 'English Teacher Hub',
+  instructions: 'Choose one answer per question.',
+  table: '',
+}
+const dims = { A4: [210, 297], Letter: [215.9, 279.4] }
+function validateLayout(x) {
+  if (
+    !x ||
+    !Object.hasOwn(dims, x.paper) ||
+    ![1, 2].includes(x.columns) ||
+    !Number.isInteger(x.margin) ||
+    x.margin < 8 ||
+    x.margin > 30 ||
+    !validImage(x.logo) ||
+    ['footer', 'instructions', 'table'].some((k) => typeof x[k] !== 'string' || x[k].length > 400)
+  )
+    throw Error('Invalid page settings.')
+  return x
+}
+async function check(p) {
+  if (
+    !Number.isInteger(p?.grade) ||
+    p.grade < 0 ||
+    p.grade > 12 ||
+    typeof p.title !== 'string' ||
+    p.title.length > 120 ||
+    !['A', 'B', 'C', 'D'].includes(p.model)
+  )
+    throw Error('Invalid project.')
+  validateLayout(p.layout)
+  review(p.items)
+  for (const q of p.items)
+    if (!Number.isInteger(q.marks) || q.marks < 1 || q.marks > 100 || ![0, 1, 2, 3].includes(q.lines))
+      throw Error('Invalid question settings.')
+  await decodeImages([...p.items, { image: p.layout.logo }])
+  return p
+}
+function style(x) {
+  const [w, h] = x.landscape ? [...dims[x.paper]].reverse() : dims[x.paper]
+  return `@page{size:${w}mm ${h}mm;margin:0} .folio{box-sizing:border-box;width:${w}mm;height:${h - 0.6}mm;padding:${x.margin}mm;background:white;color:#171927;display:flex;flex-direction:column;gap:3mm;overflow-wrap:anywhere;font:${x.compact ? '11pt/1.2' : '12pt/1.4'} Arial,sans-serif;filter:${x.mono ? 'grayscale(1)' : 'none'}}.folio *{box-sizing:border-box}.folio+.folio{break-before:page}.folio h2{font: bold 17pt Arial;margin:0}.folio .mast,.folio .foot{display:flex;justify-content:space-between;align-items:center;border-bottom:1pt solid;padding-bottom:2mm;gap:4mm}.folio .foot{border:0;border-top:1pt solid;font-size:9pt;padding-top:2mm}.folio .cols{display:grid;grid-template-columns:repeat(${x.columns},minmax(0,1fr));gap:7mm;min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}.folio .block{padding:${x.compact ? '1.5' : '3'}mm 0;border-bottom:1px solid #ccc;break-inside:avoid;white-space:pre-wrap}.folio img{display:block;max-width:100%;width:auto;object-fit:contain}.folio .answers{display:grid;grid-template-columns:repeat(${x.columns === 1 ? 2 : 1},minmax(0,1fr));gap:1mm 3mm}.folio table{width:100%;border-collapse:collapse}.folio td{border:1px solid;padding:1mm}.folio .blocks{min-height:0}.folio .line{height:8mm;border-bottom:1px dotted}.folio .pts{float:right;font-size:10pt}.folio .foot span:last-child{flex-shrink:0}`
+}
+async function paginate(root, p, key) {
+  const { layout: x, items } = p
+  const total = items.reduce((s, q) => s + q.marks, 0)
+  const table = x.table
+    ? '<table>' +
+      x.table
+        .split('\n')
+        .map(
+          (r) =>
+            '<tr>' +
+            r
+              .split('|')
+              .map((c) => '<td>' + e(c) + '</td>')
+              .join('') +
+            '</tr>',
+        )
+        .join('') +
+      '</table>'
+    : ''
+  const credits = x.logo || items.some((q) => q.image) ? e(credit) : ''
+  root.innerHTML = '<style>' + style(x).replace(/@page[^}]*}/, '') + '</style>'
+  let cols, col
+  function page() {
+    const first = !cols
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<article class="folio"><div class="mast">${illustration({ image: x.logo })}<div>${e(p.school)}<h2>${e(p.title)}${key ? ' · Answer key' : ''}</h2>${e(p.teacher)}</div><b>${p.model} · ___ / ${total}</b></div>${first && !key ? '<div>Name ____________________ &nbsp; Class _______ &nbsp; Date __________</div><strong>' + e(x.instructions) + '</strong>' + table : ''}<div class="cols">${'<div class="blocks"></div>'.repeat(x.columns)}</div><div class="foot"><span>${e(x.footer)} ${credits}</span><span>100 / 100</span></div></article>`,
+    )
+    cols = root.lastElementChild.querySelectorAll('.blocks')
+    col = 0
+  }
+  page()
+  for (const [i, q] of items.entries()) {
+    const block = document.createElement('div')
+    block.className = 'block'
+    block.dataset.block = i
+    block.draggable = true
+    block.tabIndex = 0
+    block.role = 'button'
+    block.innerHTML = `${q.section ? '<b>' + e(q.section) + '</b><br>' : ''}<span class="pts">[${q.marks}]</span><b>${i + 1}.</b> ${e(q.question)}${illustration(q)}${key ? '<br><b>' + 'ABCD'[q.options.indexOf(q.correct)] + ' · ' + e(q.correct) + '</b>' : '<div class="answers">' + q.options.map((o, k) => '<span>○ ' + 'ABCD'[k] + '. ' + e(o) + '</span>').join('') + '</div>' + '<div class="line"></div>'.repeat(q.lines)}`
+    if (q.newPage && i) page()
+    cols[col].append(block)
+    if (block.querySelector('img')) await block.querySelector('img').decode()
+    if (cols[col].scrollHeight > cols[col].clientHeight + 1) {
+      if (cols[col].children.length > 1) {
+        if (++col >= x.columns) page()
+        cols[col].append(block)
+      }
+      if (cols[col].scrollHeight > cols[col].clientHeight + 1)
+        throw Error(
+          'Question ' + (i + 1) + ' does not fit. Reduce header content, picture height or columns.',
+        )
+    }
+  }
+  const sheets = root.querySelectorAll('.folio')
+  sheets.forEach((a, i) => {
+    a.querySelector('.foot span:last-child').textContent = i + 1 + ' / ' + sheets.length
+  })
+}
+export function design(root, items, meta, apply, toast) {
+  const initial = {
+    grade: meta.grade,
+    title: meta.title,
+    school: meta.school || '',
+    teacher: meta.teacher || '',
+    model: meta.model || 'A',
+    layout: meta.layout || { ...defaults },
+    items: items.map((q) => ({ marks: 1, lines: 0, ...q })),
+  }
+  let p = structuredClone(initial),
+    idx = 0,
+    key = false,
+    drag,
+    revision = 0
+  const undo = [],
+    redo = []
+  root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><button id="proof">Show key</button><button id="press" class="primary">Print / PDF</button><button id="htmlPaper">Save HTML</button></div><p class="muted">Select a question to edit it. Drag it to reorder or use the move controls. Marks apply to printed papers. Classroom scoring counts correct answers.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
+  const $ = (id) => root.querySelector('#' + id),
+    state = $('layoutState')
+  function change(fn, save = true) {
+    undo.push(structuredClone(p))
+    if (undo.length > 20) undo.shift()
+    redo.length = 0
+    fn()
+    render(save)
+  }
+  const action = (id, fn) =>
+    ($(id).onclick = async () => {
+      try {
+        await fn()
+      } catch (err) {
+        state.textContent = err.message
+      }
+    })
+  function move(a, b, group = false) {
+    if (b < 0 || b >= p.items.length || a === b) return
+    let n = 1
+    if (group) while (a + n < p.items.length && !p.items[a + n].section) n++
+    if (b > a && b < a + n) return
+    change(() => {
+      const rows = p.items.splice(a, n)
+      idx = Math.min(b, p.items.length)
+      p.items.splice(idx, 0, ...rows)
+    })
+  }
+  function render(save = false) {
+    idx = Math.min(idx, p.items.length - 1)
+    const q = p.items[idx],
+      x = p.layout
+    const select = (k, list, value) =>
+      '<select id="' +
+      k +
+      '">' +
+      list.map((v) => '<option ' + (value === v ? 'selected' : '') + '>' + e(v) + '</option>').join('') +
+      '</select>'
+    const box = (k, label) =>
+      '<label class="choice"><input id="' +
+      k +
+      '" type=checkbox ' +
+      (x[k] ? 'checked' : '') +
+      '>' +
+      label +
+      '</label>'
+    $('inspector').innerHTML =
+      `<h2>Page setup</h2><div class="formgrid"><label>Paper${select('paper', ['A4', 'Letter'], x.paper)}</label><label>Columns${select('columns', [1, 2], x.columns)}</label><label>Margins (mm)<input id="margin" type="number" min="8" max="30" value="${x.margin}"></label></div>${box('landscape', 'Landscape') + box('compact', 'Compact') + box('mono', 'Black and white')}<details><summary>Header, table and footer</summary><label>Title<input id="designTitle" maxlength=120 value="${e(p.title)}"></label><button id="logo">School logo</button>${['instructions', 'table', 'footer'].map((k) => '<label>' + { instructions: 'Instructions', table: 'Table · separate cells with |', footer: 'Footer' }[k] + '<textarea id="' + k + '" maxlength=400>' + e(x[k]) + '</textarea></label>').join('')}</details><div class="toolbar"><button id="template">Save template</button><button id="loadTemplate">Use template</button></div>
+ <h2>Question ${idx + 1}</h2><label>Section heading<input id="section" maxlength=100 value="${e(q.section)}"></label><label>Prompt<textarea id="prompt" maxlength=400>${e(q.question)}</textarea></label><label>Marks<input type=number id="marks" min=1 max=100 value="${q.marks}"></label><label>Answer lines${select('lines', [0, 1, 2, 3], q.lines)}</label><label class="choice"><input type=checkbox id="newPage" ${q.newPage ? 'checked' : ''}>Start page</label><div class="toolbar"><button id="pic">Picture</button><button id="up">Move up</button><button id="down">Move down</button></div><label>Move section to question<input type=number id="target" min=1 max="${p.items.length}" value="${idx + 1}"></label><button id="relocate">Move section</button>`
+    for (const k of [
+      'paper',
+      'columns',
+      'margin',
+      'compact',
+      'landscape',
+      'mono',
+      'instructions',
+      'table',
+      'footer',
+      'designTitle',
+      'section',
+      'prompt',
+      'marks',
+      'lines',
+      'newPage',
+    ]) {
+      const el = $(k)
+      el.onchange = () => {
+        if (
+          !el.reportValidity() ||
+          (el.value === '' && ['marks', 'margin', 'prompt', 'designTitle'].includes(k))
+        ) {
+          render()
+          return
+        }
+        change(() => {
+          const obj =
+            k === 'designTitle' ? p : ['section', 'prompt', 'marks', 'lines', 'newPage'].includes(k) ? q : x
+          obj[k === 'prompt' ? 'question' : k === 'designTitle' ? 'title' : k] =
+            el.type === 'checkbox'
+              ? el.checked
+              : ['columns', 'margin', 'marks', 'lines'].includes(k)
+                ? +el.value
+                : el.value
+        })
+      }
+    }
+    action('up', () => move(idx, idx - 1))
+    action('down', () => move(idx, idx + 1))
+    action('relocate', () => {
+      if ($('target').reportValidity()) move(idx, +$('target').value - 1, true)
+    })
+    action('pic', () => choosePicture(q.image, (v) => change(() => (q.image = v))))
+    action('logo', () => choosePicture(x.logo, (v) => change(() => (x.logo = v))))
+    action('template', async () => {
+      await put('template', x)
+      state.textContent = 'Saved page settings.'
+    })
+    action('loadTemplate', async () => {
+      const layout = validateLayout(await get('template'))
+      change(() => (p.layout = layout))
+    })
+    $('undo').disabled = !undo.length
+    $('redo').disabled = !redo.length
+    $('proof').textContent = key ? 'Show questions' : 'Show key'
+    const id = ++revision,
+      container = document.createElement('div')
+    $('layoutPaper').replaceChildren(container)
+    for (const k of ['press', 'htmlPaper']) $(k).disabled = true
+    state.textContent = 'Measuring pages…'
+    paginate(container, p, key)
+      .then(async () => {
+        if (id !== revision) return
+        container.querySelectorAll('.block')[idx].classList.add('selected')
+        for (const k of ['press', 'htmlPaper']) $(k).disabled = false
+        if (save) await put('design', p)
+        if (id === revision)
+          state.textContent =
+            container.querySelectorAll('.folio').length + ' pages' + (save ? ' · Autosaved' : '')
+      })
+      .catch((err) => {
+        if (id === revision) state.textContent = err.message
+      })
+  }
+  const paper = $('layoutPaper'),
+    index = (ev) => ev.target.closest('[data-block]')?.dataset.block
+  paper.onclick = (ev) => {
+    if (index(ev) != null) {
+      idx = +index(ev)
+      render()
+      $('prompt').focus()
+    }
+  }
+  paper.onkeydown = (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault()
+      paper.onclick(ev)
+    }
+  }
+  paper.ondragstart = (ev) => (drag = index(ev))
+  paper.ondragover = (ev) => ev.preventDefault()
+  paper.ondrop = (ev) => {
+    ev.preventDefault()
+    if (drag != null && index(ev) != null) move(+drag, +index(ev))
+    drag = null
+  }
+  paper.ondragend = () => (drag = null)
+  action('undo', () => {
+    redo.push(p)
+    p = undo.pop()
+    render(true)
+  })
+  action('redo', () => {
+    undo.push(p)
+    p = redo.pop()
+    render(true)
+  })
+  action('proof', () => {
+    key = !key
+    render()
+  })
+  const pageHTML = () => {
+    review(p.items)
+    const clone = paper.firstElementChild.cloneNode(true)
+    clone.querySelector('style').remove()
+    clone.querySelectorAll('.block').forEach((b) => {
+      for (const attr of [...b.attributes]) if (attr.name !== 'class') b.removeAttribute(attr.name)
+    })
+    return (
+      '<!doctype html><meta charset="utf-8"><title>' +
+      e(p.title) +
+      '</title><style>body{margin:0}' +
+      style(p.layout) +
+      '</style>' +
+      clone.innerHTML
+    )
+  }
+  action('press', () => {
+    const frame = document.createElement('iframe')
+    frame.style.cssText = 'position:fixed;left:-200vw;width:1200px;height:900px'
+    frame.onload = () => {
+      frame.contentWindow.focus()
+      frame.contentWindow.print()
+      setTimeout(() => frame.remove(), 60000)
+    }
+    frame.srcdoc = pageHTML()
+    document.body.append(frame)
+  })
+  action('htmlPaper', () =>
+    download('paper-' + p.model + (key ? '-key' : '') + '.html', pageHTML(), 'text/html'),
+  )
+  action('project', async () => download('project.eth.json', JSON.stringify(await seal(await check(p)))))
+  action('acceptLayout', async () => {
+    await check(p)
+    apply(p)
+  })
+  action('forget', async () => {
+    if (confirm('Remove the current and previous autosaves?')) {
+      await erase('design')
+      state.textContent = 'Autosaves removed.'
+    }
+  })
+  async function restore(row) {
+    if (!row) throw Error('No project saved.')
+    const next = await check(row)
+    if (confirm('Open ' + next.title + ' with ' + next.items.length + ' questions and answers?'))
+      change(() => {
+        p = next
+        idx = 0
+      }, false)
+  }
+  for (const k of ['recover', 'previous'])
+    action(k, async () => restore(await get('design', k === 'previous')))
+  $('loadDesign').onchange = async (ev) => {
+    try {
+      const f = ev.target.files[0]
+      if (f.size > 12000000) throw Error('Choose a project under 12 MB.')
+      await restore(await verify(safeJSON(await f.text())))
+    } catch (err) {
+      toast(err.message)
+    }
+  }
+  render()
+}
+
+export function blueprint(root, items, apply) {
+  const groups = new Map()
+  for (const q of items) {
+    const row = {
+      skill: q.skill || q.category,
+      difficulty: q.difficulty || 'Unrated',
+      type: q.type || 'Choice',
+    }
+    const k = JSON.stringify(row)
+    if (!groups.has(k)) groups.set(k, { ...row, count: 0 })
+    groups.get(k).count++
+  }
+  const rows = [...groups.values()]
+  root.innerHTML = `<section class="panel"><h2>Assessment blueprint</h2><p>Select how many questions to keep in each group. All four versions use the same selection. Each question has a different key position in every version.</p><div class="formgrid">${rows.map((r, i) => '<label>' + [r.skill, r.difficulty, r.type].map(e).join(' · ') + '<input type=number min="0" max="' + r.count + '" value="' + r.count + '" id="quota' + i + '"></label>').join('')}</div><label>Seed<input id="seed" value="Lesson 1" maxlength=80></label><button id="prepare" class="primary">Prepare versions</button><div id="models" role="status"></div><h2>Review suggestions</h2><p>Heuristics can miss errors. Check meaning and explanations yourself.</p>${
+    diagnose(items)
+      .map((n) => '<p class="warn">' + e(n) + '</p>')
+      .join('') || 'No automatic flags.'
+  }</section>`
+  const models = root.querySelector('#models')
+  root.oninput = () => models.replaceChildren()
+  root.querySelector('#prepare').onclick = () => {
+    try {
+      const seed = root.querySelector('#seed').value
+      const qs = selectBlueprint(
+        items,
+        rows.map((r, i) => ({ ...r, count: +root.querySelector('#quota' + i).value })),
+        seed,
+      )
+      const variants = versions(qs, seed)
+      models.innerHTML = variants
+        .map(
+          (v) =>
+            '<div class="bankrow"><button data-model="' +
+            v.model +
+            '">Open version ' +
+            v.model +
+            '</button> Key · ' +
+            v.key +
+            '</div>',
+        )
+        .join('')
+      models.onclick = (ev) => {
+        const v = variants.find((v) => v.model === ev.target.dataset.model)
+        if (v) apply(v, variants)
+      }
+    } catch (err) {
+      models.textContent = err.message
+    }
+  }
+}

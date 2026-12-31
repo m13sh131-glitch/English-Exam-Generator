@@ -10,3 +10,7 @@ Counted 8,090 items (6,048 legacy plus 2,042 illustrated assignments), 1,166 dec
 
 Audit findings include duplicate download helpers, eager bank and SVG loading, a monolithic controller, case-sensitive distractor selection, manual corner dependence and no machine-checked sheet ID. Existing manual print pages count questions regardless of height. Local storage errors can be silent, classroom files do not authenticate submitters and Electron denies all media. The iEN portal does not verify book editions. Original exam, game and classroom stores keep their keys. V8 records use transactional IndexedDB writes with integrity checks and a previous revision. Hashes detect accidental damage only.
 
+
+## 2 · Source, quality and paper design
+
+Added limited DOCX and PDF extraction, chapter and page selection, Markdown, local Tesseract via explicit loopback mode, passage-linked rule drafts, editable metadata, advice, quotas, four seeded permutations and a measured paper designer. The browser print and HTML paths carry custom layout. Legacy download formats retain their own layouts. 15 Node tests and integration passed. Chromium read real synthetic DOCX including a table, selected PDF pages, Markdown and a PNG via English Tesseract, edited and recovered a paper, and rendered the exported Letter HTML into nonempty PDF pages. The property test verifies keys for sizes 1–100. Arabic OCR data is absent locally.

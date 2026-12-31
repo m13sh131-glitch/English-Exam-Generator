@@ -1,0 +1,183 @@
+// Read only the main Word part, never resolve relationships or write archive paths.
+export async function wordXML(buffer, signal) {
+  const view = new DataView(buffer),
+    bytes = new Uint8Array(buffer),
+    u16 = (i) => view.getUint16(i, true),
+    u32 = (i) => view.getUint32(i, true)
+  let end = bytes.length - 22
+  while (end >= 0 && end >= bytes.length - 65557 && u32(end) !== 0x06054b50) end--
+  if (end < 0 || end < bytes.length - 65557 || u16(end + 10) > 2048 || u32(end + 16) + u32(end + 12) !== end)
+    throw Error('Invalid or oversized Word archive.')
+  let pos = u32(end + 16),
+    part
+  for (let i = 0; i < u16(end + 10); i++) {
+    if (u32(pos) !== 0x02014b50) throw Error('Invalid ZIP directory.')
+    const name = new TextDecoder().decode(bytes.subarray(pos + 46, pos + 46 + u16(pos + 28)))
+    if (name === 'word/document.xml') {
+      if (part) throw Error('Ambiguous Word file.')
+      part = pos
+    }
+    pos += 46 + u16(pos + 28) + u16(pos + 30) + u16(pos + 32)
+  }
+  if (part == null || pos !== end) throw Error('Missing Word document.')
+  const p = u32(part + 42),
+    packed = u32(part + 20),
+    size = u32(part + 24),
+    method = u16(part + 10)
+  const start = p + 30 + u16(p + 26) + u16(p + 28)
+  if (
+    u32(p) !== 0x04034b50 ||
+    start + packed > u32(end + 16) ||
+    size > 4_000_000 ||
+    u16(part + 8) & 1 ||
+    ![0, 8].includes(method)
+  )
+    throw Error('Unsupported or oversized Word document.')
+  let stream = new Blob([bytes.subarray(start, start + packed)]).stream()
+  if (method === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'))
+  const reader = stream.getReader(),
+    out = new Uint8Array(size)
+  let n = 0,
+    crc = -1
+  try {
+    while (true) {
+      signal?.throwIfAborted()
+      const { value, done } = await reader.read()
+      if (done) break
+      if (n + value.length > size) throw Error('Invalid expanded size.')
+      out.set(value, n)
+      n += value.length
+      for (const b of value) {
+        crc ^= b
+        for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0)
+      }
+    }
+  } finally {
+    await reader.cancel()
+  }
+  if (n !== size || ~crc >>> 0 !== u32(part + 16)) throw Error('Damaged Word content.')
+  const xml = new TextDecoder('utf-8', { fatal: true }).decode(out)
+  if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw Error('Unsafe XML.')
+  return xml
+}
+function docxText(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml')
+  if (doc.querySelector('parsererror') || doc.documentElement.localName !== 'document')
+    throw Error('Invalid document XML.')
+  const all = (node, name) => Array.from(node.getElementsByTagNameNS('*', name))
+  const text = (node) =>
+    all(node, 't')
+      .map((el) => el.textContent)
+      .join('')
+  return all(doc, 'p')
+    .map((p) => {
+      const row = p.closest('tr')
+      if (row) return row.querySelector('p') === p ? all(row, 'tc').map(text).join(' | ') : ''
+      const style = all(p, 'pStyle')[0]?.getAttribute('w:val') || ''
+      return (/^(Heading|Title)/i.test(style) ? '# ' : '') + text(p)
+    })
+    .filter(Boolean)
+    .join('\n\n')
+}
+export function chapters(text) {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .split(/(?=^(?:#{1,6}\s+|(?:Chapter|Unit|Lesson|الوحدة|الدرس)\s+\S+))/gimu)
+    .map((t) => t.trim())
+    .filter(Boolean)
+}
+export function pageList(input, total) {
+  if (!input.trim()) return Array.from({ length: Math.min(total, 100) }, (_, i) => i + 1)
+  const out = new Set()
+  for (const part of input.split(',')) {
+    const m = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(part)
+    if (!m || +m[1] < 1 || +(m[2] || m[1]) > total || +m[2] < +m[1])
+      throw Error('Check page range. This PDF has ' + total + ' pages.')
+    for (let n = +m[1]; n <= +(m[2] || m[1]); n++) {
+      out.add(n)
+      if (out.size > 100) throw Error('Choose at most 100 pages.')
+    }
+  }
+  return [...out]
+}
+async function extract(file, pages, language, signal, progress) {
+  if (!file || !file.size || file.size > 16_000_000) throw Error('Choose a file under 16 MB.')
+  if (/\.(txt|md|markdown)$/i.test(file.name)) return file.slice(0, 260000).text()
+  if (/\.docx$/i.test(file.name)) return docxText(await wordXML(await file.arrayBuffer(), signal))
+  if (/\.(png|jpe?g)$/i.test(file.name)) {
+    if (location.origin !== 'http://127.0.0.1:8137')
+      throw Error('Local OCR needs npm run ocr on this computer. You can also paste a transcript.')
+    if (!confirm('Read this image with Tesseract on this computer?')) return ''
+    const img = await createImageBitmap(file)
+    const canvas = document.createElement('canvas'),
+      scale = Math.min(1, 2400 / Math.max(img.width, img.height))
+    canvas.width = img.width * scale
+    canvas.height = img.height * scale
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+    img.close()
+    const res = await fetch('/ocr/' + language, {
+      method: 'POST',
+      signal,
+      body: await new Promise((resolve) => canvas.toBlob(resolve)),
+    })
+    if (!res.ok)
+      throw Error('Start npm run ocr with Tesseract and the chosen language installed, or paste text.')
+    return res.text()
+  }
+  if (!/\.pdf$/i.test(file.name)) throw Error('Choose PDF, DOCX, Markdown, plain text, PNG or JPEG.')
+  const pdf = await import('../reader.js')
+  pdf.GlobalWorkerOptions.workerSrc = new URL('../worker.js', import.meta.url).href
+  signal.throwIfAborted()
+  const task = pdf.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false, stopAtErrors: true })
+  const stop = () => task.destroy()
+  signal.addEventListener('abort', stop, { once: true })
+  try {
+    const doc = await task.promise
+    let text = ''
+    for (const i of pageList(pages, doc.numPages)) {
+      signal.throwIfAborted()
+      progress('Reading page ' + i + ' of ' + doc.numPages)
+      const page = await doc.getPage(i)
+      const content = (await page.getTextContent()).items
+        .map((item) => (item.str || '') + (item.hasEOL ? '\n' : ' '))
+        .join('')
+        .trim()
+      if (content) text += '# Page ' + i + '\n' + content + '\n\n'
+      page.cleanup()
+      if (text.length > 60000) break
+    }
+    return text
+  } finally {
+    signal.removeEventListener('abort', stop)
+    await task.destroy()
+  }
+}
+export async function ingest(f, signal) {
+  const $ = (id) => document.getElementById(id),
+    status = $('statusLab'),
+    progress = (s) => (status.textContent = s)
+  progress('Reading locally…')
+  try {
+    let text = await extract(f, $('pages').value, $('ocrLang').value, signal, progress)
+    if (signal.aborted || !status.isConnected) return
+    if (!text.trim()) throw Error('No selectable text. Use an image with local OCR or paste the passage.')
+    const list = chapters(text.slice(0, 60000)),
+      select = $('chapter')
+    select.replaceChildren(
+      new Option('All sections', ''),
+      ...list.map((s, i) => new Option(s.split('\n')[0].slice(0, 72), i)),
+    )
+    select.onchange = () => {
+      $('source').value = select.value === '' ? list.join('\n\n').slice(0, 60000) : list[+select.value]
+      $('source').dataset.source = f.name.slice(0, 120)
+      $('drafts').replaceChildren()
+      progress(
+        'Check the text and headings before drafting.' +
+          (text.length > 60000 ? ' Truncated at 60,000 characters.' : ''),
+      )
+    }
+    select.onchange()
+  } catch (err) {
+    if (!signal.aborted) progress(err.message)
+  }
+}
