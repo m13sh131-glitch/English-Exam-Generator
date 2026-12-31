@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs tests/scanner.mjs",
+    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs tests/scanner.mjs tests/live.mjs",
     "start": "node server.mjs",
+    "live": "node server.mjs --live",
     "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
     "assets": "node scripts/assets.mjs",
@@ -20,6 +21,7 @@
     "axe-core": "4.10.3",
     "emojibase-data": "15.3.2",
     "lucide-static": "0.468.0",
-    "prettier": "3.6.2"
+    "prettier": "3.6.2",
+    "qrcode-generator": "2.0.4"
   }
 }

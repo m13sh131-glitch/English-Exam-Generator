@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Classroom Live</title
+  ><link rel="stylesheet" href="/style.css" />
+  <body class="pupil">
+    <main>
+      <h1>Classroom Live</h1>
+      <p id="status" role="status"></p>
+      <section class="panel" id="join">
+        <label>Join code<input id="code" inputmode="numeric" maxlength="6" /></label
+        ><label>Nickname · no real names<input id="nickname" maxlength="20" /></label
+        ><label
+          >Team if enabled<select id="team">
+            <option>Sun</option>
+            <option>Moon</option>
+          </select></label
+        ><button id="connect" class="primary">Join class</button>
+      </section>
+      <div class="panel" id="game" hidden></div>
+      <button id="leave" hidden>Forget session</button>
+    </main>
+    <script type="module" src="/student.js"></script>
+  </body>
+</html>

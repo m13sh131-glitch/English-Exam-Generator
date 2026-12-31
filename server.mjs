@@ -1,6 +1,15 @@
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 const host = '127.0.0.1:8137'
+let teacher
+if (process.argv[2] === '--live') {
+  const { addresses, start } = await import('./live/host.mjs')
+  if (process.argv[3] === '--list') {
+    console.log(['127.0.0.1', ...addresses()].join('\n'))
+    process.exit(0)
+  }
+  teacher = start(process.argv[3] || '127.0.0.1')
+}
 const types = {
   js: 'text/javascript',
   css: 'text/css',
@@ -14,6 +23,7 @@ const types = {
 }
 http
   .createServer(async (req, res) => {
+    if (teacher && req.url === '/live') return teacher(req, res)
     const fail = (status) => {
       res.writeHead(status)
       res.end()

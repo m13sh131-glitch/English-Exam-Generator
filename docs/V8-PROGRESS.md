@@ -18,3 +18,7 @@ Added limited DOCX and PDF extraction, chapter and page selection, Markdown, loc
 ## 3 · Paper and evidence
 
 The scanner worker uses adaptive local thresholds, connected regions, quadrilateral registration, rotational checks, 32 activity bits and sampled fill contrast. Manual correction and confirmation remain mandatory. 1–40 items with four choices. V7 blank sheets lack the identifier and must be reprinted. Six generated inputs (original, slight and quarter rotation, blur, lighting gradient and perspective) matched 222/222 marked rows and flagged all 18 intentionally blank, faint or double rows. Mismatched and corner-occluded inputs were rejected. These are synthetic fixtures, not a field accuracy estimate. Integration passed manual correction on JPEG. Analytics adds median, spread, item-rest correlation with safeguards, distractors, learner and class filters, history, CSV, print and revision papers. The statistics test covers small groups and blanks.
+
+## 4 · Classroom Live
+
+Added opt-in private-interface HTTP host with separate loopback teacher routes, join QR, teams, server timer, fixed scoring, status polling, reconnect tokens, review and summary download. Player views omit keys until review. Real local HTTP tests verified origin and size rejection and throttling. Unit tests verified late state, duplicates and expiry. Separate Chromium contexts passed join, submit, reload, reveal, CSV and close on loopback. No physical LAN tested. Plain HTTP requires a trusted isolated network. The static fallback uses the existing flashcard display.

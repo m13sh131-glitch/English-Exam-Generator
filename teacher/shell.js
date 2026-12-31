@@ -15,6 +15,7 @@ const sections = [
     'Practice',
     {
       Classroom: 'graduation-cap',
+      'Classroom Live': 'users',
       Scanner: 'scan-line',
       Analytics: 'chart-no-axes-column',
       Quiz: 'clipboard-list',

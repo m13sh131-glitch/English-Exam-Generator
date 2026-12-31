@@ -115,6 +115,11 @@ function show(v) {
         ),
       'Source Lab': sourceLab,
       Listening: listening,
+      'Classroom Live': () =>
+        lazy(
+          () => import('./teacher/live.js'),
+          ({ live }) => live(app, items, signal),
+        ),
       Classroom: classroom,
       Scanner: scanner,
       Analytics: analytics,
