@@ -773,9 +773,24 @@ function record(c, code, answers, source) {
   }
 }
 function voiceBox() {
-  return '<div class="toolbar"><button id="speak">▶ Play</button><button id="stopVoice">Stop</button><label>Speed<select id="rate"><option>0.75</option><option selected>1</option><option>1.25</option></select></label></div><p id="voiceState" role="status"></p>'
+  return '<div class="toolbar"><button id="speak">▶ Play</button><button id="stopVoice">Stop</button><label>Device voice<select id="speaker"><option value="">Local English</option></select></label><label>Repeat<select id="repeats"><option>1</option><option>2</option><option>3</option></select></label><label>Speed<select id="rate"><option>0.75</option><option selected>1</option><option>1.25</option></select></label></div><p id="voiceState" role="status"></p>'
 }
 function voices(get) {
+  const speaker = $('speaker')
+  const available = () =>
+    window.speechSynthesis?.getVoices().filter((v) => v.localService && /^(en|ar)/i.test(v.lang)) || []
+  function refresh() {
+    const selected = speaker.value
+    speaker.replaceChildren(
+      new Option('Local English', ''),
+      ...available().map((v) => new Option(v.name + ' · ' + v.lang, v.voiceURI)),
+    )
+    speaker.value = selected
+  }
+  if (window.speechSynthesis) {
+    refresh()
+    speechSynthesis.addEventListener('voiceschanged', refresh, { signal: controller.signal })
+  }
   run('speak', () => {
     if (!window.speechSynthesis) throw Error('Speech is unavailable on this device.')
     const text = get().trim()
@@ -784,14 +799,24 @@ function voices(get) {
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'en-US'
     u.rate = +$('rate').value
-    const local = speechSynthesis.getVoices().find((v) => v.localService && v.lang.startsWith('en'))
+    const local = available().find((v) =>
+      speaker.value ? v.voiceURI === speaker.value : v.lang.startsWith('en'),
+    )
     if (!local) throw Error('Install a local English device voice for offline playback.')
     u.voice = local
+    u.lang = local.lang
     const state = $('voiceState')
     state.textContent = 'Starting audio…'
     u.onstart = () => (state.textContent = 'Playing')
     u.onend = () => (state.textContent = 'Finished')
     u.onerror = () => (state.textContent = 'Playback stopped or voice unavailable.')
+    for (let i = 1; i < +$('repeats').value; i++) {
+      const repeat = new SpeechSynthesisUtterance(text)
+      repeat.voice = local
+      repeat.lang = local.lang
+      repeat.rate = u.rate
+      speechSynthesis.speak(repeat)
+    }
     speechSynthesis.speak(u)
   })
   run('stopVoice', () => window.speechSynthesis?.cancel())

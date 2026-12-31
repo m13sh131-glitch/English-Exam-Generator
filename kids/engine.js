@@ -1,4 +1,4 @@
-import { escape as e, shuffle } from '../engine.js'
+import { escape as e, shuffle, normalize } from '../engine.js'
 import { catalog } from '../assets/catalog.js'
 import { imageURL, illustration } from '../shared/media.js'
 import { trace } from './tracing.js'
@@ -235,6 +235,31 @@ function choices(root, r, mode, t, fail, done, step, n) {
 }
 export function mountRound(root, game, r, t, fail, done, step, n) {
   const mode = game.mode
+  if (mode === 'recall') {
+    root.innerHTML =
+      '<div class="prompt">' +
+      e(r.prompt) +
+      illustration(r) +
+      '</div><label>' +
+      t('Type the answer|اكتب الإجابة') +
+      '<input dir="auto" maxlength="140" autocomplete="off" spellcheck="false"></label><button id="checkRecall">' +
+      t('Check|تحقق') +
+      '</button>'
+    const answer = root.querySelector('input')
+    const check = () => {
+      if (normalize(answer.value) === normalize(r.answer)) done()
+      else {
+        fail()
+        answer.select()
+      }
+    }
+    answer.onkeydown = (ev) => {
+      if (ev.key === 'Enter' && !ev.isComposing) check()
+    }
+    root.querySelector('button').onclick = check
+    answer.focus()
+    return
+  }
   if (mode === 'cards') {
     root.innerHTML =
       '<div class="prompt">' +

@@ -7,7 +7,7 @@ import { art } from '../shared/media.js'
 import { load, store } from '../shared/storage.js'
 import { escape as e } from '../engine.js'
 let audio
-function ding() {
+function ding(volume = 0.08) {
   try {
     audio ??= new AudioContext()
     audio.resume()
@@ -16,7 +16,7 @@ function ding() {
     osc.type = 'sine'
     osc.frequency.value = 650
     osc.frequency.exponentialRampToValueAtTime(1150, audio.currentTime + 0.105)
-    gain.gain.value = 0.08
+    gain.gain.value = volume
     gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.17)
     osc.connect(gain).connect(audio.destination)
     osc.start()
@@ -35,7 +35,7 @@ export function zone(app, leave, custom) {
     document.body.classList.toggle('still', config.still)
     document.documentElement.dir = config.ar ? 'rtl' : 'ltr'
     document.documentElement.lang = config.ar ? 'ar' : 'en'
-    app.innerHTML = `<section class="zone"><div class="kidbar">
+    app.innerHTML = `<section class="zone ${config.contrast ? 'strong-contrast' : ''}"><div class="kidbar">
  <button id="map">${icon('house')} ${t('My worlds|عوالمي')}</button>
  <button id="locale">${config.ar ? 'English' : 'العربية'}</button>
  <button id="sounds" aria-pressed="${config.sound}" aria-label="${t('Sound effects|المؤثرات الصوتية')}">${icon(config.sound ? 'volume-2' : 'volume-x')}</button>
@@ -63,7 +63,7 @@ export function zone(app, leave, custom) {
       store('eth.v7.settings', config)
       $('sounds').setAttribute('aria-pressed', config.sound)
       $('sounds').innerHTML = icon(config.sound ? 'volume-2' : 'volume-x')
-      if (config.sound) ding()
+      if (config.sound) ding(config.volume)
     }
     $('motion').onclick = () => {
       config.still = !config.still
@@ -85,9 +85,16 @@ export function zone(app, leave, custom) {
       rec = log.find((r) => r.mastery < 80)
     const stars = log.reduce((s, r) => s + r.stars, 0)
     if (world < 0) {
+      const route = worlds.map((_, i) => activities.find((a) => a.world === i))
+      const mission = route.find((a) => (data[a.id]?.stars || 0) < 2)
+      const step = mission ? route.indexOf(mission) : route.length
       shell(`<div class="welcome"><img src="assets/fox.svg" alt=""><div><h1>${t('Where shall we go?|إلى أين نذهب؟')}</h1><p>${t('Explore ten worlds with Pip the fox.|استكشف عشرة عوالم مع الثعلب بيب.')}</p></div>
  <label>${t('Age|العمر')}<select id="age">${['3–5', '6–8', '9–12'].map((v, i) => `<option value="${i + 1}" ${i + 1 === config.age ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
  <strong>⭐ ${stars}</strong></div>
+ <div class="trail"><div><h2>${t('Pip’s lost postcards|بطاقات بيب المفقودة')} · ${step}/10</h2>
+ ${mission ? t('Collect two stars on each mission to return a postcard to its world.|احصل على نجمتين في كل مهمة لإعادة بطاقة إلى عالمها.') : '🏆 ' + t('All postcards delivered!|تم تسليم جميع البطاقات!')}</div>
+ ${mission ? '<button id="mission">' + t('Next mission|المهمة التالية') + ' · ' + e(t(mission.title)) + '</button>' : ''}</div>
+ <div class="toolbar"><button id="contrast" aria-pressed="${!!config.contrast}">${t('High contrast|تباين عالٍ')}</button><label>${t('Effects volume|صوت المؤثرات')}<input type="range" id="volume" min="1" max="20" value="${Math.round((config.volume ?? 0.08) * 100)}"></label></div>
  ${rec ? `<button id="rec">${t('Practice again|تدرّب مجددًا')} · ${t(activities.find((a) => a.id === rec.id).title)}</button>` : ''}
  <div class="worlds">${worlds
    .map(([name, pic, color], i) => {
@@ -96,6 +103,16 @@ export function zone(app, leave, custom) {
    })
    .join('')}</div>
  <p class="muted">${t('Progress stays on this device. Twemoji © Twitter and contributors, CC BY 4.0.|يُحفظ التقدم على هذا الجهاز. الرسومات من تويتر والمساهمين برخصة CC BY 4.0.')}</p>`)
+      if (mission) $('mission').onclick = () => play(mission, data[mission.id]?.next || 1)
+      $('volume').oninput = () => {
+        config.volume = +$('volume').value / 100
+        store('eth.v7.settings', config)
+      }
+      $('contrast').onclick = () => {
+        config.contrast = !config.contrast
+        store('eth.v7.settings', config)
+        home()
+      }
       $('age').onchange = () => {
         config.age = +$('age').value
         store('eth.v7.settings', config)
@@ -147,12 +164,21 @@ export function zone(app, leave, custom) {
       const r = rounds[index]
       let attempts = 0,
         won = false
-      shell(`<section class="playbox"><div class="roundtop"><button id="backGame">${icon('arrow-right')} ${t('Back|رجوع')}</button><b>${index + 1} / ${rounds.length}</b><button id="restart">${icon('rotate-ccw')} ${t('Restart|إعادة')}</button></div>
+      shell(`<section class="playbox"><div class="roundtop"><button id="backGame">${icon('arrow-right')} ${t('Back|رجوع')}</button><b>${index + 1} / ${rounds.length}</b><button id="pauseGame">${t('Pause|إيقاف مؤقت')}</button><button id="restart">${icon('rotate-ccw')} ${t('Restart|إعادة')}</button></div>
  <progress aria-label="${t('Progress|التقدم')}" value="${index}" max="${rounds.length}"></progress><h1>${e(t(game.title))}</h1>
  <p class="directions">${e(t(game.instruction))}</p>${game.mode === 'trace' ? '<label class="repeat">' + t('Practice a letter|تدرّب على حرف') + '<select id="practiceLetter"><option value="">' + t('Mixed|متنوع') + '</option>' + game.rounds.map(({ prompt }) => '<option ' + (chosen === prompt ? 'selected' : '') + '>' + prompt + '</option>').join('') + '</select></label>' : ''}<div id="board"></div><div id="feedback" role="status"></div>
  <div class="guide"><button id="hint">${t('Hint|تلميح')}</button><button id="nextRound" class="primary" hidden>${index + 1 === rounds.length ? t('Finish|النهاية') : t('Next|التالي')}</button></div></section>`)
       $('backGame').onclick = () => (custom ? $('leave').click() : home())
       if ($('practiceLetter')) $('practiceLetter').onchange = (ev) => play(game, level, ev.target.value)
+      $('pauseGame').onclick = () => {
+        window.speechSynthesis?.cancel()
+        const dialog = document.createElement('dialog')
+        dialog.innerHTML = '<button>' + t('Resume|متابعة') + '</button>'
+        dialog.querySelector('button').onclick = () => dialog.close()
+        dialog.onclose = () => dialog.remove()
+        app.append(dialog)
+        dialog.showModal()
+      }
       $('restart').onclick = () => play(game, level, chosen)
       const advise = () => coach(game, r, t, attempts)
       $('hint').onclick = () => {
@@ -168,7 +194,7 @@ export function zone(app, leave, custom) {
         if (won) return
         won = true
         if (!attempts) score++
-        if (config.sound) ding()
+        if (config.sound) ding(config.volume)
         $('board').inert = true
         $('hint').hidden = true
         $('feedback').textContent =

@@ -499,3 +499,33 @@ body.dark.child {
   width: auto;
   font-size: 17px;
 }
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-radius: 18px;
+  background: #eeeaff;
+  color: #26205b;
+  margin-block: 16px;
+}
+.trail h2 {
+  margin: 0;
+}
+.strong-contrast,
+.strong-contrast :is(button, .playbox, .gamecard, .trail, .welcome, .gamegrid) {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid white;
+}
+.strong-contrast :is(p, small, h1, h2) {
+  color: white !important;
+}
+.strong-contrast button:focus-visible {
+  outline: 4px solid #ffda56 !important;
+}
+#coverage {
+  display: block;
+}

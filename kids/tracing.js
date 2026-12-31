@@ -74,7 +74,7 @@ export function trace(root, char, t, fail, done) {
  ${paths.map((d) => `<path class="stroke" d="${d}" fill="none" stroke-linecap="round" stroke-width="9"/>`).join('')}
  <circle id="origin" fill="#218661" r="4"/><path id="arrow" d="M-3 -4L3 0L-3 4" stroke="#452fb7" stroke-width="2" fill="none"/>
  <polyline fill="none" stroke="#ed7443" stroke-width="4" stroke-linecap="round"/></svg>
- <div class="step"></div><button id="guidePen">${t('Show direction|اعرض الاتجاه')}</button> <button id="stepPen">${t('Keyboard step|خطوة بلوحة المفاتيح')}</button>`
+ <div class="step"></div><label class="repeat">${t('Path tolerance|هامش التتبع')}<select id="tolerance"><option value="16">${t('Wide|واسع')}</option><option value="12" selected>${t('Standard|عادي')}</option><option value="7">${t('Precise|دقيق')}</option></select></label><button id="replayPen" disabled>${t('Replay last stroke|إعادة آخر خط')}</button><output id="coverage"></output><button id="guidePen">${t('Show direction|اعرض الاتجاه')}</button> <button id="stepPen">${t('Keyboard step|خطوة بلوحة المفاتيح')}</button>`
   const svg = root.querySelector('svg'),
     strokes = [...svg.querySelectorAll('.stroke')],
     ink = svg.querySelector('polyline')
@@ -116,8 +116,46 @@ export function trace(root, char, t, fail, done) {
     points.push(p.x + ',' + p.y)
     ink.setAttribute('points', points.join(' '))
   }
+  let previous,
+    last = [],
+    backward = 0
+  const replay = root.querySelector('#replayPen'),
+    coverage = root.querySelector('#coverage')
+  replay.onclick = () => {
+    start()
+    ink.setAttribute('points', last.join(' '))
+    if (
+      !document.body.classList.contains('still') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const len = ink.getTotalLength()
+      ink.animate(
+        [
+          { strokeDasharray: len, strokeDashoffset: len },
+          { strokeDasharray: len, strokeDashoffset: 0 },
+        ],
+        { duration: 1200 },
+      )
+    }
+  }
+  function report() {
+    last = points.slice()
+    replay.disabled = !last.length
+    coverage.textContent =
+      t('Path covered · |المسار المتتبّع · ') +
+      Math.min(100, Math.round((cursor / length) * 100)) +
+      '%' +
+      (backward > 8 ? t(' · Follow the arrow| · اتبع السهم') : '')
+  }
   function sample(ev) {
     const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse())
+    const from = previous || p
+    const count = Math.max(1, Math.min(60, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / 3)))
+    previous = p
+    for (let n = 1; n <= count && active; n++)
+      compare({ x: from.x + ((p.x - from.x) * n) / count, y: from.y + ((p.y - from.y) * n) / count })
+  }
+  function compare(p) {
     let best = Infinity,
       next = cursor
     for (let i = Math.max(0, cursor - 5); i <= Math.min(length + 1, cursor + 24); i++) {
@@ -128,7 +166,13 @@ export function trace(root, char, t, fail, done) {
         next = i
       }
     }
-    if (best > 12 || (!points.length && Math.hypot(p.x - at(0).x, p.y - at(0).y) > 10)) {
+    backward += Math.max(0, cursor - next - 1)
+    if (
+      backward > 16 ||
+      best > +root.querySelector('#tolerance').value ||
+      (!points.length && Math.hypot(p.x - at(0).x, p.y - at(0).y) > 10)
+    ) {
+      report()
       active = false
       fail()
       start()
@@ -141,6 +185,8 @@ export function trace(root, char, t, fail, done) {
     if (index === paths.length || !ev.isPrimary) return
     start()
     svg.setPointerCapture(ev.pointerId)
+    previous = null
+    backward = 0
     active = true
     sample(ev)
   }
@@ -154,6 +200,7 @@ export function trace(root, char, t, fail, done) {
     if (!active || !ev.isPrimary) return
     sample(ev)
     if (!active) return
+    report()
     if (length < 8 || cursor >= length * 0.88) index++
     else fail()
     start()

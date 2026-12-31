@@ -22,3 +22,7 @@ The scanner worker uses adaptive local thresholds, connected regions, quadrilate
 ## 4 · Classroom Live
 
 Added opt-in private-interface HTTP host with separate loopback teacher routes, join QR, teams, server timer, fixed scoring, status polling, reconnect tokens, review and summary download. Player views omit keys until review. Real local HTTP tests verified origin and size rejection and throttling. Unit tests verified late state, duplicates and expiry. Separate Chromium contexts passed join, submit, reload, reveal, CSV and close on loopback. No physical LAN tested. Plain HTTP requires a trusted isolated network. The static fallback uses the existing flashcard display.
+
+## 5 · Practice
+
+The bilingual postcard route uses existing best-star evidence across ten worlds. Added pause, volume, high contrast and typed recall in the creator (five formats). Tracing interpolates pointer samples and reports guided coverage and backward movement, with tolerance selection and replay of a recent stroke. Added installed voice selection, repetition, two in-memory takes and a waveform where decoding succeeds. Chromium passed all 100 activity regressions, simulated touch, recall, pause, comparison retention and discard, axe samples, responsive sweeps and offline routes. No speech recognition, handwriting classification or diagnostic scores.

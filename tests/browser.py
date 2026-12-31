@@ -156,8 +156,10 @@ with sync_playwright() as pw:
     wait_for("document.querySelector('#endVoice').disabled===false")
     p.wait_for_timeout(300);p.click('#endVoice')
     p.wait_for_selector('audio[src^="blob:"]')
+    p.click('#compare')
+    assert p.locator('#prior audio').get_attribute('src').startswith('blob:')
     p.click('#eraseVoice')
-    assert not p.locator('audio').get_attribute('src')
+    assert p.locator('audio[src]').count()==0
     nav('Source Lab')
     p.fill('#source','The children discovered flowers. Six gardeners looked after the plants.')
     p.click('#toListening')
@@ -179,6 +181,10 @@ with sync_playwright() as pw:
             p.evaluate('''()=>{for(const el of document.querySelectorAll('[data-pick]')){if(document.querySelector('#board').inert)break;el.click()}}''')
         p.wait_for_selector('#nextRound')
         p.click('#leave')
+    p.select_option('#format','recall');p.click('#playGame')
+    p.click('#pauseGame');p.click('dialog button')
+    p.fill('#board input',dict(One='1',Two='2',Three='3',Four='4')[p.inner_text('#board .prompt')])
+    p.click('#checkRecall');p.wait_for_selector('#nextRound');p.click('#leave')
     nav('Kids Zone');access();capture('worlds')
     completed=p.evaluate(Path('tests/activities.js').read_text())
     assert len(set(completed))==100
