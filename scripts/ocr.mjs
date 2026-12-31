@@ -23,7 +23,11 @@ export async function recognize(req, res) {
     const data = Buffer.concat(chunks)
     if (
       size < 33 ||
-      data.readUInt32BE(0) !== 0x89504e47 ||
+      !data.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ||
+      data.readUInt32BE(8) !== 13 ||
+      data.toString('ascii', 12, 16) !== 'IHDR' ||
+      !data.readUInt32BE(16) ||
+      !data.readUInt32BE(20) ||
       data.readUInt32BE(16) > 2400 ||
       data.readUInt32BE(20) > 2400
     )

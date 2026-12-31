@@ -100,14 +100,44 @@ export function pageList(input, total) {
   }
   return [...out]
 }
-async function extract(file, pages, language, signal, progress) {
+function approveOCR(message) {
+  if (location.origin !== 'http://127.0.0.1:8137')
+    throw Error('Local OCR needs npm run ocr on this computer. You can also paste a transcript.')
+  return confirm(message)
+}
+async function recognize(canvas, language, signal) {
+  const body = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+  if (!body || body.size > 16_000_000) throw Error('Image too large for local OCR.')
+  const res = await fetch('/ocr/' + language, { method: 'POST', signal, body })
+  if (!res.ok)
+    throw Error('Start npm run ocr with Tesseract and the chosen language installed, or paste text.')
+  return (await res.text()).trim()
+}
+async function scannedPage(page, language, signal) {
+  const original = page.getViewport({ scale: 1 })
+  const scale = Math.min(3, 2399 / Math.max(original.width, original.height))
+  const viewport = page.getViewport({ scale })
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.ceil(viewport.width)
+  canvas.height = Math.ceil(viewport.height)
+  const render = page.render({ canvasContext: canvas.getContext('2d'), viewport })
+  const cancel = () => render.cancel()
+  signal.addEventListener('abort', cancel, { once: true })
+  try {
+    await render.promise
+    signal.throwIfAborted()
+    return await recognize(canvas, language, signal)
+  } finally {
+    signal.removeEventListener('abort', cancel)
+    canvas.width = canvas.height = 0
+  }
+}
+async function extract(file, pages, language, signal, progress, mode, missing) {
   if (!file || !file.size || file.size > 16_000_000) throw Error('Choose a file under 16 MB.')
   if (/\.(txt|md|markdown)$/i.test(file.name)) return file.slice(0, 260000).text()
   if (/\.docx$/i.test(file.name)) return docxText(await wordXML(await file.arrayBuffer(), signal))
   if (/\.(png|jpe?g)$/i.test(file.name)) {
-    if (location.origin !== 'http://127.0.0.1:8137')
-      throw Error('Local OCR needs npm run ocr on this computer. You can also paste a transcript.')
-    if (!confirm('Read this image with Tesseract on this computer?')) return ''
+    if (!approveOCR('Read this image with Tesseract on this computer?')) throw Error('OCR cancelled.')
     const img = await createImageBitmap(file)
     const canvas = document.createElement('canvas'),
       scale = Math.min(1, 2400 / Math.max(img.width, img.height))
@@ -115,35 +145,57 @@ async function extract(file, pages, language, signal, progress) {
     canvas.height = img.height * scale
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
     img.close()
-    const res = await fetch('/ocr/' + language, {
-      method: 'POST',
-      signal,
-      body: await new Promise((resolve) => canvas.toBlob(resolve)),
-    })
-    if (!res.ok)
-      throw Error('Start npm run ocr with Tesseract and the chosen language installed, or paste text.')
-    return res.text()
+    return recognize(canvas, language, signal)
   }
   if (!/\.pdf$/i.test(file.name)) throw Error('Choose PDF, DOCX, Markdown, plain text, PNG or JPEG.')
   const pdf = await import('../reader.js')
   pdf.GlobalWorkerOptions.workerSrc = new URL('../worker.js', import.meta.url).href
   signal.throwIfAborted()
-  const task = pdf.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false, stopAtErrors: true })
+  const data = await file.arrayBuffer()
+  signal.throwIfAborted()
+  const task = pdf.getDocument({ data, isEvalSupported: false, stopAtErrors: true, maxImageSize: 16000000 })
   const stop = () => task.destroy()
   signal.addEventListener('abort', stop, { once: true })
   try {
     const doc = await task.promise
     let text = ''
-    for (const i of pageList(pages, doc.numPages)) {
+    const selected = pageList(pages, doc.numPages)
+    let permitted = false
+    for (const i of selected) {
       signal.throwIfAborted()
       progress('Reading page ' + i + ' of ' + doc.numPages)
       const page = await doc.getPage(i)
-      const content = (await page.getTextContent()).items
-        .map((item) => (item.str || '') + (item.hasEOL ? '\n' : ' '))
-        .join('')
-        .trim()
-      if (content) text += '# Page ' + i + '\n' + content + '\n\n'
-      page.cleanup()
+      try {
+        signal.throwIfAborted()
+        let content =
+          mode === 'force'
+            ? ''
+            : (await page.getTextContent()).items
+                .map((item) => (item.str || '') + (item.hasEOL ? '\n' : ' '))
+                .join('')
+                .trim()
+        let label = ''
+        if (!content && mode !== 'off') {
+          signal.throwIfAborted()
+          if (!permitted) {
+            permitted = approveOCR(
+              'Use local Tesseract for ' +
+                (mode === 'force' ? 'all selected pages' : 'pages without selectable text') +
+                ' in this PDF? Up to ' +
+                selected.length +
+                ' pages. Review the transcription before use.',
+            )
+            if (!permitted) throw Error('OCR cancelled. Your source is unchanged.')
+          }
+          progress('Local OCR · page ' + i + ' of ' + doc.numPages)
+          content = await scannedPage(page, language, signal)
+          label = ' · OCR'
+        }
+        if (content) text += '# Page ' + i + label + '\n' + content + '\n\n'
+        else missing.push(i)
+      } finally {
+        page.cleanup()
+      }
       if (text.length > 60000) break
     }
     return text
@@ -158,9 +210,18 @@ export async function ingest(f, signal) {
     progress = (s) => (status.textContent = s)
   progress('Reading locally…')
   try {
-    let text = await extract(f, $('pages').value, $('ocrLang').value, signal, progress)
+    const missing = []
+    const text = await extract(
+      f,
+      $('pages').value,
+      $('ocrLang').value,
+      signal,
+      progress,
+      $('ocrMode').value,
+      missing,
+    )
     if (signal.aborted || !status.isConnected) return
-    if (!text.trim()) throw Error('No selectable text. Use an image with local OCR or paste the passage.')
+    if (!text.trim()) throw Error('No readable text. Try local PDF OCR or paste the passage.')
     const list = chapters(text.slice(0, 60000)),
       select = $('chapter')
     select.replaceChildren(
@@ -173,6 +234,7 @@ export async function ingest(f, signal) {
       $('drafts').replaceChildren()
       progress(
         'Check the text and headings before drafting.' +
+          (missing.length ? ' No text on pages ' + missing.join(', ') + '.' : '') +
           (text.length > 60000 ? ' Truncated at 60,000 characters.' : ''),
       )
     }

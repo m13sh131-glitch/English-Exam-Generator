@@ -1267,7 +1267,7 @@ function draft(audio) {
       '"></label></div>' +
       (audio
         ? ''
-        : '<div class="formgrid"><label>PDF pages · up to 100<input id="pages" placeholder="1-4, 8"></label><label>Image OCR · local server<select id="ocrLang"><option value="eng">English</option><option value="ara">Arabic</option></select></label><label>PDF, DOCX, TXT, Markdown or image<input id="doc" type="file" accept=".pdf,.txt,.md,.markdown,.docx,.png,.jpg,.jpeg"></label><label>Chapter or page<select id="chapter"><option>All sections</option></select></label></div><button id="cancelDoc" hidden>Cancel import</button>') +
+        : '<div class="formgrid"><label>PDF pages · up to 100<input id="pages" placeholder="1-4, 8"></label><label>PDF OCR<select id="ocrMode"><option value="off">Selectable text only</option><option value="auto">Scan pages without text</option><option value="force">Scan every selected page</option></select></label><label>Local OCR language<select id="ocrLang"><option value="eng">English</option><option value="ara">Arabic</option></select></label><label>PDF, DOCX, TXT, Markdown or image<input id="doc" type="file" accept=".pdf,.txt,.md,.markdown,.docx,.png,.jpg,.jpeg"></label><label>Chapter or page<select id="chapter"><option>All sections</option></select></label></div><button id="cancelDoc" hidden>Cancel import</button>') +
       '<label>' +
       (audio ? 'Listening script' : 'Source text') +
       '<textarea id="source" rows="7" maxlength="' +
@@ -1279,7 +1279,7 @@ function draft(audio) {
       '<div class="toolbar">' +
       '<label>Rule-based draft<select id="kindDraft"><option>Gap fill</option><option>Vocabulary</option></select></label>' +
       button('offline', 'Draft questions') +
-      '<button id="manual">Add question</button></div><p class="muted" id="statusLab">Rule-based drafts are generated from your source. Review every answer first.' +
+      '<button id="manual">Add question</button></div><p class="muted" role="status" id="statusLab">Rule-based drafts are generated from your source. Review every answer first.' +
       (audio ? ' Speech uses device voices.' : ' Local rules only.') +
       '</p><div id="drafts"></div>' +
       button('use', 'Use reviewed questions'),
