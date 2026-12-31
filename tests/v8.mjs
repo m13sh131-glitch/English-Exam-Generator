@@ -87,3 +87,24 @@ test('gradebook round-trip preserves frozen items and rejects bad submissions', 
   for (const corrupt of [{ rows: [row, row] }, { rows: [{ ...row, answers: [9] }] }, { id: 'invalid' }])
     await assert.rejects(gradebook(await pack([{ ...c, ...corrupt }])))
 })
+
+import { rosterCodes } from '../teacher/backup.js'
+import { attendance } from '../teacher/insights.js'
+test('private rosters match case-insensitively and survive a gradebook restore', async () => {
+  const c = {
+    id: crypto.randomUUID(),
+    audio: '',
+    title: 'Group A',
+    items: [bank[0]],
+    rows: [
+      { source: 'Paper', answers: [0], code: 'S1' },
+      { source: 'Mobile', answers: [1], code: 'T2' },
+    ],
+    roster: ['s1', 'S2'],
+  }
+  const restore = async () => gradebook(await seal({ format: 'eth-classes/8', classes: [c] }))
+  assert.deepEqual(attendance((await restore())[0]), { present: 1, missing: ['S2'], extra: ['T2'] })
+  c.roster.push('s2')
+  await assert.rejects(restore())
+  assert.throws(() => rosterCodes(['<tag>']))
+})

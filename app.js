@@ -695,22 +695,30 @@ if (!Uint8Array.prototype.toHex)
     },
   })
 // Classroom activities keep the answer key on the teacher device.
-const readLocal = (k, f) => {
-  try {
-    return JSON.parse(localStorage.getItem(k)) ?? f
-  } catch {
-    return f
+let lastClasses, classes = []
+try {
+  const raw = localStorage.getItem('eth.classes')
+  const list = JSON.parse(raw ?? '[]')
+  if (Array.isArray(list)) {
+    classes = list
+    lastClasses = raw
   }
+} catch {}
+let active = classes[0]
+function writeClasses(list) {
+  if (localStorage.getItem('eth.classes') !== lastClasses)
+    throw Error('Gradebook changed in another tab. Reload before saving.')
+  const data = JSON.stringify(list)
+  localStorage.setItem('eth.classes', data)
+  lastClasses = data
 }
-let classes = readLocal('eth.classes', []),
-  active = classes[0]
 const uid = () => crypto.randomUUID()
 const saveClasses = () => {
   try {
-    localStorage.setItem('eth.classes', JSON.stringify(classes))
+    writeClasses(classes)
     return true
   } catch {
-    toast('Storage full or blocked. Changes are temporary.')
+    toast('Gradebook changed in another tab or storage is unavailable. Reload before retrying.')
     return false
   }
 }
@@ -808,7 +816,7 @@ function classroom() {
         )
       )
         return
-      localStorage.setItem('eth.classes', JSON.stringify(list))
+      writeClasses(list)
       classes = list
       active = list[0]
       classroom()
@@ -892,7 +900,26 @@ function classroom() {
         '</p>'
       : button('send', 'Download student task') +
         '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div>') +
+    '<details><summary>Activity roster</summary><p>Use private student codes only. Separate with spaces, commas or new lines. Students outside this list can still submit.</p><label>Expected codes<textarea id="roster" rows="5">' +
+    e((c.roster || []).join('\n')) +
+    '</textarea></label><button id="saveRoster">Save roster</button><div role="status" id="attendance"></div></details>' +
     '<details><summary>Manage activity</summary><button id="deleteClass">Delete activity and results</button></details>'
+  const report = $('attendance')
+  if (report.isConnected)
+    import('./teacher/insights.js').then(({ rosterReport }) => (report.innerHTML = rosterReport(c)))
+  run('saveRoster', async () => {
+    const { rosterCodes } = await import('./teacher/backup.js')
+    const { rosterReport } = await import('./teacher/insights.js')
+    if (!report.isConnected) return
+    const roster = rosterCodes(
+      $('roster')
+        .value.split(/[\s,]+/)
+        .filter(Boolean),
+    )
+    writeClasses(classes.map((a) => (a === c ? { ...a, roster } : a)))
+    c.roster = roster
+    report.innerHTML = rosterReport(c) || 'Roster cleared.'
+  })
   if (!c.paperChoices) {
     $('link').value =
       location.protocol === 'file:' || location.hostname === '127.0.0.1'
@@ -911,13 +938,16 @@ function classroom() {
           reports.push(f.name + ' — ' + err.message)
         }
       }
+      if (!report.isConnected) return
       $('report').textContent = reports.join(' · ')
+      const { rosterReport } = await import('./teacher/insights.js')
+      report.innerHTML = rosterReport(c)
     }
   }
   run('deleteClass', () => {
     if (confirm('Permanently delete this activity and all its results?')) {
       const list = classes.filter((x) => x !== c)
-      localStorage.setItem('eth.classes', JSON.stringify(list))
+      writeClasses(list)
       classes = list
       active = classes[0]
       classroom()
@@ -1066,6 +1096,7 @@ function analytics() {
     scores = hits.map((h) => h.reduce((a, b) => a + b, 0))
   if (!rows.length) {
     $('work').innerHTML =
+      (c.roster?.length ? '<p>Missing · ' + e(c.roster.join(', ')) + '</p>' : '') +
       '<h2>No responses yet</h2><button data-view="Classroom">Import responses</button> <button data-view="Scanner">Scan paper</button>'
     return
   }

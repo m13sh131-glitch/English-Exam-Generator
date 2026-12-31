@@ -70,6 +70,30 @@ export function csv(rows) {
     )
     .join('\r\n')
 }
+export function attendance(c) {
+  const enrolled = new Set((c.roster || []).map((code) => code.toLowerCase()))
+  const received = new Set(c.rows.map((r) => r.code.toLowerCase()))
+  const missing = (c.roster || []).filter((code) => !received.has(code.toLowerCase()))
+  const extra = c.rows.filter((r) => !enrolled.has(r.code.toLowerCase())).map((r) => r.code)
+  return { missing, extra, present: enrolled.size - missing.length }
+}
+
+export function rosterReport(c) {
+  if (!c.roster?.length) return ''
+  const { missing, extra, present } = attendance(c)
+  return (
+    '<section class="card"><h3>Roster · ' +
+    present +
+    ' / ' +
+    c.roster.length +
+    ' submitted</h3><p>Missing · ' +
+    e(missing.join(', ') || 'None') +
+    '</p><p>Other codes · ' +
+    e(extra.join(', ') || 'None') +
+    '</p></section>'
+  )
+}
+
 export function insights(root, classes, c, practice) {
   const s = summary(c),
     n = c.rows.length
@@ -97,7 +121,12 @@ export function insights(root, classes, c, practice) {
  <div class="toolbar no-print"><label>Report for<select id="learner"><option value="">Whole class</option>${c.rows.map((r, i) => '<option value="' + i + '">' + e(r.code) + '</option>').join('')}</select></label><button id="csv">Scores CSV</button><button id="printReport">Print report / PDF</button></div><div id="reportBody"></div>
  <details class="no-print"><summary>Distractors and item discrimination</summary><p>Counts show each choice and blanks. The correlation compares each item with the remaining score. It is hidden for fewer than 10 responses or zero variance. Interpret small samples cautiously.</p>${s.questions.map(({ counts, r }, i) => '<p>Q' + (i + 1) + ' · ' + counts.map((v, j) => (j === counts.length - 1 ? 'Blank' : 'ABCDE'[j]) + ' ' + v).join(' · ') + ' · r ' + (r == null ? '—' : r.toFixed(2)) + '</p>').join('')}</details>`
   const $ = (id) => el.querySelector('#' + id)
-  const history = classes.map((a) => [a, summary(a)])
+  // History only needs scores. Skip per-item correlation and distractor
+  // analysis for every other activity.
+  const history = classes.map((a) => {
+    const scores = a.rows.map((r) => mean(a.items.map((q, i) => +(q.options[r.answers[i]] === q.correct))))
+    return [a, scores.length ? { scores, average: mean(scores) } : null]
+  })
   function report() {
     const v = $('learner').value,
       learner = v === '' ? null : c.rows[+v],
@@ -120,7 +149,7 @@ export function insights(root, classes, c, practice) {
     })
     const missed = c.paperChoices ? [] : c.items.filter((_, i) => mean(hits.map((h) => h[i])) < 0.8)
     $('reportBody').innerHTML =
-      `<div id="reportPrint"><h2>${e(c.title)} · ${learner ? e(learner.code) + ' · ' + pct(s.scores[+v]) : 'Class · ' + pct(s.average)}</h2><div class="grid">${tiles.join('')}</div><p>${weak.length ? 'Review ' + weak.map(e).join(', ') + '. Model one example, retry missed items and explain the answers.' : 'All recorded skills reached 80%.'} The 80% practice threshold is a teaching aid. Check item counts and context.</p>
+      `<div id="reportPrint">${learner ? '' : rosterReport(c)}<h2>${e(c.title)} · ${learner ? e(learner.code) + ' · ' + pct(s.scores[+v]) : 'Class · ' + pct(s.average)}</h2><div class="grid">${tiles.join('')}</div><p>${weak.length ? 'Review ' + weak.map(e).join(', ') + '. Model one example, retry missed items and explain the answers.' : 'All recorded skills reached 80%.'} The 80% practice threshold is a teaching aid. Check item counts and context.</p>
  <h3>Activity history · newest first</h3><p>Compare only related activities. Matching uses the same student code.</p>${history
    .map(([a, t]) => {
      const j = learner ? a.rows.findIndex((r) => r.code.toLowerCase() === learner.code.toLowerCase()) : 0

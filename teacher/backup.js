@@ -3,6 +3,16 @@ import { review, decodeImages, validText } from '../shared/packages.js'
 import { safeJSON, seal, verify } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
 
+export function rosterCodes(codes) {
+  if (
+    !Array.isArray(codes) ||
+    codes.length > 5000 ||
+    codes.some((code) => typeof code !== 'string' || !/^[a-z0-9_-]{1,32}$/i.test(code))
+  )
+    throw Error('Use up to 5,000 codes of 1–32 letters, digits, hyphens or underscores.')
+  if (new Set(codes.map((v) => v.toLowerCase())).size !== codes.length) throw Error('Duplicate roster code.')
+  return codes
+}
 export async function gradebook(record) {
   const data = await verify(record)
   if (
@@ -14,7 +24,7 @@ export async function gradebook(record) {
     throw Error('Invalid gradebook.')
   const ids = new Set()
   const result = []
-  for (const { id, title, items, audio, rows, model, created, paperChoices } of data.classes) {
+  for (const { id, title, items, audio, rows, model, created, paperChoices, roster } of data.classes) {
     if (
       typeof id !== 'string' ||
       !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ||
@@ -74,6 +84,7 @@ export async function gradebook(record) {
       audio,
       rows,
       paperChoices,
+      roster: roster === undefined ? undefined : rosterCodes(roster),
       model: ['A', 'B', 'C', 'D'].includes(model) ? model : 'A',
       created: typeof created === 'string' ? created.slice(0, 24) : undefined,
     })

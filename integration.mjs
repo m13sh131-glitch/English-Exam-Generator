@@ -4,10 +4,10 @@ import {generate} from './engine.js'
 import {bank} from './bank.js'
 import {makePDF} from './pdf.js'
 import {createCanvas,loadImage,DOMMatrix,Path2D,ImageData} from '@napi-rs/canvas'
-const nodes={}
+const nodes={}, storage=new Map()
 function node(id){return nodes[id]??={id,classList:{toggle(){}},insertAdjacentHTML(){},append(){},innerHTML:'',value:'',style:{}}}
 const downloads={}
-Object.assign(globalThis,{DOMMatrix,Path2D,ImageData,window:{scrollTo(){}},location:{search:'',protocol:'http:',href:'http://localhost/'},localStorage:{getItem(){return null},setItem(){}},document:{addEventListener(){},getElementById:node,body:node('body'),createElement:t=>t==='canvas'?createCanvas(1000,1414):{querySelectorAll(){return []},querySelector(){return {}},click(){downloads[this.download]=this.href},remove(){}}}})
+Object.assign(globalThis,{DOMMatrix,Path2D,ImageData,window:{scrollTo(){}},location:{search:'',protocol:'http:',href:'http://localhost/'},localStorage:{getItem(k){return storage.get(k)??null},setItem(k,v){storage.set(k,String(v))}},document:{addEventListener(){},getElementById:node,body:node('body'),createElement:t=>t==='canvas'?createCanvas(1000,1414):{querySelectorAll(){return []},querySelector(){return {}},click(){downloads[this.download]=this.href},remove(){}}}})
 const original=URL.createObjectURL
 URL.createObjectURL=blob=>blob
 const code=fs.readFileSync('app.js','utf8').replace(/from '\.\//g,"from '"+new URL('./',import.meta.url).href).replaceAll('import.meta.url',JSON.stringify(import.meta.url))
