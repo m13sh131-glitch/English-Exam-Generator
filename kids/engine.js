@@ -177,12 +177,12 @@ function maze(root, r, t, fail, done) {
 }
 function listen(root, r, t) {
   const play = root.querySelector('#hear')
+  const transcript = root.querySelector('.transcript')
   play.onclick = () => {
     const lang = /[\u0600-\u06ff]/.test(r.prompt) ? 'ar' : 'en'
     const voice = window.speechSynthesis?.getVoices().find((v) => v.localService && v.lang.startsWith(lang))
     if (!voice) {
-      root.querySelector('.transcript').textContent =
-        t('No local voice. Read instead: |لا يوجد صوت محلي. اقرأ النص ') + r.prompt
+      transcript.textContent = t('No local voice. Read instead: |لا يوجد صوت محلي. اقرأ النص ') + r.prompt
       return
     }
     speechSynthesis.cancel()
@@ -191,7 +191,7 @@ function listen(root, r, t) {
     u.lang = voice.lang
     u.rate = 0.8
     u.onerror = () => {
-      root.querySelector('.transcript').textContent = r.prompt
+      transcript.textContent = r.prompt
     }
     speechSynthesis.speak(u)
   }
@@ -233,18 +233,89 @@ function choices(root, r, mode, t, fail, done, step, n) {
     }
   })
 }
+export function answerTiles(answer) {
+  const words = answer.trim().split(/\s+/u)
+  if (words.length > 1) return { pieces: words, joiner: ' ' }
+  const pieces =
+    typeof Intl.Segmenter === 'function'
+      ? Array.from(
+          new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(words[0]),
+          (part) => part.segment,
+        )
+      : Array.from(words[0])
+  return { pieces, joiner: '' }
+}
+
+function buildAnswer(root, r, t, fail, done) {
+  const { pieces, joiner } = answerTiles(r.answer)
+  const order = shuffle(pieces)
+  if (order.join(joiner) === pieces.join(joiner)) order.push(order.shift())
+  const chosen = []
+  root.innerHTML =
+    '<div class="prompt" dir="auto">' +
+    e(r.prompt) +
+    illustration(r) +
+    '</div><p>' +
+    t('Put the tiles in order.|رتّب البطاقات.') +
+    '</p><div class="built" role="status" dir="auto"></div><div class="choices">' +
+    order.map((word, i) => btn(i, e(word))).join('') +
+    '</div><button id="undoTile">' +
+    t('Undo|تراجع') +
+    '</button> <button id="checkTiles">' +
+    t('Check|تحقق') +
+    '</button>'
+  const tiles = [...root.querySelectorAll('[data-pick]')]
+  const undo = root.querySelector('#undoTile'),
+    check = root.querySelector('#checkTiles')
+  const text = () => chosen.map((i) => order[i]).join(joiner)
+  function update() {
+    root.querySelector('.built').textContent = text()
+    undo.disabled = !chosen.length
+    check.disabled = chosen.length !== order.length
+  }
+  tiles.forEach(
+    (tile, i) =>
+      (tile.onclick = () => {
+        chosen.push(i)
+        tile.disabled = true
+        update()
+        ;(tiles.find((b) => !b.disabled) || check).focus({ preventScroll: true })
+      }),
+  )
+  undo.onclick = () => {
+    const tile = tiles[chosen.pop()]
+    tile.disabled = false
+    update()
+    tile.focus()
+  }
+  check.onclick = () => {
+    if (text() === pieces.join(joiner)) return done()
+    fail()
+    const first = chosen.findIndex((i, j) => order[i] !== pieces[j])
+    for (const i of chosen.splice(first)) tiles[i].disabled = false
+    update()
+    tiles.find((b) => !b.disabled).focus()
+  }
+  update()
+}
 export function mountRound(root, game, r, t, fail, done, step, n) {
   const mode = game.mode
-  if (mode === 'recall') {
+  if (mode === 'tiles') return buildAnswer(root, r, t, fail, done)
+  if (mode === 'recall' || mode === 'dictation') {
     root.innerHTML =
       '<div class="prompt">' +
       e(r.prompt) +
       illustration(r) +
-      '</div><label>' +
+      '</div>' +
+      (mode === 'dictation'
+        ? '<button id="hear">' + t('Listen|استمع') + '</button><div class="transcript" role="status"></div>'
+        : '') +
+      '<label>' +
       t('Type the answer|اكتب الإجابة') +
       '<input dir="auto" maxlength="140" autocomplete="off" spellcheck="false"></label><button id="checkRecall">' +
       t('Check|تحقق') +
       '</button>'
+    if (mode === 'dictation') listen(root, { prompt: r.answer }, t)
     const answer = root.querySelector('input')
     const check = () => {
       if (normalize(answer.value) === normalize(r.answer)) done()
@@ -256,7 +327,7 @@ export function mountRound(root, game, r, t, fail, done, step, n) {
     answer.onkeydown = (ev) => {
       if (ev.key === 'Enter' && !ev.isComposing) check()
     }
-    root.querySelector('button').onclick = check
+    root.querySelector('#checkRecall').onclick = check
     answer.focus()
     return
   }

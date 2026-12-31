@@ -14,7 +14,26 @@ export function parseDraft(body, questions) {
     }),
   )
 }
-export function assistant(root, context, signal, reviewDrafts) {
+export function vocabularyDraft(body) {
+  const { pairs } = safeJSON(body)
+  if (
+    !Array.isArray(pairs) ||
+    pairs.length < 4 ||
+    pairs.length > 12 ||
+    pairs.some((p) => !validText(p?.clue, 400) || !validText(p?.word, 140))
+  )
+    throw Error('Expected 4–12 short vocabulary pairs.')
+  const words = pairs.map((p) => p.word.trim())
+  if (new Set(words.map((w) => w.toLowerCase())).size !== words.length) throw Error('Repeated vocabulary.')
+  const items = pairs.map(({ clue }, i) => {
+    const options = Array.from({ length: 4 }, (_, j) => words[(i + j) % words.length])
+    const first = options.shift()
+    options.splice(i % 4, 0, first)
+    return { question: clue.trim(), correct: first, options }
+  })
+  return review(items)
+}
+export function assistant(root, context, signal, reviewDrafts, reviewGame) {
   root.innerHTML = `<section class="panel"><h2>Local AI settings</h2><p>Optional · Install Ollama with cloud features disabled and a licensed local completion model. Start <code>npm run ai</code> and use <code>http://127.0.0.1:8137</code>. Model discovery contacts only this computer. No automatic downloads.</p>
  <div class="toolbar"><button id="detect">Test connection</button><button data-view="Source Lab">Use local rules</button></div>
  <div class="formgrid"><label>Installed model<select id="models"></select></label><label>Task<select id="intent"></select></label></div>
@@ -69,11 +88,13 @@ export function assistant(root, context, signal, reviewDrafts) {
       for (;;) {
         const part = await reader.read()
         pending += (part.value || '') + (part.done ? '\n' : '')
+        if (pending.length > 128000) throw Error('Output too large.')
         const lines = pending.split('\n')
         pending = lines.pop()
         for (const line of lines.filter(Boolean)) {
           const row = safeJSON(line)
-          if (typeof row.response !== 'string' || done) throw Error('Unexpected model stream.')
+          if (typeof row.response !== 'string' || done || row.done_reason === 'length')
+            throw Error('Unexpected model stream.')
           answer += row.response
           done = row.done === true
           if (answer.length > 20000) throw Error('Output too large.')
@@ -82,10 +103,11 @@ export function assistant(root, context, signal, reviewDrafts) {
         if (part.done) break
       }
       if (!done) throw Error('Incomplete model response.')
-      const draft = parseDraft(answer, task === 'Questions')
+      const draft = task === 'Vocabulary' ? vocabularyDraft(answer) : parseDraft(answer, task === 'Questions')
       $('output').value = Array.isArray(draft) ? JSON.stringify(draft, null, 2) : draft
       $('inspect').hidden = !Array.isArray(draft)
-      $('inspect').onclick = () => reviewDrafts(passage, draft)
+      $('inspect').textContent = task === 'Vocabulary' ? 'Review in Game Creator' : 'Review in Source Lab'
+      $('inspect').onclick = () => (task === 'Vocabulary' ? reviewGame(draft) : reviewDrafts(passage, draft))
       status.textContent = 'Draft ready for teacher review.'
     } catch (err) {
       job.abort()

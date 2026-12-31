@@ -141,6 +141,37 @@ with sync_playwright() as w:
  wait("document.querySelector('#response').textContent.includes('unavailable')")
  assert not errors,errors
  print('Planner, review pack, restore and optional engine failure passed',flush=True)
+ # A synthetic local adapter exercises stream parsing and review without a model or external calls.
+ def engine(route):
+  data=route.request.post_data_json
+  if data.get('action')=='models':
+   route.fulfill(json={'models':['test-local'],'tasks':['Vocabulary']})
+  else:
+   pairs=[{'word':word,'clue':'Clue '+word} for word in ['sun','moon','star','earth']]
+   body=json.dumps({'response':json.dumps({'pairs':pairs}),'done':True})+'\n'
+   route.fulfill(body=body,content_type='application/x-ndjson')
+ p.route('**/inference',engine)
+ p.click('#detect');p.fill('#context','sun moon star earth')
+ p.click('#generateAI');p.click('#inspect')
+ assert p.input_value('#format')=='tiles'
+ p.click('#playGame')
+ p.wait_for_selector('#undoTile')
+ answer=p.inner_text('#board .prompt').split()[-1]
+ p.locator('#board [data-pick]').first.click();p.click('#undoTile')
+ for char in answer:
+  p.locator('#board [data-pick]:enabled').filter(has_text=char).first.click()
+ p.click('#checkTiles');p.wait_for_selector('#nextRound')
+ p.click('#leave')
+ p.select_option('#format','dictation');p.click('#playGame')
+ p.wait_for_selector('#hear')
+ p.evaluate("()=>{speechSynthesis.getVoices=()=>[{lang:'en',localService:false}]}")
+ p.click('#hear')
+ assert 'No local voice' in p.inner_text('.transcript')
+ p.fill('#board input',p.inner_text('#board .prompt').split()[-1])
+ p.click('#checkRecall');p.wait_for_selector('#nextRound')
+ p.click('#leave')
+ p.unroute('**/inference')
+ print('Simulated vocabulary review, answer tiles, undo and local dictation fallback passed',flush=True)
  nav('Resources');p.click('#example');p.click('#installResource')
  p.wait_for_selector('[data-use]')
  p.click('#installResource');wait("document.querySelector('#notice').innerText.includes('Already')")

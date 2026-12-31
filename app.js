@@ -196,13 +196,28 @@ function show(v) {
         lazy(
           () => import('./teacher/ai.js'),
           ({ assistant }) => {
-            assistant(app, aiSource, signal, (text, qs) => {
-              importedScript = text
-              aiQuestions = qs
-              show('Source Lab')
-              importedScript = ''
-              aiQuestions = []
-            })
+            assistant(
+              app,
+              aiSource,
+              signal,
+              (text, qs) => {
+                importedScript = text
+                aiQuestions = qs
+                show('Source Lab')
+                importedScript = ''
+                aiQuestions = []
+              },
+              (draft) => {
+                gameSeed = {
+                  title: 'Vocabulary practice',
+                  objective: 'Build each word from its clue.',
+                  grade,
+                  mode: 'tiles',
+                  items: draft,
+                }
+                show('Game Creator')
+              },
+            )
             aiSource = ''
           },
         ),

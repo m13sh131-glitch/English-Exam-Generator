@@ -25,7 +25,7 @@ export function creator(app, seed, notify) {
  </section><section class="panel"><h2>Game settings</h2><div class="formgrid">
  <label>Title<input id="gameTitle" maxlength="120" value="${e(draft.title)}"></label>
  <label>Learning objective<input id="goal" maxlength="200" value="${e(draft.objective)}"></label>
- <label>Format<select id="format"><option value="quiz">Quiz</option><option value="race">Car race</option><option value="goal">Football</option><option value="cards">Flashcards</option><option value="recall">Typed recall</option></select></label>
+ <label>Format<select id="format"><option value="quiz">Quiz</option><option value="race">Car race</option><option value="goal">Football</option><option value="cards">Flashcards</option><option value="recall">Typed recall</option><option value="tiles">Build the answer</option><option value="dictation">Listen and type</option></select></label>
  <label>Difficulty<select id="difficulty"><option value="1">1 · Two choices</option><option value="2">2 · Three choices</option><option value="3">3 · Four choices</option></select></label>
  <label>Grade<input type="number" id="gameGrade" min="0" max="12" value="${draft.grade}"></label>
  ${licenseFields(draft)}</div><div class="toolbar"><button class="primary" id="playGame">Preview game</button><button id="saveGame">Save game</button><button id="exportGame">Export game</button></div>

@@ -108,3 +108,27 @@ test('private rosters match case-insensitively and survive a gradebook restore',
   await assert.rejects(restore())
   assert.throws(() => rosterCodes(['<tag>']))
 })
+
+import { vocabularyDraft } from '../teacher/ai.js'
+import { answerTiles } from '../kids/engine.js'
+test('vocabulary model contracts and grapheme-safe tiles', () => {
+  const pairs = ['sun', 'moon', 'star', 'earth'].map((word, i) => ({
+    word,
+    clue: 'Space clue ' + (i + 1),
+    ignored: 'discard',
+  }))
+  const parse = () => vocabularyDraft(JSON.stringify({ pairs }))
+  assert.deepEqual(
+    parse().map((q) => q.options.indexOf(q.correct)),
+    [0, 1, 2, 3],
+  )
+  assert.ok(parse().every((q) => !q.ignored))
+  pairs[2].word = 'Sun'
+  assert.throws(parse)
+  assert.match(
+    requestFor({ task: 'Vocabulary', model: 'english:1b', passage: 'Solar system' }).system,
+    /pairs/,
+  )
+  assert.deepEqual(answerTiles('بَيْت').pieces, ['بَ', 'يْ', 'ت'])
+  assert.deepEqual(answerTiles('We read books.').pieces, ['We', 'read', 'books.'])
+})
