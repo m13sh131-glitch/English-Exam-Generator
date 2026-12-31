@@ -167,3 +167,15 @@ Tests · npm run e2e passed locally with the original interaction timeout, all 1
 Remaining work and limitations · Other browser engines and physical devices still need testing. Detailed student and live prompts still need Arabic coverage.
 
 Next step · Provide an independent language switch on file and live student screens and check answers survive a switch.
+
+### Support independent Arabic controls for live students and file assignments
+
+Latest engineering commit `9dd5fc344fc6` · File assignments have an independent stored language and accessible progress label. Live students switch during a question without replacing the answer buttons or changing team IDs. Live teacher buttons and timing also follow Arabic mode.
+
+Modified files · app.js live/student.html live/student.js student-sw.js style.css teacher/arabic.js teacher/live.js teacher/shell.css teacher/start.js tests/browser.py tests/live.py and this log.
+
+Tests · npm run e2e passed including an eight-answer switch and successful grading. tests/live.py passed with localized teams, lobby, in-progress answer, reload, reveal, CSV and seat removal.
+
+Remaining work and limitations · Long instructions, scanner and backup warnings, and parts of printed reports remain English. Browser language does not translate uploaded text. Physical tests remain open.
+
+Next step · Cover scanner and private backup safety instructions and rerun tests/offline.py with a language change during review.
