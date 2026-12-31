@@ -1,14 +1,15 @@
 // Scope by deployment path so other independent projects on the same Pages host are left alone.
-const prefix = 'eth-v7:' + self.registration.scope + ':'
-const version = prefix + 'beta1.2'
+const old = 'eth-v7:' + self.registration.scope + ':'
+const prefix = 'eth-v8:' + self.registration.scope + ':'
+const version = prefix + 'beta1.0'
 const files = [
   './',
   './?student',
   './?kids',
   './index.html',
   './generator.html',
-  './app.js?v=7',
-  './style.css?v=7',
+  './app.js',
+  './style.css?v=8',
   './engine.js',
   './bank.js',
   './pdf.js',
@@ -33,6 +34,13 @@ const files = [
   './teacher/source.js',
   './shared/scenes.js',
   './shared/vault.js',
+  './teacher/ai.js',
+  './teacher/deck.js',
+  './teacher/planner.js',
+  './teacher/resources.js',
+  './teacher/start.js',
+  './assets/shelves.js',
+  './assets/garden.json',
   './shared/content.js',
   './shared/media.js',
   './shared/packages.js',
@@ -54,6 +62,9 @@ const files = [
   './kids/zone.js',
 ]
 const urls = new Set(files.map((p) => new URL(p, self.location).href))
+self.addEventListener('message', (e) => {
+  if (e.data === 'activate') e.waitUntil(self.skipWaiting())
+})
 self.addEventListener('install', (event) =>
   event.waitUntil(
     caches.open(version).then((cache) => cache.addAll(files.map((p) => new Request(p, { cache: 'reload' })))),
@@ -62,7 +73,8 @@ self.addEventListener('install', (event) =>
 self.addEventListener('activate', (event) =>
   event.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (k.startsWith(prefix) && k !== version) await caches.delete(k)
+      for (const k of await caches.keys())
+        if ((k.startsWith(prefix) || k.startsWith(old)) && k !== version) await caches.delete(k)
       await self.clients.claim()
     })(),
   ),
@@ -70,5 +82,13 @@ self.addEventListener('activate', (event) =>
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET' || !urls.has(req.url)) return
-  event.respondWith(caches.open(version).then(async (cache) => (await cache.match(req)) || fetch(req)))
+  event.respondWith(
+    caches.open(version).then(async (cache) => {
+      const found = await cache.match(req)
+      if (found) return found
+      const response = await fetch(req, { cache: 'reload' })
+      if (response.ok && !response.redirected) await cache.put(req, response.clone()).catch(() => {})
+      return response
+    }),
+  )
 })

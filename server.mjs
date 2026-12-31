@@ -47,6 +47,9 @@ http
         'Content-Type': types[name.split('.').pop()],
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
+        'Content-Security-Policy': "frame-ancestors 'none'",
+        'Permissions-Policy': 'geolocation=(), camera=(self), microphone=(self)',
+        'Cache-Control': 'no-cache',
       })
       res.end(bytes)
     } catch {

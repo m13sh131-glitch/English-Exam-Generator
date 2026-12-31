@@ -1,0 +1,150 @@
+import { navigation, toolbar, libraryScreen, gradeName } from './shell.js'
+import { counts } from '../assets/shelves.js'
+const $ = (id) => document.getElementById(id)
+const route = new URLSearchParams(location.search)
+const pupil = route.has('student')
+document.body.classList.toggle('pupil', pupil)
+if (pupil) document.querySelector('link[rel=manifest]').href = 'student.webmanifest'
+$('tools').innerHTML = toolbar()
+$('theme').onclick = () => {
+  const dark = document.body.classList.toggle('dark')
+  try {
+    localStorage.setItem('eth.theme', dark ? 'dark' : 'light')
+  } catch {}
+}
+try {
+  document.body.classList.toggle('dark', localStorage.getItem('eth.theme') === 'dark')
+} catch {}
+let hub,
+  ticket = 0,
+  pendingGrade
+async function go(view, grade) {
+  if (grade != null) pendingGrade = grade
+  const id = ++ticket
+  try {
+    if (!hub) {
+      $('app').innerHTML = '<p role="status">Opening workspace…</p>'
+      hub = await import('../app.js')
+    }
+    if (id === ticket) {
+      hub.navigate(view, pendingGrade)
+      pendingGrade = undefined
+    }
+  } catch (err) {
+    $('app').textContent = 'Unable to open this tool. Reconnect and refresh. ' + err.message
+  }
+}
+if (pupil || route.has('kids')) go(pupil ? 'Student' : 'Kids Zone')
+else {
+  $('nav').innerHTML = navigation('Library')
+  libraryScreen($('app'), counts)
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button')
+  if (!b) return
+  if (b.dataset.view) go(b.dataset.view)
+  if (b.dataset.grade != null) go('Grade', +b.dataset.grade)
+})
+function palette() {
+  if (pupil || document.body.classList.contains('child') || document.querySelector('dialog[open]')) return
+  const d = document.createElement('dialog')
+  d.className = 'panel command'
+  d.setAttribute('aria-label', 'Search workspace')
+  d.innerHTML =
+    '<div class="toolbar"><h2>Go to</h2><button>Close</button></div><label>Find a tool, grade or saved exam<input type="search" autocomplete="off"></label><div class="results"></div>'
+  const search = d.querySelector('input'),
+    list = d.querySelector('.results')
+  d.querySelector('button').onclick = () => d.close()
+  const entries = Array.from(document.querySelectorAll('aside [data-view]'), (b) => [
+    b.dataset.view,
+    () => go(b.dataset.view),
+  ])
+  counts.forEach((_, i) => entries.push([gradeName(i), () => go('Grade', i)]))
+  try {
+    JSON.parse(localStorage.getItem('eth5') || '[]').forEach((s, i) =>
+      entries.push([
+        'Exam · ' + s.meta.title,
+        async () => {
+          await go('Saved Exams')
+          $('app')
+            .querySelector('[data-open="' + i + '"]')
+            ?.click()
+        },
+      ]),
+    )
+  } catch {}
+  search.oninput = () => {
+    list.replaceChildren()
+    const term = search.value.toLowerCase().trim()
+    for (const [title, action] of entries
+      .filter(([title]) => title.toLowerCase().includes(term))
+      .slice(0, 30)) {
+      const button = document.createElement('button')
+      button.textContent = title
+      button.onclick = () => {
+        d.close()
+        action()
+      }
+      list.append(button)
+    }
+    if (!list.firstElementChild) list.textContent = 'No matches. Try a grade number.'
+  }
+  d.onkeydown = (ev) => {
+    if (ev.key === 'Enter' && ev.target === search) list.querySelector('button')?.click()
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault()
+      const controls = [search, ...list.children],
+        i = controls.indexOf(document.activeElement)
+      controls[(i + controls.length + (ev.key === 'ArrowDown' ? 1 : -1)) % controls.length].focus()
+    }
+  }
+  document.body.append(d)
+  d.onclose = () => d.remove()
+  search.oninput()
+  d.showModal()
+  search.focus()
+}
+$('commands').onclick = palette
+document.addEventListener('keydown', (ev) => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k' && !pupil) {
+    ev.preventDefault()
+    palette()
+  }
+})
+const badge = document.querySelector('.local')
+let ready = false
+function updateStatus() {
+  badge.innerHTML = '<i></i>' + (ready ? (navigator.onLine ? 'Offline ready' : 'Offline') : 'Local workspace')
+}
+window.addEventListener('offline', updateStatus)
+window.addEventListener('online', updateStatus)
+if (window.isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker
+    .register('./student-sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      const prompt = () => {
+        if (!reg.active || !navigator.serviceWorker.controller || !reg.waiting || $('updateHub')) return
+        const b = document.createElement('button')
+        b.id = 'updateHub'
+        b.textContent = 'Update ready'
+        b.onclick = () => {
+          if (!confirm('Save changes in all tabs first. Update and reload?')) return
+          navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {
+            once: true,
+          })
+          reg.waiting?.postMessage('activate')
+        }
+        $('tools').prepend(b)
+      }
+      prompt()
+      reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', prompt))
+      return navigator.serviceWorker.ready
+    })
+    .then(() => {
+      ready = true
+      updateStatus()
+    })
+    .catch(() => {
+      badge.textContent = 'Offline setup unavailable'
+    })
+}

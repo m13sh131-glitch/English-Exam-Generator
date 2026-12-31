@@ -10,7 +10,7 @@
     "ai": "node server.mjs --ai",
     "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
-    "assets": "node scripts/assets.mjs",
+    "assets": "node scripts/assets.mjs && node scripts/shelves.mjs",
     "desktop": "node scripts/desktop.mjs",
     "e2e": "python tests/browser.py",
     "catalog": "node scripts/catalog.mjs"

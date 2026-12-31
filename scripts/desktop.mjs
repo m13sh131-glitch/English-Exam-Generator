@@ -3,6 +3,7 @@ const stage = 'desktop-stage'
 mkdirSync(stage, { recursive: true })
 const files = [
   'index.html',
+  'generator.html',
   'style.css',
   'app.js',
   'engine.js',

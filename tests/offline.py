@@ -1,0 +1,68 @@
+"""V8 cache migration, keyboard navigation and scanner-to-revision workflow."""
+from playwright.sync_api import sync_playwright
+import shutil,os,json,io
+from PIL import Image,ImageDraw
+base='http://127.0.0.1:8137/'
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=shutil.which('chromium'))
+ c=b.new_context(viewport=dict(width=1440,height=960))
+ p=c.new_page();p.set_default_timeout(9000)
+ errors=[]
+ p.on('pageerror',lambda err:errors.append(str(err)))
+ p.on('dialog',lambda d:d.accept())
+ def nav(name):p.locator('[data-view="'+name+'"]').first.click()
+ def wait(cond):
+  for _ in range(160):
+   if p.evaluate(cond):return
+   p.wait_for_timeout(50)
+  raise AssertionError((cond,errors,p.inner_text('#app')[:400]))
+ def capture(name):
+  if os.getenv('CAPTURE'):p.screenshot(path='docs/screens/'+name+'.png')
+ def download(sel):
+  with p.expect_download() as d:p.click(sel)
+  return d.value.path().read_bytes()
+ p.goto(base+'style.css')
+ p.evaluate("async()=>{await caches.open('eth-v7:'+location.origin+'/:old');await caches.open('eth-v7:'+location.origin+'/other/:old')}")
+ p.goto(base)
+ wait("document.querySelector('.local').textContent.includes('Offline ready')")
+ keys=p.evaluate("caches.keys()")
+ assert len(keys)==2 and any('other/' in key for key in keys) and any('eth-v8:' in key for key in keys),keys
+ capture('workspace')
+ c.set_offline(True)
+ p.reload();p.wait_for_selector('.grades')
+ p.keyboard.press('Control+k');p.fill('.command input','Exam studio');p.keyboard.press('Enter')
+ p.fill('#count','6');p.click('#build')
+ nav('Classroom');p.click('#publishClass')
+ data=json.loads(p.evaluate("localStorage.getItem('eth.classes')"))[0]
+ nav('Scanner')
+ raw=download('#blank')
+ wrong=Image.open(io.BytesIO(raw)).convert('RGB')
+ draw=ImageDraw.Draw(wrong);draw.rectangle((90,1288,900,1322),'white')
+ def submit(img):
+  buf=io.BytesIO();img.save(buf,format='PNG')
+  p.set_input_files('#photo',dict(name='photo.png',mimeType='image/png',buffer=buf.getvalue()))
+ submit(wrong);wait("document.querySelector('#guide').textContent.includes('ID unreadable')")
+ good=Image.open(io.BytesIO(raw)).convert('RGB')
+ draw=ImageDraw.Draw(good)
+ for i,q in enumerate(data['items'][:5]):
+  x=165+78*((q['options'].index(q['correct'])+(i%2))%4)
+  y=321+i*49
+  draw.ellipse((x-13,y-13,x+13,y+13),'black')
+ submit(good);p.wait_for_selector('#paperCode')
+ assert p.locator('#marks select').last.input_value()=='-2'
+ p.fill('#paperCode','S1');p.check('#reviewed');p.click('#gradePaper')
+ assert p.is_visible('#paperCode')
+ p.locator('#marks select').last.select_option('-1');p.click('#gradePaper')
+ nav('Analytics');p.select_option('#learner','0');p.wait_for_selector('#practice')
+ capture('insights')
+ assert b'S1' in download('#csv')
+ p.click('#practice');p.wait_for_selector('.exam-paper')
+ assert p.locator('.exam-paper .question').count()==3
+ for width in (320,768,1280):
+  p.set_viewport_size(dict(width=width,height=880))
+  for name,sel in [('Library','.grades'),('Planner','#agenda'),('Resources','#installed'),('Presentations','#stage'),('Classroom Live','#setup'),('Local AI','#detect'),('Source Lab','#doc')]:
+   nav(name);p.wait_for_selector(sel)
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,name,p.evaluate('document.documentElement.scrollWidth'))
+ nav('Resources');p.click('#example');p.wait_for_selector('#installResource')
+ assert not errors,errors
+ print('Scoped migration, offline scanner worker, review gate, filters, CSV, targeted revision and responsive routes passed')

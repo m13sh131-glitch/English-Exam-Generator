@@ -9,7 +9,7 @@ import { choosePicture } from './teacher/pictures.js'
 import { word, raster } from './teacher/exports.js'
 import { licenseFields, editRows, cards } from './teacher/lesson.js'
 import { makeTask, checkTask } from './student/task.js'
-import { libraryScreen, navigation, toolbar, gradeName } from './teacher/shell.js'
+import { libraryScreen, navigation, gradeName } from './teacher/shell.js'
 import { downloadPDF } from './pdf.js'
 import { bank } from './shared/content.js'
 import { generate, validate, signature, escape as e, shuffle } from './engine.js'
@@ -498,7 +498,7 @@ function books() {
   app.innerHTML = `<div class="panel"><h2>${gradeName(grade)} resources</h2><p>Official book editions and direct download links have not yet been verified. Use the official education portal to locate the current student book and workbook.</p><a href="https://ien.edu.sa/" target="_blank" rel="noopener">Open iEN education portal ↗</a></div>`
 }
 function about() {
-  app.innerHTML = `<div class="panel"><h2>About this release</h2><p>English Teacher Hub is a browser-based, open-source assessment workspace. No account is required.</p><p>${bank.length} practice items include the V6 bank and new illustrated activities. These are not verified against Saudi curriculum editions. Repeated patterns are retained and labelled.</p><p>Exams are stored locally. No student data is transmitted by this application.</p><p>${e(credit)}</p><a href="https://github.com/m13sh131-glitch/English-Exam-Generator">Source repository</a></div>`
+  app.innerHTML = `<div class="panel"><h2>About this release</h2><p>English Teacher Hub is a browser-based, open-source assessment workspace. No account is required.</p><p>${bank.length} practice items include the V6 bank and new illustrated activities. These are not verified against Saudi curriculum editions. Repeated patterns are retained and labelled.</p><p>Exams are stored locally. Optional Classroom Live sends nicknames and answers over the teacher’s private network.</p><p>${e(credit)}</p><a href="https://github.com/m13sh131-glitch/English-Exam-Generator">Source repository</a></div>`
 }
 // Uncompressed ZIP (OOXML package) with CRC32, no external dependencies.
 function zip(files) {
@@ -589,7 +589,7 @@ document.addEventListener('click', (ev) => {
   let b = ev.target.closest('button')
   if (!b) return
   let d = b.dataset
-  if (d.view) show(d.view)
+
   if (d.image !== undefined) {
     const idx = +d.image
     choosePicture(items[idx].image, (p) => {
@@ -597,10 +597,7 @@ document.addEventListener('click', (ev) => {
       renderPaper()
     })
   }
-  if (d.grade) {
-    grade = Number(d.grade)
-    show('Grade')
-  }
+
   if (d.answer) {
     let [i, j] = d.answer.split(',').map(Number)
     answers[i] = j
@@ -669,17 +666,6 @@ document.addEventListener('change', (ev) => {
     renderPaper(false)
   }
 })
-$('tools').innerHTML = toolbar()
-$('theme').onclick = () => {
-  const dark = document.body.classList.toggle('dark')
-  try {
-    localStorage.setItem('eth.theme', dark ? 'dark' : 'light')
-  } catch {}
-}
-try {
-  document.body.classList.toggle('dark', localStorage.getItem('eth.theme') === 'dark')
-} catch {}
-
 if (!Uint8Array.prototype.toHex)
   Object.defineProperty(Uint8Array.prototype, 'toHex', {
     value: function () {
@@ -1530,17 +1516,7 @@ function scanner() {
   }
 }
 let gameSeed
-const pupil = new URLSearchParams(location.search).has('student')
-document.body.classList.toggle('pupil', pupil)
-show(pupil ? 'Student' : new URLSearchParams(location.search).has('kids') ? 'Kids Zone' : 'Library')
-if (pupil && document.querySelector) document.querySelector('link[rel=manifest]').href = 'student.webmanifest'
-if (window.isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
-  navigator.serviceWorker
-    .register('./student-sw.js')
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => {
-      const badge = document.querySelector('.local')
-      if (badge) badge.innerHTML = '<i></i>Offline ready'
-    })
-    .catch(() => toast('Offline installation unavailable. Keep this page open.'))
+export function navigate(v, g) {
+  if (g != null) grade = g
+  show(v)
 }

@@ -708,3 +708,61 @@ summary {
   white-space: pre-wrap;
   overflow: auto;
 }
+.command {
+  width: min(560px, 94vw);
+  margin: auto;
+  box-shadow: 0 14px 60px #10163244;
+  color: var(--ink);
+}
+.command::backdrop {
+  background: #14183080;
+}
+.command .toolbar {
+  justify-content: space-between;
+}
+.results {
+  display: grid;
+  gap: 4px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.results button {
+  border: 0;
+  text-align: start;
+}
+.results button:hover {
+  background: var(--soft);
+}
+#commands kbd {
+  font-size: 11px;
+  color: var(--muted);
+}
+.banner button {
+  display: inline-flex;
+}
+nav button {
+  padding-block: 6px;
+}
+nav small {
+  padding-block: 8px 3px;
+}
+@media (max-width: 1250px) {
+  #commands span,
+  #commands kbd {
+    display: none;
+  }
+  #commands {
+    padding: 9px;
+  }
+}
+@media (max-width: 650px) {
+  header {
+    flex-wrap: wrap;
+  }
+  #tools {
+    gap: 6px;
+  }
+  .banner button {
+    margin-bottom: 6px;
+  }
+}

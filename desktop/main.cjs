@@ -1,4 +1,4 @@
-const { app, BrowserWindow, session, shell, Menu } = require('electron')
+const { app, BrowserWindow, session, shell, Menu, dialog } = require('electron')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const entry = pathToFileURL(path.join(__dirname, 'index.html')).href
@@ -39,8 +39,43 @@ function create() {
   win.loadFile('index.html')
 }
 app.whenReady().then(() => {
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false))
-  session.defaultSession.setPermissionCheckHandler(() => false)
+  // Only the top-level packaged application may prompt for capture.
+  const trusted = (wc) => wc && !wc.isDestroyed() && wc.getURL() === entry
+  session.defaultSession.setPermissionCheckHandler(
+    (wc, permission, _origin, details) =>
+      trusted(wc) &&
+      permission === 'media' &&
+      details.requestingUrl === entry &&
+      ['audio', 'video'].includes(details.mediaType),
+  )
+  session.defaultSession.setPermissionRequestHandler(async (wc, permission, callback, details) => {
+    const types = details.mediaTypes
+    if (
+      !trusted(wc) ||
+      permission !== 'media' ||
+      details.requestingUrl !== entry ||
+      !details.isMainFrame ||
+      !Array.isArray(types) ||
+      !types.length ||
+      !types.every((t) => ['audio', 'video'].includes(t))
+    )
+      return callback(false)
+    try {
+      const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(wc), {
+        type: 'question',
+        buttons: ['Deny', 'Allow once'],
+        defaultId: 0,
+        cancelId: 0,
+        message:
+          'Allow local ' +
+          types.map((t) => (t === 'audio' ? 'microphone' : 'camera')).join(' and ') +
+          ' capture?',
+      })
+      callback(response === 1 && trusted(wc))
+    } catch {
+      callback(false)
+    }
+  })
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       { label: 'File', submenu: [{ role: 'quit' }] },
