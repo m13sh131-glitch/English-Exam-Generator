@@ -1,0 +1,67 @@
+import { createCanvas } from '@napi-rs/canvas'
+import assert from 'node:assert/strict'
+import { sheet, analyze, bubble } from '../teacher/omr.js'
+import { test } from 'node:test'
+const id = 'c2d2a761-229a-48f1-8fdd-1752011ab417'
+test('synthetic registration, mark rejection and ID mismatch', () => {
+  globalThis.document = { createElement: () => createCanvas(1000, 1414) }
+  const source = sheet({ title: 'Light and shade', id, items: Array(40).fill({}) }),
+    pen = source.getContext('2d')
+  function mark(i, j, color = '#111') {
+    pen.fillStyle = color
+    pen.beginPath()
+    pen.arc(...bubble(i, j), 13, 0, 7)
+    pen.fill()
+  }
+  for (let i = 0; i < 38; i++) mark(i, i % 4)
+  mark(37, 3)
+  mark(38, 1, '#aaa')
+  for (const variant of ['normal', 'rotate', 'blur', 'shade', 'perspective', 'sideways']) {
+    const side = variant === 'sideways'
+    const cv = createCanvas(side ? 1600 : 1200, side ? 1200 : 1600),
+      ctx = cv.getContext('2d')
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, cv.width, cv.height)
+    ctx.translate(cv.width / 2, cv.height / 2)
+    ctx.rotate(side ? Math.PI / 2 : variant === 'rotate' ? 0.115 : 0)
+    if (variant === 'blur') ctx.filter = 'blur(2px)'
+    if (variant === 'perspective') {
+      const src = pen.getImageData(0, 0, 1000, 1414),
+        dst = ctx.getImageData(0, 0, 1200, 1600)
+      for (let y = 0; y < 1600; y++) {
+        const sy = (y - 120) / (1 - 0.00009 * (y - 120)),
+          d = 1 + 0.00009 * sy
+        if (sy < 0 || sy >= 1414) continue
+        for (let x = 0; x < 1200; x++) {
+          const sx = (x - 600) * d + 500
+          if (sx < 0 || sx >= 1000) continue
+          const offset = 4 * (Math.floor(sy) * 1000 + Math.floor(sx))
+          for (let c = 0; c < 3; c++) dst.data[4 * (1200 * y + x) + c] = src.data[offset + c]
+        }
+      }
+      ctx.resetTransform()
+      ctx.putImageData(dst, 0, 0)
+    } else ctx.drawImage(source, -500, -707)
+    const pixels = ctx.getImageData(0, 0, cv.width, cv.height)
+    if (variant === 'shade')
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const scale = 0.44 + (0.54 * ((i / 4) % cv.width)) / cv.width
+        for (let j = 0; j < 3; j++) pixels.data[i + j] *= scale
+      }
+    const { rows } = analyze(pixels, id, 40)
+    assert.deepEqual(
+      rows.map((r) => r.answer),
+      Array.from({ length: 40 }, (_, i) => (i < 37 ? i % 4 : -2)),
+      variant,
+    )
+    assert.deepEqual(
+      rows.slice(37).map((r) => r.status),
+      ['Multiple', 'Uncertain', 'Blank'],
+    )
+    if (variant === 'normal') {
+      assert.throws(() => analyze(pixels, 'abcdef12', 40), /ID/)
+      ctx.fillRect(-500, -707, 100, 100)
+      assert.throws(() => analyze(ctx.getImageData(0, 0, cv.width, cv.height), id, 40))
+    }
+  }
+})

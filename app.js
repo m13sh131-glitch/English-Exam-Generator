@@ -1,3 +1,4 @@
+import { sheet, projection, bubble, analyze } from './teacher/omr.js'
 import { creator } from './teacher/creator.js'
 import { microphone, stopRecording } from './shared/voice.js'
 import { zone } from './kids/zone.js'
@@ -923,6 +924,28 @@ function analytics() {
           ' blank</div>',
       )
       .join('')
+  const work = $('work')
+  if (work.prepend)
+    import('./teacher/insights.js')
+      .then(({ insights }) => {
+        if (!work.isConnected) return
+        insights(work, classes, c, (qs) => {
+          if (!confirm('Replace the current paper with these revision questions?')) return
+          grade = qs[0].grade ?? grade
+          items = qs
+          variants = []
+          meta = {
+            title: 'Revision · ' + c.title,
+            grade,
+            model: 'A',
+            term: 'First Term',
+            per: '15',
+            audio: c.audio,
+          }
+          show('Exam Studio')
+        })
+      })
+      .catch((err) => toast(err.message))
   $('work').onclick = (ev) => {
     const i = ev.target.dataset.drop
     if (i !== undefined && confirm('Remove this student response?')) {
@@ -1187,66 +1210,6 @@ function draft(audio) {
     show('Exam Studio')
   })
 }
-// Registration points map the sheet plane into camera coordinates.
-function projection([a, b, c, d]) {
-  const x = b.x - c.x,
-    y = b.y - c.y,
-    u = d.x - c.x,
-    v = d.y - c.y
-  const dx = a.x - b.x + c.x - d.x,
-    dy = a.y - b.y + c.y - d.y,
-    det = x * v - u * y
-  if (Math.abs(det) < 1000) throw Error('Select all four corners again.')
-  const g = (dx * v - u * dy) / det,
-    h = (x * dy - dx * y) / det
-  return (X, Y) => {
-    const s = (X - 60) / 880,
-      t = (Y - 60) / 1294
-    return ['x', 'y'].map(
-      (k) => (a[k] + s * ((1 + g) * b[k] - a[k]) + t * ((1 + h) * d[k] - a[k])) / (1 + g * s + h * t),
-    )
-  }
-}
-function bubble(i, j) {
-  return [165 + 445 * Math.floor(i / 20) + j * 78, 321 + (i % 20) * 49]
-}
-function sheet(c) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1000
-  canvas.height = 1414
-  const ctx = canvas.getContext('2d')
-  ctx.fillStyle = 'white'
-  ctx.fillRect(0, 0, 1000, 1414)
-  ctx.fillStyle = '#102435'
-  for (const x of [60, 940]) for (const y of [60, 1354]) ctx.fillRect(x - 18, y - 18, 36, 36)
-  ctx.font = 'bold 28px Arial'
-  ctx.fillText('English Teacher Hub   /   Answer sheet', 105, 73)
-  ctx.font = 'bold 22px Arial'
-  ctx.fillText(c.title, 85, 130, 655)
-  ctx.fillText(c.id.slice(0, 8), 765, 130)
-  ctx.font = '20px Arial'
-  ctx.fillText('Student code  ___________________      Class  __________      Date  __________', 85, 184)
-  ctx.fillText('Fill one circle completely in dark ink. Keep all four square markers visible.', 85, 237)
-  ctx.lineWidth = 2
-  c.items.forEach((q, i) => {
-    for (let j = 0; j < 4; j++) {
-      const [x, y] = bubble(i, j)
-      ctx.textAlign = 'center'
-      if (i % 20 === 0) ctx.fillText(letters[j], x, 285)
-      if (!j) ctx.fillText(String(i + 1), x - 72, y + 7)
-      ctx.beginPath()
-      ctx.arc(x, y, 15, 0, 2 * Math.PI)
-      ctx.stroke()
-    }
-  })
-  ctx.font = '17px Arial'
-  ctx.fillText(
-    'English Teacher Hub    /    ' + c.items.length + ' questions    /    ' + c.id.slice(0, 8),
-    500,
-    1360,
-  )
-  return canvas
-}
 function scanner() {
   if (!choose(scanner)) return
   const c = active,
@@ -1260,7 +1223,7 @@ function scanner() {
     c.id.slice(0, 8) +
     '</b> on each photo.</p>' +
     button('blank', 'Download blank sheet') +
-    '<label>Take or choose a photo<input type="file" accept="image/*" id="photo"></label><p id="guide" role="status"></p><canvas hidden id="scan"></canvas><button hidden id="reset">Reset corners</button><div id="marks"></div>'
+    '<label>Take or choose a photo<input type="file" accept="image/png,image/jpeg" multiple id="photo"></label><label>Phone camera<input type="file" accept="image/*" capture="environment" id="camera"></label><button hidden id="skipPhoto">Skip photo</button><p id="guide" role="status"></p><canvas hidden id="scan"></canvas><button hidden id="reset">Reset corners</button><div id="marks"></div>'
   run('blank', () => sheet(c).toBlob((b) => file('Sheet-' + c.id.slice(0, 8) + '.png', b, 'image/png')))
   const cv = $('scan'),
     ctx = cv.getContext('2d', { willReadFrequently: true }),
@@ -1274,21 +1237,78 @@ function scanner() {
     marks.innerHTML = ''
     guide.textContent = 'Tap the center of the top left black square.'
   }
-  $('photo').onchange = async (ev) => {
+  const signal = controller.signal
+  let queue = [],
+    worker,
+    serial = 0
+  signal.addEventListener('abort', () => {
+    worker?.terminate()
+    img?.close?.()
+  })
+  async function next() {
+    const ticket = ++serial
+    worker?.terminate()
+    marks.innerHTML = ''
+    cv.hidden = true
+    img?.close?.()
+    img = null
+    $('skipPhoto').hidden = queue.length < 2
+    $('reset').hidden = true
+    const f = queue.shift()
+    if (!f) {
+      guide.textContent = 'Batch complete.'
+      return
+    }
     try {
-      img = await createImageBitmap(ev.target.files[0])
+      if (f.size > 16000000 || (f.type && !['image/jpeg', 'image/png'].includes(f.type)))
+        throw Error('Choose JPEG or PNG under 16 MB.')
+      const bitmap = await createImageBitmap(f, { imageOrientation: 'from-image' })
+      if (ticket !== serial || signal.aborted || w.isConnected === false) {
+        bitmap.close?.()
+        return
+      }
+      img = bitmap
       const scale = Math.min(1, 2200 / Math.max(img.width, img.height))
       cv.width = img.width * scale
       cv.height = img.height * scale
       cv.hidden = $('reset').hidden = false
       reset()
-    } catch {
-      guide.textContent = 'Use a clear JPEG or PNG.'
+      if (typeof Worker !== 'undefined') {
+        guide.textContent = 'Locating markers…'
+        const pixels = ctx.getImageData(0, 0, cv.width, cv.height)
+        worker = new Worker(new URL('./teacher/scan-worker.js', import.meta.url), { type: 'module' })
+        worker.onmessage = ({ data }) => {
+          worker.terminate()
+          if (ticket !== serial || signal.aborted || !w.isConnected) return
+          if (data.error) {
+            guide.textContent = data.error
+            return
+          }
+          points = data.corners
+          display(data)
+        }
+        worker.onerror = () => {
+          guide.textContent = 'Automatic alignment unavailable. Tap the four squares.'
+        }
+        worker.postMessage([pixels, c.id, c.items.length], [pixels.data.buffer])
+      }
+    } catch (err) {
+      guide.textContent = err.message
     }
   }
-  $('reset').onclick = reset
+  $('photo').onchange = $('camera').onchange = async (ev) => {
+    queue = Array.from(ev.target.files)
+    ev.target.value = ''
+    await next()
+  }
+  $('skipPhoto').onclick = next
+  $('reset').onclick = () => {
+    worker?.terminate()
+    if (img) reset()
+  }
   cv.onclick = (ev) => {
-    if (points.length >= 4) return
+    if (points.length >= 4 || !img) return
+    worker?.terminate()
     const r = cv.getBoundingClientRect(),
       x = ((ev.clientX - r.left) * cv.width) / r.width,
       y = ((ev.clientY - r.top) * cv.height) / r.height
@@ -1309,75 +1329,67 @@ function scanner() {
         })
       )
         throw Error('Corner order is incorrect. Reset and tap clockwise.')
-      const map = projection(points),
-        pixels = ctx.getImageData(0, 0, cv.width, cv.height).data
-      const light = (x, y) => {
-        const [a, b] = map(x, y).map(Math.round)
-        const i = 4 * (b * cv.width + a)
-        return (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3
-      }
-      const answers = c.items.map((q, i) => {
-        const values = [0, 1, 2, 3].map((j) => {
-          const [x, y] = bubble(i, j)
-          let total = 0,
-            paper = 0
-          for (let a = -6; a <= 6; a += 3)
-            for (let b = -6; b <= 6; b += 3) {
-              total += light(x + a, y + b)
-              paper += light(x + a + 31, y + b)
-            }
-          return 1 - total / Math.max(1, paper)
-        })
-        const best = Math.max(...values),
-          j = values.indexOf(best),
-          ok = best > 0.54 && values.filter((v) => v > 0.24).length === 1
-        const [x, y] = map(...bubble(i, ok ? j : 0))
-        ctx.strokeStyle = ok ? '#0bbe82' : '#ef6735'
-        ctx.lineWidth = 3
-        ctx.beginPath()
-        ctx.arc(x, y, cv.width * 0.017, 0, 7)
-        ctx.stroke()
-        return ok ? j : -2
-      })
-      guide.textContent = 'Review every selection against the photo. Orange indicates a row to check.'
-      marks.innerHTML =
-        '<label>Student code<input id="paperCode" maxlength="32"></label><div class="review">' +
-        answers
-          .map(
-            (a, i) =>
-              '<label class="' +
-              (a === -2 ? 'warn' : '') +
-              '">Q' +
-              (i + 1) +
-              '<select>' +
-              ['Check', 'Blank', 'A', 'B', 'C', 'D']
-                .map(
-                  (v, j) =>
-                    '<option value="' +
-                    (j - 2) +
-                    '" ' +
-                    (a === j - 2 ? 'selected' : '') +
-                    '>' +
-                    v +
-                    '</option>',
-                )
-                .join('') +
-              '</select></label>',
-          )
-          .join('') +
-        '</div><label class="choice"><input type="checkbox" id="reviewed">I checked the activity code and all answers.</label>' +
-        button('gradePaper', 'Save reviewed result')
-      run('gradePaper', () => {
-        const result = [...marks.querySelectorAll('select')].map((x) => +x.value)
-        if (result.includes(-2) || !$('reviewed').checked) throw Error('Review all rows and confirm first.')
-        record(c, $('paperCode').value.trim(), result, 'Paper')
-        const score = c.items.filter((q, i) => q.correct === q.options[result[i]]).length
-        scanner()
-        toast('Saved · ' + score + ' / ' + result.length)
-      })
+      display(analyze(ctx.getImageData(0, 0, cv.width, cv.height), c.id, c.items.length, points))
     } catch (err) {
       guide.textContent = err.message
     }
+  }
+  function display({ corners, rows }) {
+    const map = projection(corners)
+    const answers = rows.map(({ answer }, i) => {
+      for (const j of answer < 0 ? [0, 1, 2, 3] : [answer]) {
+        const [x, y] = map(...bubble(i, j))
+        ctx.strokeStyle = answer < 0 ? '#ef6735' : '#0bbe82'
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.arc(x, y, Math.min(cv.width, cv.height) * 0.017, 0, 7)
+        ctx.stroke()
+      }
+      return answer
+    })
+    guide.textContent =
+      'Sheet ID matched. Check orange rows. Percentages show the fill gap between the top two choices. ' +
+      queue.length +
+      ' more photos.'
+    marks.innerHTML =
+      '<label>Student code<input id="paperCode" maxlength="32"></label><div class="review">' +
+      answers
+        .map(
+          (a, i) =>
+            '<label class="' +
+            (a === -2 ? 'warn' : '') +
+            '">Q' +
+            (i + 1) +
+            ' · ' +
+            rows[i].status +
+            ' ' +
+            rows[i].confidence +
+            '%<select>' +
+            ['Check', 'Blank', 'A', 'B', 'C', 'D']
+              .map(
+                (v, j) =>
+                  '<option value="' +
+                  (j - 2) +
+                  '" ' +
+                  (a === j - 2 ? 'selected' : '') +
+                  '>' +
+                  v +
+                  '</option>',
+              )
+              .join('') +
+            '</select></label>',
+        )
+        .join('') +
+      '</div><label class="choice"><input type="checkbox" id="reviewed">I checked the activity code and all answers.</label>' +
+      button('gradePaper', 'Save reviewed result')
+    run('gradePaper', () => {
+      const result = [...marks.querySelectorAll('select')].map((x) => +x.value)
+      if (result.includes(-2) || !$('reviewed').checked) throw Error('Review all rows and confirm first.')
+      record(c, $('paperCode').value.trim(), result, 'Paper')
+      const score = c.items.filter((q, i) => q.correct === q.options[result[i]]).length
+      next()
+      toast('Saved · ' + score + ' / ' + result.length)
+    })
   }
 }
 let gameSeed

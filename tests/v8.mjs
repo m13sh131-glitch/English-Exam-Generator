@@ -47,3 +47,18 @@ test('source ranges, quality flags and traceability', async () => {
   assert.ok(diagnose([qs[0], qs[0]]).some((s) => s.includes('Repeated')))
   assert.throws(() => selectBlueprint([], [{ count: 1 }], 'a'))
 })
+import { summary, csv } from '../teacher/insights.js'
+test('analytics handles blanks, variability and small samples', () => {
+  const items = [
+    { correct: 'a', options: ['a', 'b', 'c', 'd'] },
+    { correct: 'c', options: ['a', 'b', 'c', 'd'] },
+  ]
+  const rows = [{ answers: [0, 2] }, { answers: [-1, 1] }]
+  const s = summary({ items, rows })
+  assert.equal(s.median, 0.5)
+  assert.equal(s.deviation, 0.5)
+  assert.equal(s.questions[0].r, null)
+  assert.deepEqual(s.questions[0].counts, [1, 0, 0, 0, 1])
+  assert.equal(summary({ items, rows: Array(5).fill(rows).flat() }).questions[1].r, 1)
+  assert.equal(csv([['-A', '"']]), '"\'-A",""""')
+})

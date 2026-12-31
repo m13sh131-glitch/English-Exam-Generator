@@ -1,0 +1,162 @@
+import { escape as e } from '../engine.js'
+import { download } from '../shared/storage.js'
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length
+const pct = (v) => Math.round(100 * v) + '%'
+function correlation(x, y) {
+  if (x.length < 10) return null
+  const mx = mean(x),
+    my = mean(y)
+  let xx = 0,
+    yy = 0,
+    xy = 0
+  for (let i = 0; i < x.length; i++) {
+    const a = x[i] - mx,
+      b = y[i] - my
+    xx += a * a
+    yy += b * b
+    xy += a * b
+  }
+  return xx && yy ? xy / Math.sqrt(xx * yy) : null
+}
+export function summary(c) {
+  const n = c.items.length
+  if (!n || !c.rows.length) return null
+  const hits = c.rows.map((r) => c.items.map((q, i) => +(q.options[r.answers[i]] === q.correct)))
+  const scores = hits.map((r) => mean(r)),
+    sorted = [...scores].sort((a, b) => a - b)
+  const average = mean(scores),
+    mid = Math.floor(scores.length / 2)
+  const skills = new Map()
+  const questions = c.items.map((q, i) => {
+    const skill = q.skill || q.category || 'Other',
+      xs = hits.map((r) => r[i])
+    if (!skills.has(skill)) skills.set(skill, [])
+    skills.get(skill).push(i)
+    const counts = [0, 0, 0, 0, 0]
+    for (const r of c.rows) counts[r.answers[i] < 0 ? 4 : r.answers[i]]++
+    return {
+      skill,
+      counts,
+      correct: mean(xs),
+      r: correlation(
+        xs,
+        scores.map((s, j) => Math.round(s * n) - xs[j]),
+      ),
+    }
+  })
+  return {
+    average,
+    scores,
+    median: (sorted[mid] + sorted[sorted.length - 1 - mid]) / 2,
+    deviation: Math.sqrt(mean(scores.map((x) => (x - average) ** 2))),
+    skills,
+    hits,
+    questions,
+  }
+}
+export function csv(rows) {
+  return rows
+    .map((r) =>
+      r
+        .map(
+          (v) =>
+            '"' +
+            String(v)
+              .replace(/^\s*[=+@-]/, (a) => "'" + a)
+              .replaceAll('"', '""') +
+            '"',
+        )
+        .join(','),
+    )
+    .join('\r\n')
+}
+export function insights(root, classes, c, practice) {
+  const s = summary(c),
+    n = c.rows.length
+  const el = document.createElement('section')
+  root.prepend(el)
+  el.innerHTML = `<div class="grid"><div class="card">Median<strong class="stat">${pct(s.median)}</strong></div><div class="card">Population SD<strong class="stat">${(s.deviation * 100).toFixed(1)} pp</strong></div><div class="card">Submissions<strong class="stat">${n}</strong></div></div>
+ <h2 class="section">Score distribution</h2><div class="grid">${[0, 1, 2, 3]
+   .map((i) => {
+     const k = s.scores.filter((x) => Math.min(3, Math.floor(x * 4)) === i).length
+     return (
+       '<div>' +
+       ['Below 25%', '25 to <50%', '50 to <75%', '75–100%'][i] +
+       ' · ' +
+       k +
+       '<progress aria-label="Band ' +
+       (i + 1) +
+       '" value="' +
+       k +
+       '" max="' +
+       n +
+       '"></progress></div>'
+     )
+   })
+   .join('')}</div>
+ <div class="toolbar no-print"><label>Report for<select id="learner"><option value="">Whole class</option>${c.rows.map((r, i) => '<option value="' + i + '">' + e(r.code) + '</option>').join('')}</select></label><button id="csv">Scores CSV</button><button id="printReport">Print report / PDF</button></div><div id="reportBody"></div>
+ <details class="no-print"><summary>Distractors and item discrimination</summary><p>Counts show A to D and blanks. The correlation compares each item with the remaining score. It is hidden for fewer than 10 responses or zero variance. Interpret small samples cautiously.</p>${s.questions.map(({ counts, r }, i) => '<p>Q' + (i + 1) + ' · ' + counts.map((v, j) => ('ABCD'[j] || 'Blank') + ' ' + v).join(' · ') + ' · r ' + (r == null ? '—' : r.toFixed(2)) + '</p>').join('')}</details>`
+  const $ = (id) => el.querySelector('#' + id)
+  const history = classes.map((a) => [a, summary(a)])
+  function report() {
+    const v = $('learner').value,
+      learner = v === '' ? null : c.rows[+v],
+      hits = learner ? [s.hits[+v]] : s.hits
+    const weak = []
+    const tiles = [...s.skills].map(([name, indices]) => {
+      const value = mean(hits.map((row) => mean(indices.map((i) => row[i]))))
+      if (value < 0.8) weak.push(name)
+      return (
+        '<div class="card" style="border-top:5px solid ' +
+        (value < 0.8 ? '#de922c' : '#178369') +
+        '">' +
+        e(name) +
+        '<strong class="stat">' +
+        pct(value) +
+        '</strong>' +
+        indices.length +
+        ' items</div>'
+      )
+    })
+    const missed = c.items.filter((_, i) => mean(hits.map((h) => h[i])) < 0.8)
+    $('reportBody').innerHTML =
+      `<div id="reportPrint"><h2>${e(c.title)} · ${learner ? e(learner.code) + ' · ' + pct(s.scores[+v]) : 'Class · ' + pct(s.average)}</h2><div class="grid">${tiles.join('')}</div><p>${weak.length ? 'Review ' + weak.map(e).join(', ') + '. Model one example, retry missed items and explain the answers.' : 'All recorded skills reached 80%.'} The 80% practice threshold is a teaching aid. Check item counts and context.</p>
+ <h3>Activity history · newest first</h3><p>Compare only related activities. Matching uses the same student code.</p>${history
+   .map(([a, t]) => {
+     const j = learner ? a.rows.findIndex((r) => r.code.toLowerCase() === learner.code.toLowerCase()) : 0
+     return (
+       '<p>' +
+       e(a.title) +
+       ' · ' +
+       e(a.model || '—') +
+       ' · ' +
+       (a.created ? e(a.created.slice(0, 10)) + ' · ' : '') +
+       (!t || j < 0 ? 'No response' : pct(learner ? t.scores[j] : t.average)) +
+       '</p>'
+     )
+   })
+   .join(
+     '',
+   )}</div>${missed.length ? '<button id="practice" class="primary no-print">Build revision paper · ' + missed.length + ' items</button>' : ''}`
+    if (missed.length) $('practice').onclick = () => practice(structuredClone(missed))
+  }
+  $('learner').onchange = report
+  report()
+  $('printReport').onclick = () => {
+    document.body.classList.add('printingReport')
+    try {
+      window.print()
+    } finally {
+      document.body.classList.remove('printingReport')
+    }
+  }
+  $('csv').onclick = () =>
+    download(
+      'Class-results.csv',
+      csv([
+        ['Code', 'Percent', ...c.items.map((_, i) => 'Q' + (i + 1))],
+        ...c.rows.map((r, i) => [r.code, pct(s.scores[i]), ...r.answers.map((a) => 'ABCD'[a] || 'Blank')]),
+      ]),
+      'text/csv',
+    )
+}

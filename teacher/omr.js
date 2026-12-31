@@ -1,0 +1,182 @@
+const letters = 'ABCD'
+const sheetBits = (id) => '1011' + parseInt(id.slice(0, 8), 16).toString(2).padStart(32, '0') + '01'
+// Registration points map the sheet plane into camera coordinates.
+export function projection([a, b, c, d]) {
+  const x = b.x - c.x,
+    y = b.y - c.y,
+    u = d.x - c.x,
+    v = d.y - c.y
+  const dx = a.x - b.x + c.x - d.x,
+    dy = a.y - b.y + c.y - d.y,
+    det = x * v - u * y
+  if (Math.abs(det) < 1000) throw Error('Select all four corners again.')
+  const g = (dx * v - u * dy) / det,
+    h = (x * dy - dx * y) / det
+  return (X, Y) => {
+    const s = (X - 60) / 880,
+      t = (Y - 60) / 1294
+    return ['x', 'y'].map(
+      (k) => (a[k] + s * ((1 + g) * b[k] - a[k]) + t * ((1 + h) * d[k] - a[k])) / (1 + g * s + h * t),
+    )
+  }
+}
+export function bubble(i, j) {
+  return [165 + 445 * Math.floor(i / 20) + j * 78, 321 + (i % 20) * 49]
+}
+export function sheet(c) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 1000
+  canvas.height = 1414
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, 1000, 1414)
+  ctx.fillStyle = '#102435'
+  for (const x of [60, 940]) for (const y of [60, 1354]) ctx.fillRect(x - 18, y - 18, 36, 36)
+  ctx.font = 'bold 28px Arial'
+  ctx.fillText('English Teacher Hub   /   Answer sheet', 105, 73)
+  ctx.font = 'bold 22px Arial'
+  ctx.fillText(c.title, 85, 130, 655)
+  ctx.fillText(c.id.slice(0, 8), 765, 130)
+  ctx.font = '20px Arial'
+  ctx.fillText('Student code  ___________________      Class  __________      Date  __________', 85, 184)
+  ctx.fillText('Fill one circle completely in dark ink. Keep all four square markers visible.', 85, 237)
+  ctx.lineWidth = 2
+  c.items.forEach((q, i) => {
+    for (let j = 0; j < 4; j++) {
+      const [x, y] = bubble(i, j)
+      ctx.textAlign = 'center'
+      if (i % 20 === 0) ctx.fillText(letters[j], x, 285)
+      if (!j) ctx.fillText(String(i + 1), x - 72, y + 7)
+      ctx.beginPath()
+      ctx.arc(x, y, 15, 0, 2 * Math.PI)
+      ctx.stroke()
+    }
+  })
+  ctx.fillStyle = '#102435'
+  Array.from(sheetBits(c.id)).forEach((bit, i) => {
+    if (bit === '1') ctx.fillRect(110 + i * 20, 1294, 15, 20)
+  })
+  ctx.font = '17px Arial'
+  ctx.fillText(
+    'English Teacher Hub    /    ' + c.items.length + ' questions    /    ' + c.id.slice(0, 8),
+    500,
+    1360,
+  )
+  return canvas
+}
+// Local luminance comparison keeps dark and bright halves of the same sheet comparable.
+function markers(gray, w, h) {
+  const stride = w + 1,
+    sum = new Uint32Array(stride * (h + 1)),
+    ink = new Uint8Array(gray.length)
+  for (let y = 0; y < h; y++) {
+    let row = 0
+    for (let x = 0; x < w; x++) {
+      row += gray[y * w + x]
+      sum[(y + 1) * stride + x + 1] = sum[y * stride + x + 1] + row
+    }
+  }
+  const r = Math.max(12, Math.round(Math.min(w, h) * 0.043))
+  for (let y = 1; y < h - 1; y++) {
+    const a = Math.max(0, y - r),
+      b = Math.min(h, y + r)
+    for (let x = 1; x < w - 1; x++) {
+      const l = Math.max(0, x - r),
+        u = Math.min(w, x + r)
+      const local =
+        (sum[b * stride + u] - sum[a * stride + u] - sum[b * stride + l] + sum[a * stride + l]) /
+        ((u - l) * (b - a))
+      ink[y * w + x] = gray[y * w + x] < local * 0.58
+    }
+  }
+  const stack = new Int32Array(gray.length),
+    corners = [null, null, null, null]
+  for (let start = 0; start < ink.length; start++) {
+    if (!ink[start]) continue
+    let n = 1,
+      count = 0,
+      left = w,
+      top = h,
+      right = 0,
+      bottom = 0
+    stack[0] = start
+    ink[start] = 0
+    while (n) {
+      const i = stack[--n],
+        x = i % w,
+        y = Math.floor(i / w)
+      count++
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, y)
+      bottom = Math.max(bottom, y)
+      for (const j of [i - 1, i + 1, i - w, i + w])
+        if (ink[j]) {
+          ink[j] = 0
+          stack[n++] = j
+        }
+    }
+    const dx = right - left + 1,
+      dy = bottom - top + 1,
+      x = (right + left) / 2,
+      y = (bottom + top) / 2
+    if (dx < r * 0.37 || dx > r * 1.7 || dy / dx < 0.58 || dy / dx > 1.6 || count / (dx * dy) < 0.61) continue
+    const index = y < h / 2 ? (x < w / 2 ? 0 : 1) : x > w / 2 ? 2 : 3
+    const weight = Math.hypot(x / w - 0.5, y / h - 0.5)
+    if (!corners[index] || corners[index].weight < weight) corners[index] = { x, y, weight }
+  }
+  if (corners.some((p) => !p))
+    throw Error('Markers unclear. Tap the four squares clockwise starting at top left.')
+  return corners
+}
+export function analyze({ data, width: w, height: h }, id, count, points) {
+  const gray = new Uint8Array(w * h)
+  for (let i = 0; i < gray.length; i++)
+    gray[i] = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8
+  const found = points || markers(gray, w, h)
+  let map, corners
+  function light(x, y, r) {
+    let total = 0,
+      n = 0
+    for (let a = -r; a <= r; a += 2)
+      for (let b = -r; b <= r; b += 2) {
+        if (a * a + b * b > r * r) continue
+        const [u, v] = map(x + a, y + b).map(Math.round)
+        if (u < 0 || u >= w || v < 0 || v >= h) throw Error('Sheet outside frame.')
+        total += gray[u + v * w]
+        n++
+      }
+    return total / n
+  }
+  const bits = sheetBits(id)
+  for (let turn = 0; turn < 4; turn++) {
+    corners = found.map((_, i) => found[(i + turn) % 4])
+    map = projection(corners)
+    if (
+      [...bits].every((bit, i) => {
+        const x = 117 + i * 20
+        const value = light(x, 1304, 4) / Math.max(1, light(x, 1283, 3))
+        return bit === '1' ? value < 0.5 : value > 0.75
+      })
+    )
+      break
+    if (turn === 3) throw Error('Sheet ID unreadable or wrong activity. Check the printout or reset corners.')
+  }
+  const rows = Array.from({ length: count }, (_, i) => {
+    const fill = [0, 1, 2, 3].map((j) => {
+      const [x, y] = bubble(i, j)
+      const background = (light(x - 26, y, 4) + light(x + 26, y, 4)) / 2
+      return Math.max(0, 1 - light(x, y, 9) / Math.max(1, background))
+    })
+    const [top, second] = [...fill].sort((a, b) => b - a)
+    const status =
+      top < 0.12 ? 'Blank' : second > 0.45 ? 'Multiple' : top > 0.6 && second < 0.17 ? 'Marked' : 'Uncertain'
+    return {
+      status,
+      answer: status === 'Marked' ? fill.indexOf(top) : -2,
+      confidence: Math.round(100 * (top - second)),
+      fill,
+    }
+  })
+  return { corners, rows }
+}

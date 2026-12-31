@@ -659,3 +659,14 @@ dialog::backdrop {
 #layoutPaper .folio img {
   margin: 0;
 }
+@media print {
+  .printingReport #app > section:not(#work),
+  .printingReport #work > :not(section),
+  .printingReport #work > section > :not(#reportBody) {
+    display: none;
+  }
+  .printingReport #reportPrint {
+    color: black;
+    background: white;
+  }
+}

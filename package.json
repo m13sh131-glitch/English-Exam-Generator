@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs",
+    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs tests/scanner.mjs",
     "start": "node server.mjs",
     "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
