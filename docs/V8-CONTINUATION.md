@@ -179,3 +179,15 @@ Tests · npm run e2e passed including an eight-answer switch and successful grad
 Remaining work and limitations · Long instructions, scanner and backup warnings, and parts of printed reports remain English. Browser language does not translate uploaded text. Physical tests remain open.
 
 Next step · Cover scanner and private backup safety instructions and rerun tests/offline.py with a language change during review.
+
+### Translate safety prompts for camera review, networking and workspace recovery
+
+Latest engineering commit `4892ec1f4fd2` · Added Arabic live network precautions, capture status and corner guidance, row confidence and review labels, backup scope, damaged file warnings and destructive confirmations.
+
+Modified files · app.js student-sw.js teacher/arabic.js teacher/camera.js teacher/workspace.js tests/offline.py and this log.
+
+Tests · tests/offline.py passed including synthetic live capture switched into Arabic, a return to English with choice E intact, damaged backup messages in both languages, rollback on quota failure and all 15 responsive checks.
+
+Remaining work and limitations · Some instructions, dynamic validation messages, analytics and exported reports remain English. Native linguistic review, real cameras, real models, LAN and Windows testing remain outstanding.
+
+Next step · Run the complete local regression suite, rebuild both archives and the Windows installer from this revision, verify their payloads and update review documentation and draft #2.
