@@ -76,6 +76,12 @@ with sync_playwright() as w:
    nav(name);p.wait_for_selector(sel)
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,name,p.evaluate('document.documentElement.scrollWidth'))
  nav('Resources');p.click('#example');p.wait_for_selector('#installResource')
+ p.select_option('#resourceKind','game');p.fill('#resourceQuery','library')
+ assert p.locator('[data-sample]').count()==1
+ p.locator('[data-sample]').click();p.click('#installResource')
+ p.wait_for_selector('[data-use]')
+ p.locator('[data-use]').first.click()
+ assert p.input_value('#format')=='tiles' and p.input_value('#gameTitle')=='At the library'
  nav('Classroom')
  p.get_by_text('Grade an external paper').click()
  p.select_option('#paperChoices','5')
@@ -121,7 +127,7 @@ with sync_playwright() as w:
  assert p.evaluate("JSON.parse(localStorage['eth.classes'])[0].title==='Edited elsewhere'")
  other.close()
  nav('Exam Studio');p.click('#save')
- nav('Resources');p.click('#example');p.click('#installResource');p.wait_for_selector('[data-use]')
+ nav('Resources');p.click('#example');p.click('#installResource');p.wait_for_selector('[data-use="1"]')
  nav('Backups')
  snapshot=download('#saveWorkspace')
  assert 'Edited elsewhere' in snapshot.decode() and 'The garden' in snapshot.decode()

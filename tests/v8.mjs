@@ -132,3 +132,14 @@ test('vocabulary model contracts and grapheme-safe tiles', () => {
   assert.deepEqual(answerTiles('بَيْت').pieces, ['بَ', 'يْ', 'ت'])
   assert.deepEqual(answerTiles('We read books.').pieces, ['We', 'read', 'books.'])
 })
+
+import { collection } from '../assets/collection.js'
+import { resource, unpack } from '../teacher/resources.js'
+test('each bundled resource validates, round-trips and carries reuse information', async () => {
+  assert.ok(new Set(collection.map((row) => row.kind)).size >= 5)
+  for (const row of collection) {
+    const packet = await resource(row)
+    assert.equal(packet.data.license, 'MIT')
+    assert.equal((await unpack(packet)).sha256, packet.sha256)
+  }
+})

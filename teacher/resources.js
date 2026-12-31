@@ -1,3 +1,4 @@
+import { collection } from '../assets/collection.js'
 import { escape as e } from '../engine.js'
 import { parsePack, validText, validImage, decodeImages, licenses, credit } from '../shared/packages.js'
 import { validatePlans } from './planner.js'
@@ -55,7 +56,17 @@ export async function resources(root, open, signal) {
   const records = (await get('resources')) || []
   if (signal.aborted) return
   root.innerHTML = `<section class="panel"><h2>Resource library</h2><p>Only install material you have permission to use. Files can include answers and notes. Hashes check file integrity, not authorship.</p>
- <div class="formgrid"><label>Preview a local resource or V7 teacher file<input type=file id="resourceFile" accept=".json"></label><button id="example">Browse catalog · The garden</button></div>
+ <div class="formgrid"><label>Preview a local resource or V7 teacher file<input type=file id="resourceFile" accept=".json"></label></div>
+  <h2>Offline collection</h2><p>Original practice materials. Grade suggestions are approximate. Review content before teaching.</p>
+  <div class="formgrid"><label>Search resources<input type="search" id="resourceQuery"></label>
+  <label>Suggested grade<select id="resourceGrade"><option value="">All grades</option>${[
+    ...new Set(collection.map((r) => r.grade)),
+  ]
+    .sort((a, b) => a - b)
+    .map((n) => '<option value="' + n + '">Grade ' + n + '</option>')
+    .join('')}</select></label>
+  <label>Resource type<select id="resourceKind"><option value="">All types</option>${[...new Set(['lesson', ...collection.map((r) => r.kind)])].map((kind) => '<option>' + kind + '</option>').join('')}</select></label></div>
+  <div id="resourceCatalog"></div>
  <p role="status" id="notice"></p><div id="resourcePreview"></div></section><section class="panel"><h2>Installed on this device</h2><div id="installed"></div><button id="wipeResources">Clear installed resources</button></section>`
   const msg = (s) => ($('notice').textContent = s)
   async function inspect(row) {
@@ -133,9 +144,55 @@ export async function resources(root, open, signal) {
       list()
     }
   }
-  $('example').onclick = async () => {
+  const available = [
+    {
+      title: 'The garden',
+      grade: null,
+      kind: 'lesson',
+      objective: 'Compare observations and cite evidence.',
+    },
+    ...collection,
+  ]
+  function search() {
+    const term = $('resourceQuery').value.trim().toLowerCase()
+    const grade = $('resourceGrade').value
+    const kind = $('resourceKind').value
+    $('resourceCatalog').innerHTML =
+      available
+        .map((r, i) => {
+          if (
+            (grade && +grade !== r.grade) ||
+            (kind && kind !== r.kind) ||
+            ![r.title, r.kind, r.objective].join(' ').toLowerCase().includes(term)
+          )
+            return ''
+          return (
+            '<div class="bankrow"><button ' +
+            (i ? '' : 'id="example"') +
+            ' data-sample="' +
+            i +
+            '">' +
+            e(r.title) +
+            '</button> · ' +
+            e(r.kind) +
+            (r.grade ? ' · Grade ' + r.grade : '') +
+            '<p>' +
+            e(r.objective) +
+            '</p></div>'
+          )
+        })
+        .join('') || '<p role="status">No matching resources.</p>'
+    $('resourcePreview').replaceChildren()
+    msg('')
+  }
+  for (const id of ['resourceQuery', 'resourceGrade', 'resourceKind']) $(id).oninput = search
+  search()
+  $('resourceCatalog').onclick = async (ev) => {
+    const i = ev.target.dataset.sample
+    if (i == null) return
     try {
-      await inspect(await (await fetch('./assets/garden.json')).json())
+      await inspect(+i ? await resource(available[i]) : await (await fetch('./assets/garden.json')).json())
+      if (!signal.aborted) $('installResource').focus()
     } catch (err) {
       msg(err.message)
     }
