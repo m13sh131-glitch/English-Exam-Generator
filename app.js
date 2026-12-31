@@ -105,6 +105,7 @@ function show(v) {
                 show('Exam Studio')
               },
               toast,
+              zip,
             ),
         ),
       Blueprint: () =>
@@ -304,11 +305,18 @@ function studio() {
         throw Error('Remove or revise rejected questions first.')
       return fn()
     })
+  const designed = async (format, key = false) => {
+    const qs = items,
+      config = { ...meta }
+    const { appliedLayout } = await import('./teacher/design.js')
+    return appliedLayout(qs, config, null, format, key, zip)
+  }
   for (const [id, key] of [
     ['print', false],
     ['key', true],
   ])
     action(id, async () => {
+      if (meta.layout) return designed('pdf', key)
       const qs = structuredClone(items),
         m = { ...meta }
       if (
@@ -326,8 +334,8 @@ function studio() {
       }
       downloadPDF(qs, m, key, await raster(qs))
     })
-  action('docx', () => word(items, meta, zip))
-  action('docKey', () => word(items, meta, zip, true))
+  action('docx', () => (meta.layout ? designed('docx') : word(items, meta, zip)))
+  action('docKey', () => (meta.layout ? designed('docx', true) : word(items, meta, zip, true)))
   run('designer', () => {
     if (items.length) review(items)
     show('Designer')
@@ -347,7 +355,7 @@ function studio() {
     }
   }
   action('cards', () => cards(items))
-  action('printView', () => window.print())
+  action('printView', () => (meta.layout ? designed('print') : window.print()))
   action('convert', () => {
     gameSeed = { title: meta.title, grade, items: structuredClone(items), objective: 'Review ' + meta.title }
     show('Game Creator')
@@ -404,6 +412,16 @@ function studio() {
     }
 }
 function renderPaper(updateEditor = true) {
+  $('per').disabled = !!meta.layout
+  if (meta.layout) {
+    const target = document.createElement('div')
+    $('preview').replaceChildren(target)
+    if (updateEditor) $('editor').innerHTML = editRows(items)
+    import('./teacher/design.js')
+      .then(({ appliedLayout }) => appliedLayout(items, meta, target))
+      .catch((err) => (target.textContent = err.message))
+    return
+  }
   let per = items.some((q) => q.image) ? 4 : Number(meta.per) || 20,
     total = Math.ceil(items.length / per)
   $('preview').innerHTML =

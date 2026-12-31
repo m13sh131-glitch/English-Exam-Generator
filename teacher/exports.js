@@ -3,7 +3,7 @@ import { escape as e } from '../engine.js'
 import { credit } from '../shared/packages.js'
 import { download } from '../shared/storage.js'
 
-export async function raster(items) {
+export async function raster(items, mono = false) {
   const output = []
   for (const { image: p } of items) {
     if (!p) {
@@ -22,6 +22,7 @@ export async function raster(items) {
     const ctx = cv.getContext('2d')
     ctx.fillStyle = 'white'
     ctx.fillRect(0, 0, cv.width, cv.height)
+    if (mono) ctx.filter = 'grayscale(1)'
     ctx.drawImage(img, 0, 0, cv.width, cv.height)
     const bytes = Uint8Array.from(atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), (x) =>
       x.charCodeAt(0),
@@ -68,11 +69,121 @@ export async function word(items, meta, zip, key = false) {
     )
   })
   if (rels.length) content += para(credit)
+  finish(
+    files,
+    rels,
+    content,
+    '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900"/>',
+    zip,
+    key,
+  )
+}
+
+function finish(files, rels, content, page, zip, key) {
   files['[Content_Types].xml'] =
     `<Types xmlns="${schema}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`
   files['_rels/.rels'] = links([[1, 'officeDocument', 'word/document.xml']])
   files['word/_rels/document.xml.rels'] = links(rels)
   files['word/document.xml'] =
-    `<w:document xmlns:w="${schema}wordprocessingml/2006/main" xmlns:r="${rel}" xmlns:wp="${drawing}wordprocessingDrawing" xmlns:a="${drawing}main" xmlns:pic="${drawing}picture"><w:body>${content}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900"/></w:sectPr></w:body></w:document>`
+    `<w:document xmlns:w="${schema}wordprocessingml/2006/main" xmlns:r="${rel}" xmlns:wp="${drawing}wordprocessingDrawing" xmlns:a="${drawing}main" xmlns:pic="${drawing}picture"><w:body>${content}<w:sectPr>${page}</w:sectPr></w:body></w:document>`
   download(key ? 'Answer-Key.docx' : 'English-Exam.docx', zip(files))
+}
+
+// Follow the measured page and column membership. Native paragraphs stay editable in Word.
+export async function designedWord(p, { pages, size }, zip, key) {
+  const { items, layout } = p
+  const images = await raster([{ image: layout.logo }, ...items], layout.mono)
+  const files = {},
+    rels = []
+  const twips = (mm) => Math.round((mm * 1440) / 25.4)
+  const [width, height] = size.map(twips)
+  const margin = twips(layout.margin),
+    available = width - margin * 2
+  const font = layout.compact ? 20 : 22
+  function para(text, bold = false, sz = font, props = '') {
+    return `<w:p><w:pPr>${props}<w:spacing w:before="0" w:after="0" w:line="${sz * 12}" w:lineRule="atLeast"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:cs="Arial"/>${bold ? '<w:b/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${e(text).replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r></w:p>`
+  }
+  function picture(i, max, id = i) {
+    const img = images[i]
+    if (!img) return ''
+    const path = 'media/picture' + i + '.jpg'
+    files['word/' + path] = img.bytes
+    rels.push([id, 'image', path])
+    const factor = Math.min(1, max / (img.width * 15))
+    return inline({ ...img, width: img.width * factor, height: img.height * factor }, id)
+  }
+  function table(rows, widths, border = false) {
+    const lines = border
+      ? '<w:tblBorders>' +
+        ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+          .map((side) => `<w:${side} w:val="single" w:sz="4"/>`)
+          .join('') +
+        '</w:tblBorders>'
+      : ''
+    return `<w:tbl><w:tblPr><w:tblW w:w="${available}" w:type="dxa"/>${lines}<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((row) => '<w:tr>' + widths.map((w, i) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${row[i] || '<w:p/>'}</w:tc>`).join('') + '</w:tr>').join('')}</w:tbl>`
+  }
+  const gap = twips(7)
+  const col = layout.columns === 2 ? Math.floor((available - gap) / 2) : available
+  function block(i) {
+    const q = items[i]
+    return (
+      (q.section ? para(q.section, true) : '') +
+      para(`${i + 1}. ${q.question}  [${q.marks}]`, true) +
+      picture(i + 1, col - 240) +
+      (key
+        ? para('ABCD'[q.options.indexOf(q.correct)] + ' · ' + q.correct, true)
+        : q.options
+            .map((o, k) => '○ ' + 'ABCD'[k] + '. ' + o)
+            .reduce(
+              (out, choice, k, all) =>
+                out +
+                (layout.columns === 2 ? para(choice) : k % 2 ? '' : para(choice + '      ' + all[k + 1])),
+              '',
+            ) + para('', false, 32, '<w:pBdr><w:bottom w:val="dotted" w:sz="4"/></w:pBdr>').repeat(q.lines)) +
+      para('', false, layout.compact ? 4 : 8)
+    )
+  }
+  const content = pages
+    .map(({ node, columns }, index) => {
+      const head = node.querySelector('.mast')
+      const logo = layout.logo ? twips(28) : 0
+      const score = twips(35)
+      let result =
+        (index ? para('', false, 2, '<w:pageBreakBefore/>') : '') +
+        table(
+          [
+            [
+              ...(logo ? [picture(0, logo - 240, items.length + 1 + index)] : []),
+              para(p.school) + para(head.querySelector('h2').textContent, true, 32) + para(p.teacher),
+              para(head.querySelector('b').textContent, true),
+            ],
+          ],
+          [...(logo ? [logo] : []), available - logo - score, score],
+        )
+      if (!index && !key) {
+        result += para(head.nextElementSibling.textContent) + para(layout.instructions, true)
+        const rows = [...node.querySelectorAll('tr')].map((row) =>
+          [...row.cells].map((cell) => para(cell.textContent)),
+        )
+        if (rows.length) {
+          const count = Math.max(...rows.map((row) => row.length))
+          result += table(rows, Array(count).fill(Math.floor(available / count)), true)
+        }
+      }
+      const parts = columns.map((indices) => indices.map(block).join(''))
+      result += columns.length === 2 ? table([[parts[0], '', parts[1]]], [col, gap, col]) : parts[0]
+      return (
+        result +
+        para([...node.querySelectorAll('.foot span')].map((s) => s.textContent).join('   '), false, 16)
+      )
+    })
+    .join('')
+  finish(
+    files,
+    rels,
+    content,
+    `<w:pgSz w:w="${width}" w:h="${height}" w:orient="${layout.landscape ? 'landscape' : 'portrait'}"/><w:pgMar w:top="${margin}" w:right="${margin}" w:bottom="${margin}" w:left="${margin}" w:header="0" w:footer="0" w:gutter="0"/>`,
+    zip,
+    key,
+  )
 }

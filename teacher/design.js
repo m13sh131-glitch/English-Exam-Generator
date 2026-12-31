@@ -1,3 +1,5 @@
+import { snapshot, html, printPages, visualPDF } from './folio.js'
+import { designedWord } from './exports.js'
 import { escape as e } from '../engine.js'
 import { illustration } from '../shared/media.js'
 import { credit, review, decodeImages, validImage } from '../shared/packages.js'
@@ -50,12 +52,14 @@ async function check(p) {
   await decodeImages([...p.items, { image: p.layout.logo }])
   return p
 }
+const dimensions = (x) => (x.landscape ? [...dims[x.paper]].reverse() : dims[x.paper])
 function style(x) {
-  const [w, h] = x.landscape ? [...dims[x.paper]].reverse() : dims[x.paper]
-  return `@page{size:${w}mm ${h}mm;margin:0} .folio{box-sizing:border-box;width:${w}mm;height:${h - 0.6}mm;padding:${x.margin}mm;background:white;color:#171927;display:flex;flex-direction:column;gap:3mm;overflow-wrap:anywhere;font:${x.compact ? '11pt/1.2' : '12pt/1.4'} Arial,sans-serif;filter:${x.mono ? 'grayscale(1)' : 'none'}}.folio *{box-sizing:border-box}.folio+.folio{break-before:page}.folio h2{font: bold 17pt Arial;margin:0}.folio .mast,.folio .foot{display:flex;justify-content:space-between;align-items:center;border-bottom:1pt solid;padding-bottom:2mm;gap:4mm}.folio .foot{border:0;border-top:1pt solid;font-size:9pt;padding-top:2mm}.folio .cols{display:grid;grid-template-columns:repeat(${x.columns},minmax(0,1fr));gap:7mm;min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}.folio .block{padding:${x.compact ? '1.5' : '3'}mm 0;border-bottom:1px solid #ccc;break-inside:avoid;white-space:pre-wrap}.folio img{display:block;max-width:100%;width:auto;object-fit:contain}.folio .answers{display:grid;grid-template-columns:repeat(${x.columns === 1 ? 2 : 1},minmax(0,1fr));gap:1mm 3mm}.folio table{width:100%;border-collapse:collapse}.folio td{border:1px solid;padding:1mm}.folio .blocks{min-height:0}.folio .line{height:8mm;border-bottom:1px dotted}.folio .pts{float:right;font-size:10pt}.folio .foot span:last-child{flex-shrink:0}`
+  const [w, h] = dimensions(x)
+  return `@page{size:${w}mm ${h}mm;margin:0} .folio{direction:ltr;box-sizing:border-box;width:${w}mm;height:${h - 0.6}mm;padding:${x.margin}mm;background:white;color:#171927;display:flex;flex-direction:column;gap:3mm;overflow-wrap:anywhere;font:${x.compact ? '11pt/1.2' : '12pt/1.4'} Arial,sans-serif;filter:${x.mono ? 'grayscale(1)' : 'none'}}.folio *{box-sizing:border-box}.folio+.folio{break-before:page}.folio h2{font: bold 17pt Arial;margin:0}.folio .mast,.folio .foot{display:flex;justify-content:space-between;align-items:center;border-bottom:1pt solid;padding-bottom:2mm;gap:4mm}.folio .foot{border:0;border-top:1pt solid;font-size:9pt;padding-top:2mm}.folio .cols{display:grid;grid-template-columns:repeat(${x.columns},minmax(0,1fr));gap:7mm;min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}.folio .block{padding:${x.compact ? '1.5' : '3'}mm 0;border-bottom:1px solid #ccc;break-inside:avoid;white-space:pre-wrap}.folio img{display:block;margin:0;max-width:100%;width:auto;object-fit:contain}.folio .answers{display:grid;grid-template-columns:repeat(${x.columns === 1 ? 2 : 1},minmax(0,1fr));gap:1mm 3mm}.folio table{width:100%;border-collapse:collapse}.folio td{border:1px solid;padding:1mm}.folio .blocks{min-height:0}.folio .line{height:8mm;border-bottom:1px dotted}.folio .pts{float:right;font-size:10pt}.folio .foot span:last-child{flex-shrink:0}`
 }
 async function paginate(root, p, key) {
   const { layout: x, items } = p
+  validateLayout(x)
   const total = items.reduce((s, q) => s + q.marks, 0)
   const table = x.table
     ? '<table>' +
@@ -86,6 +90,7 @@ async function paginate(root, p, key) {
     col = 0
   }
   page()
+  if (x.logo) await root.querySelector('.mast img').decode()
   for (const [i, q] of items.entries()) {
     const block = document.createElement('div')
     block.className = 'block'
@@ -94,12 +99,18 @@ async function paginate(root, p, key) {
     block.tabIndex = 0
     block.role = 'button'
     block.innerHTML = `${q.section ? '<b>' + e(q.section) + '</b><br>' : ''}<span class="pts">[${q.marks}]</span><b>${i + 1}.</b> ${e(q.question)}${illustration(q)}${key ? '<br><b>' + 'ABCD'[q.options.indexOf(q.correct)] + ' · ' + e(q.correct) + '</b>' : '<div class="answers">' + q.options.map((o, k) => '<span>○ ' + 'ABCD'[k] + '. ' + e(o) + '</span>').join('') + '</div>' + '<div class="line"></div>'.repeat(q.lines)}`
-    if (q.newPage && i) page()
+    if (q.newPage && i) {
+      page()
+      if (x.logo) await root.lastElementChild.querySelector('.mast img').decode()
+    }
     cols[col].append(block)
     if (block.querySelector('img')) await block.querySelector('img').decode()
     if (cols[col].scrollHeight > cols[col].clientHeight + 1) {
       if (cols[col].children.length > 1) {
-        if (++col >= x.columns) page()
+        if (++col >= x.columns) {
+          page()
+          if (x.logo) await root.lastElementChild.querySelector('.mast img').decode()
+        }
         cols[col].append(block)
       }
       if (cols[col].scrollHeight > cols[col].clientHeight + 1)
@@ -113,8 +124,8 @@ async function paginate(root, p, key) {
     a.querySelector('.foot span:last-child').textContent = i + 1 + ' / ' + sheets.length
   })
 }
-export function design(root, items, meta, apply, toast) {
-  const initial = {
+function project(items, meta) {
+  return {
     grade: meta.grade,
     title: meta.title,
     school: meta.school || '',
@@ -123,6 +134,48 @@ export function design(root, items, meta, apply, toast) {
     layout: meta.layout || { ...defaults },
     items: items.map((q) => ({ marks: 1, lines: 0, ...q })),
   }
+}
+function plan(container, p) {
+  return snapshot(container, style(p.layout), dimensions(p.layout))
+}
+async function output(p, key, pages, format, zip) {
+  review(p.items)
+  if (p.items.some((q) => q.status === 'Rejected')) throw Error('Revise rejected questions before exporting.')
+  if (format === 'print') return printPages(pages)
+  if (format === 'docx') return designedWord(p, pages, zip, key)
+  const name = 'paper-' + p.model + (key ? '-key' : '')
+  if (format === 'html') return download(name + '.html', html(pages), 'text/html')
+  download(name + '.pdf', await visualPDF(pages))
+}
+
+export async function appliedLayout(items, meta, root, format, key, zip) {
+  const p = structuredClone(project(items, meta))
+  await check(p)
+  const container = document.createElement('div')
+  if (root) {
+    if (!root.isConnected) return
+    root.replaceChildren(container)
+  } else {
+    container.style.cssText = 'position:fixed;left:-200vw;top:0;visibility:hidden'
+    document.body.append(container)
+  }
+  try {
+    await paginate(container, p, key)
+    if (root) {
+      container.querySelectorAll('.folio').forEach((el) => el.classList.add('exam-paper'))
+      container.querySelectorAll('.block').forEach((el) => {
+        el.removeAttribute('draggable')
+        el.removeAttribute('tabindex')
+        el.removeAttribute('role')
+      })
+    } else await output(p, key, plan(container, p), format, zip)
+  } finally {
+    if (!root) container.remove()
+  }
+}
+
+export function design(root, items, meta, apply, toast, zip) {
+  const initial = project(items, meta)
   let p = structuredClone(initial),
     idx = 0,
     key = false,
@@ -130,7 +183,7 @@ export function design(root, items, meta, apply, toast) {
     revision = 0
   const undo = [],
     redo = []
-  root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><button id="proof">Show key</button><button id="press" class="primary">Print / PDF</button><button id="htmlPaper">Save HTML</button></div><p class="muted">Select a question to edit it. Drag it to reorder or use the move controls. Marks apply to printed papers. Classroom scoring counts correct answers.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
+  root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><button id="proof">Show key</button><button id="press" class="primary">Print / PDF</button><button id="htmlPaper">Save HTML</button><button id="visualPDF">Visual PDF</button><button id="wordPaper">Editable DOCX</button></div><p class="muted">For selectable PDF text use Print. Visual PDF preserves page images. Word may reflow. Select a question to edit it. Drag it to reorder or use the move controls. Marks apply to printed papers. Classroom scoring counts correct answers.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
   const $ = (id) => root.querySelector('#' + id),
     state = $('layoutState')
   function change(fn, save = true) {
@@ -160,7 +213,7 @@ export function design(root, items, meta, apply, toast) {
     })
   }
   function render(save = false) {
-    for (const name of ['acceptLayout', 'project', 'proof', 'press', 'htmlPaper'])
+    for (const name of ['acceptLayout', 'project', 'proof', 'press', 'htmlPaper', 'visualPDF', 'wordPaper'])
       $(name).disabled = !p.items.length
     if (!p.items.length) {
       $('inspector').innerHTML =
@@ -248,7 +301,7 @@ export function design(root, items, meta, apply, toast) {
     const id = ++revision,
       container = document.createElement('div')
     $('layoutPaper').replaceChildren(container)
-    for (const k of ['press', 'htmlPaper']) $(k).disabled = true
+    for (const k of ['press', 'htmlPaper', 'visualPDF', 'wordPaper']) $(k).disabled = true
     state.textContent = 'Measuring pages…'
     paginate(container, p, key)
       .then(async () => {
@@ -259,7 +312,7 @@ export function design(root, items, meta, apply, toast) {
         container.style.transformOrigin = 'top left'
         container.style.transform = 'scale(' + scale + ')'
         container.style.marginBottom = '-' + Math.floor(container.offsetHeight * (1 - scale)) + 'px'
-        for (const k of ['press', 'htmlPaper']) $(k).disabled = false
+        for (const k of ['press', 'htmlPaper', 'visualPDF', 'wordPaper']) $(k).disabled = false
         if (save) await put('design', p)
         if (id === revision)
           state.textContent =
@@ -306,38 +359,22 @@ export function design(root, items, meta, apply, toast) {
     key = !key
     render()
   })
-  const pageHTML = () => {
-    review(p.items)
-    if (p.items.some((q) => q.status === 'Rejected'))
-      throw Error('Revise rejected questions before exporting.')
-    const clone = paper.firstElementChild.cloneNode(true)
-    clone.querySelector('style').remove()
-    clone.querySelectorAll('.block').forEach((b) => {
-      for (const attr of [...b.attributes]) if (attr.name !== 'class') b.removeAttribute(attr.name)
+  for (const [id, format] of Object.entries({
+    press: 'print',
+    htmlPaper: 'html',
+    visualPDF: 'pdf',
+    wordPaper: 'docx',
+  })) {
+    action(id, async () => {
+      const current = revision
+      $(id).disabled = true
+      try {
+        await output(structuredClone(p), key, plan(paper, p), format, zip)
+      } finally {
+        if (current === revision) $(id).disabled = false
+      }
     })
-    return (
-      '<!doctype html><meta charset="utf-8"><title>' +
-      e(p.title) +
-      '</title><style>body{margin:0}' +
-      style(p.layout) +
-      '</style>' +
-      clone.innerHTML
-    )
   }
-  action('press', () => {
-    const frame = document.createElement('iframe')
-    frame.style.cssText = 'position:fixed;left:-200vw;width:1200px;height:900px'
-    frame.onload = () => {
-      frame.contentWindow.focus()
-      frame.contentWindow.print()
-      setTimeout(() => frame.remove(), 60000)
-    }
-    frame.srcdoc = pageHTML()
-    document.body.append(frame)
-  })
-  action('htmlPaper', () =>
-    download('paper-' + p.model + (key ? '-key' : '') + '.html', pageHTML(), 'text/html'),
-  )
   action('project', async () => download('project.eth.json', JSON.stringify(await seal(await check(p)))))
   action('acceptLayout', async () => {
     await check(p)

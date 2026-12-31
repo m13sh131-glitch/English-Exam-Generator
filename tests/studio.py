@@ -67,10 +67,17 @@ with sync_playwright() as w:
  p.fill('#prompt','Edited question');p.press('#prompt','Tab')
  p.click('#undo');assert p.input_value('#prompt')!='Edited question'
  p.click('#redo');wait("document.querySelector('#layoutState').textContent.includes('Autosaved')")
+ p.locator('#inspector summary').first.click()
+ p.fill('#table','Words|المعنى\nGarden|حديقة');p.press('#table','Tab')
+ p.fill('#section','Part A · الاختبار');p.press('#section','Tab')
+ p.select_option('#lines','2')
+ p.fill('#marks','3');p.press('#marks','Tab')
+ p.wait_for_selector('#visualPDF:enabled')
  capture('designer')
  project=json.loads(download('#project'))
  assert project['data']['items'][0]['question']=='Edited question'
- p.click('#down');p.click('#recover');p.wait_for_selector('#press:enabled')
+ p.click('#down');wait("document.querySelector('#layoutState').textContent.includes('Autosaved')")
+ p.click('#recover');p.wait_for_selector('#press:enabled')
  paper=download('#htmlPaper')
  assert b'Edited question' in paper
  proof=c.new_page();proof.set_content(paper.decode())
@@ -78,8 +85,33 @@ with sync_playwright() as w:
  with pymupdf.open(stream=proof.pdf(prefer_css_page_size=True),filetype='pdf') as doc:
   assert len(doc)==pages and all(pg.get_text().strip() for pg in doc),(len(doc),pages)
   assert abs(doc[0].rect.width-612)<2
+ assert b'data-block' not in paper and b'draggable' not in paper
+ def check_pdf(raw, count):
+  with pymupdf.open(stream=raw,filetype='pdf') as doc:
+   assert len(doc)==count and not doc.is_repaired
+   for page in doc:
+    assert abs(page.rect.width-612)<1 and abs(page.rect.height-792)<1
+    assert page.get_images() and page.get_pixmap(colorspace=pymupdf.csGRAY).samples.count(255)<page.rect.width*page.rect.height*.995
+ def check_word(raw,key,count):
+  word=Document(io.BytesIO(raw))
+  section=word.sections[0]
+  assert abs(section.page_width.inches-8.5)<0.01 and abs(section.left_margin.mm-12)<0.1
+  assert len(word.inline_shapes)==24
+  xml=word._element.xml
+  assert xml.count('<w:pageBreakBefore')==count-1
+  assert 'Edited question' in xml and 'الاختبار' in xml and '[3]' in xml
+  assert ('حديقة' in xml)==(not key) and ('Answer key' in xml)==key
+  assert ('○ A.' in xml)==(not key)
+ check_pdf(download('#visualPDF'),pages)
+ check_word(download('#wordPaper'),False,pages)
+ p.click('#proof');p.wait_for_selector('#press:enabled')
+ key_pages=p.locator('#layoutPaper .folio').count()
+ check_word(download('#wordPaper'),True,key_pages)
  proof.close()
  p.click('#acceptLayout');p.wait_for_selector('.exam-paper')
+ assert p.locator('.exam-paper').count()==pages
+ check_pdf(download('#key'),key_pages)
+ check_word(download('#docx'),False,pages)
  print('DOCX, PDF, Markdown, versions and paginated print passed',flush=True)
  assert not errors,errors
  nav('Source Lab');p.fill('#objective','Locate facts in a text.');p.click('#planLesson')
