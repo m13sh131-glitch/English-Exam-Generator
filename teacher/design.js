@@ -20,7 +20,7 @@ const defaults = {
   table: '',
 }
 const dims = { A4: [210, 297], Letter: [215.9, 279.4] }
-function validateLayout(x) {
+export function validateLayout(x) {
   if (
     !x ||
     !Object.hasOwn(dims, x.paper) ||
@@ -34,7 +34,7 @@ function validateLayout(x) {
     throw Error('Invalid page settings.')
   return x
 }
-async function check(p) {
+export async function check(p) {
   if (
     !Number.isInteger(p?.grade) ||
     p.grade < 0 ||

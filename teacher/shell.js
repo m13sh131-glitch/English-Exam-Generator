@@ -10,6 +10,7 @@ const sections = [
       'Exam Studio': 'file-pen-line',
       'Question Bank': 'layers',
       'Saved Exams': 'folder-open',
+      Backups: 'folder-open',
     },
   ],
   [

@@ -14,3 +14,9 @@ The app has no telemetry, advertising identifiers, accounts, billing or automati
 | Downloads | Backups, slides, teacher packages and games can include solutions, notes or codes. Files remain until deleted by their recipient. Use approved private channels and restrict device access. |
 
 Choose a dedicated browser profile or local installation on a school-managed device. Use arbitrary codes and avoid names, contact details, diagnoses and sensitive content. Follow local retention, consent and safeguarding rules. Deleting data in the app cannot recall files shared with others.
+
+## Private workspace recovery
+
+Open Backups to download a single private file containing current exams, gradebook and optional code rosters, games, practice progress, planner, page design, template, slides and installed resources. Keep it outside shared folders. The digest catches accidental changes only. Import only trusted files. Neither settings nor older revisions are included. For a workspace larger than 12 MB use the individual exports.
+
+Save edits and close other tabs before restoring. Inspect the counts, then save the offered pre-restore copy and verify it before confirming. The app checks for changes since inspection, replaces the listed IndexedDB records in one transaction and rolls back the four legacy storage keys on a reported failure. The two browser storage APIs cannot share an atomic commit across a process crash. Keep the pre-restore file for recovery. Unrelated keys are left alone.

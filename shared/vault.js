@@ -64,3 +64,72 @@ export async function get(key, previous = false) {
   return snapshot ? verify(snapshot) : null
 }
 export const erase = (key) => transaction('readwrite', (store) => store.delete(key))
+
+// Workspace backups cover only owned keys. Keep unrelated origin data untouched.
+const keys = ['planner', 'design', 'template', 'deck', 'resources']
+const legacy = ['eth5', 'eth.classes', 'eth.games', 'eth.v7.progress']
+const localValues = () => Object.fromEntries(legacy.map((k) => [k, localStorage.getItem(k)]))
+export async function workspaceSnapshot() {
+  await queue
+  const records = {}
+  await transaction('readonly', (store) => {
+    for (const k of keys) {
+      const read = store.get(k)
+      read.onsuccess = () => (records[k] = read.result?.current ?? null)
+    }
+  })
+  return { format: 'eth-workspace/8', local: localValues(), records }
+}
+
+function writeLocal(values) {
+  // Free space from shrinking records first. Retain the original strings for rollback.
+  for (const k of [...legacy].sort(
+    (a, b) =>
+      (values[a]?.length || 0) -
+      (localStorage.getItem(a)?.length || 0) -
+      ((values[b]?.length || 0) - (localStorage.getItem(b)?.length || 0)),
+  )) {
+    if (localStorage.getItem(k) === values[k]) continue
+    if (values[k] === null) localStorage.removeItem(k)
+    else localStorage.setItem(k, values[k])
+  }
+}
+
+export function replaceWorkspace(before, after) {
+  const action = queue.then(async () => {
+    let touched = false,
+      failure
+    try {
+      await transaction('readwrite', (store) => {
+        let pending = keys.length
+        for (const k of keys) {
+          const read = store.get(k)
+          read.onsuccess = () => {
+            if (failure) return
+            try {
+              if ((read.result?.current?.sha256 ?? null) !== (before.records[k]?.sha256 ?? null))
+                throw Error('Workspace changed. Reopen the backup.')
+              if (after.records[k])
+                store.put({ current: after.records[k], previous: read.result?.current }, k)
+              else store.delete(k)
+              if (--pending === 0) {
+                if (legacy.some((name) => localStorage.getItem(name) !== before.local[name]))
+                  throw Error('Workspace changed. Reopen the backup.')
+                touched = true
+                writeLocal(after.local)
+              }
+            } catch (err) {
+              failure = err
+              store.transaction.abort()
+            }
+          }
+        }
+      })
+    } catch (err) {
+      if (touched) writeLocal(before.local)
+      throw failure || err
+    }
+  })
+  queue = action.catch(() => {})
+  return action
+}

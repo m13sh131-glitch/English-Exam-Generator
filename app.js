@@ -223,6 +223,11 @@ function show(v) {
       Quiz: quiz,
       'Question Bank': questionBank,
       'Saved Exams': savedView,
+      Backups: () =>
+        lazy(
+          () => import('./teacher/workspace.js'),
+          ({ workspace }) => workspace(app, signal),
+        ),
       About: about,
       Books: books,
     })[v] || library
@@ -695,7 +700,8 @@ if (!Uint8Array.prototype.toHex)
     },
   })
 // Classroom activities keep the answer key on the teacher device.
-let lastClasses, classes = []
+let lastClasses,
+  classes = []
 try {
   const raw = localStorage.getItem('eth.classes')
   const list = JSON.parse(raw ?? '[]')

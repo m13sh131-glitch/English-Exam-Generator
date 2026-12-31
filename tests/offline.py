@@ -119,5 +119,41 @@ with sync_playwright() as w:
  p.fill('#roster','X2');p.click('#saveRoster')
  wait("document.querySelector('#toast').textContent.includes('another tab')")
  assert p.evaluate("JSON.parse(localStorage['eth.classes'])[0].title==='Edited elsewhere'")
+ other.close()
+ nav('Exam Studio');p.click('#save')
+ nav('Resources');p.click('#example');p.click('#installResource');p.wait_for_selector('[data-use]')
+ nav('Backups')
+ snapshot=download('#saveWorkspace')
+ assert 'Edited elsewhere' in snapshot.decode() and 'The garden' in snapshot.decode()
+ p.evaluate("""async()=>{
+    const {erase}=await import('./shared/vault.js')
+    await erase('resources')
+    localStorage.removeItem('eth.classes')
+    localStorage.removeItem('eth5')
+    localStorage.setItem('unrelated','kept')
+ }""")
+ def inspect(data):
+  p.set_input_files('#workspaceFile',dict(name='workspace.json',mimeType='application/json',buffer=data))
+ inspect(snapshot.replace(b'Edited elsewhere',b'Altered elsewhere'))
+ wait("document.querySelector('#backupStatus').innerText.includes('Damaged')")
+ assert p.is_hidden('#restoreWorkspace')
+ inspect(snapshot);p.wait_for_selector('#restoreWorkspace')
+ p.evaluate("""()=>{
+    const original=Storage.prototype.setItem
+    Storage.prototype.setItem=function(k,v){
+      if(k==='eth.classes')throw new DOMException('Quota test','QuotaExceededError')
+      return original.call(this,k,v)
+    }
+    window.restoreSet=()=>{Storage.prototype.setItem=original}
+ }""")
+ download('#restoreWorkspace')
+ wait("document.querySelector('#backupStatus').innerText.includes('Quota test')")
+ assert p.evaluate("""async()=>!localStorage.eth5&&!localStorage['eth.classes']&&!(await (await import('./shared/vault.js')).get('resources'))""")
+ p.evaluate("restoreSet()")
+ with p.expect_navigation():download('#restoreWorkspace')
+ p.wait_for_selector('.grades')
+ assert p.evaluate("JSON.parse(localStorage['eth.classes']).length===2 && localStorage.unrelated==='kept' && JSON.parse(localStorage.eth5).length>0")
+ nav('Resources');p.wait_for_selector('[data-use]')
+ print('Private workspace restore, tamper rejection, quota rollback and unrelated-key retention passed')
  assert not errors,errors
  print('Scoped migration, offline scanner worker, review gate, filters, CSV, targeted revision and responsive routes passed')
