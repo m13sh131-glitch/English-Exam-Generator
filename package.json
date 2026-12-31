@@ -13,6 +13,8 @@
     "assets": "node scripts/assets.mjs && node scripts/shelves.mjs",
     "package": "npm run desktop && python scripts/package.py",
     "desktop": "node scripts/desktop.mjs",
+    "verify:windows": "node scripts/windows.mjs",
+    "cross:windows": "npm run desktop && node scripts/cross-windows.mjs && npm run verify:windows",
     "e2e": "python tests/browser.py",
     "catalog": "node scripts/catalog.mjs"
   },

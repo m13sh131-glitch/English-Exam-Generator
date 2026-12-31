@@ -150,3 +150,26 @@ test('register the entire tracing alphabet and check computed arithmetic and tim
     assert.equal(+r.answer, (c - a) * 60 + d - b)
   }
 })
+
+import native from '../desktop/native.cjs'
+import path from 'node:path'
+test('desktop save dialog accepts local exports and focuses the existing profile', () => {
+  const dialog = (name, url = 'blob:null/test') =>
+    native.saveDialog({ getFilename: () => name, getURL: () => url }, 'downloads')
+  assert.equal(dialog('..\\..\\score.xlsx').defaultPath, path.join('downloads', 'score.xlsx'))
+  assert.equal(dialog('exam.pdf', 'https://example.test/exam.pdf'), null)
+  for (const name of ['paper.pdf.exe', 'NUL.json', 'game.cmd', 'foo.html.']) assert.equal(dialog(name), null)
+  const calls = []
+  native.focusExisting([
+    { isDestroyed: () => true },
+    {
+      isDestroyed: () => false,
+      isMinimized: () => true,
+      restore: () => calls.push('restore'),
+      show: () => calls.push('show'),
+      focus: () => calls.push('focus'),
+    },
+  ])
+  assert.deepEqual(calls, ['restore', 'show', 'focus'])
+  assert.doesNotMatch(read('desktop/preload.cjs'), /exposeInMainWorld|ipcRenderer\.send/)
+})

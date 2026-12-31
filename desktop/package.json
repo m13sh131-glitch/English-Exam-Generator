@@ -16,6 +16,7 @@
   },
   "build": {
     "appId": "org.englishteacherhub.desktop",
+    "publish": null,
     "productName": "English Teacher Hub",
     "files": [
       "*.js",
@@ -40,6 +41,7 @@
     },
     "nsis": {
       "oneClick": false,
+      "differentialPackage": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true
     },
