@@ -7,7 +7,7 @@ import pymupdf
 
 base='http://127.0.0.1:8137/'
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path=shutil.which('chromium'))
+ b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'))
  c=b.new_context(viewport={'width':1440,'height':990})
  p=c.new_page()
  errors=[]

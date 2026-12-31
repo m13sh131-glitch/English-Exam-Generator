@@ -1,10 +1,22 @@
-name: Test Exam Generator
-
-on: [push, workflow_dispatch]
+name: Validate Teacher Hub
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -37,9 +49,35 @@ jobs:
           print("All checks passed successfully.")
           PY
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run integration
+      - run: npm run package
+      - name: Check reproducible catalog
+        run: |
+          npm run assets
+          npm run catalog
+          git diff --exit-code -- assets docs/ACTIVITIES.md docs/CONTENT.md
+      - name: Chromium regression suite
+        run: |
+          python -m pip install -r tests/requirements.txt
+          export CHROMIUM="$(command -v google-chrome)"
+          node server.mjs --live 127.0.0.1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry-connrefused --retry 5 http://127.0.0.1:8137/ > /dev/null
+          npm run e2e
+          python tests/studio.py
+          python tests/live.py
+          python tests/offline.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Generated-English-Exam
+          name: English-Teacher-Hub-review
+          retention-days: 3
           path: |
+            artifacts/*.zip
             exam.txt
             answer_key.txt

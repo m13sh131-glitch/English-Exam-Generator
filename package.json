@@ -11,6 +11,7 @@
     "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
     "assets": "node scripts/assets.mjs && node scripts/shelves.mjs",
+    "package": "npm run desktop && python scripts/package.py",
     "desktop": "node scripts/desktop.mjs",
     "e2e": "python tests/browser.py",
     "catalog": "node scripts/catalog.mjs"

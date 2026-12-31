@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 import shutil,os
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=shutil.which('chromium'))
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'))
  p=b.new_page(viewport=dict(width=1440,height=960))
  p.on("dialog",lambda d:d.accept())
  p.set_default_timeout(9000)

@@ -38,3 +38,7 @@ The slide editor generates editable decks with quiz interaction, answer reveal, 
 ## 8 · Offline, permissions and performance
 
 Split the library entry from the full workspace. Generated 13 licensed covers and counts with scripts/shelves.mjs. Ctrl/Cmd+K searches tools, grades and saved exams. Updated cache recovery and path-scoped migration, update notice, status and desktop staging. Desktop capture checks the packaged top-level context and asks before granting a request. Chromium passed migration with an unrelated cache preserved, a fully offline worker scan including wrong-ID rejection and confirmation, learner CSV and revision, 21 route/width combinations, and offline catalog loading. The main regression caught a race when opening a selected grade quickly during lazy loading. Retained the pending grade and verified the full suite. 20 Node tests, mock integration, staging and both npm audits passed. Native capture is untested.
+
+## 9 · Packaging and final verification
+
+Added a single public-runner PR check and kept Windows packaging manual. The lockfile install, catalog regeneration, staging, desktop dependency install with lifecycle scripts disabled and electron-builder version check (26.18.0) succeeded locally. The Python packaging script compares staged contents to source, checks offline coverage and tests both ZIPs. Web and desktop-source artifacts are distinct from native installers. Windows and Wine are unavailable. See V8-REPORT.md for the final test record.

@@ -1,8 +1,9 @@
+import os
 from playwright.sync_api import sync_playwright
 from statistics import median
 import shutil
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path=shutil.which('chromium'))
+ b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'))
  rows=[]
  for i in range(7):
   c=b.new_context(service_workers="block")

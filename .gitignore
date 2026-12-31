@@ -6,3 +6,4 @@ desktop-stage/
 *.log
 .env*
 __pycache__/
+artifacts/
