@@ -71,3 +71,15 @@ Tests · WITH_OCR=1 studio passed against a restarted Node service with installe
 Remaining work and limitations · No Arabic Tesseract data installed. Complex columns, layout reconstruction and real classroom documents need validation. Native packaging and items 5–7 remain.
 
 Next step · Finish the local Linux NSIS cross-build and verify the x64 payload against the latest source.
+
+### Wake classroom clients on phase changes and release closed seats
+
+Latest engineering commit `38ef8d0554c3` · Authenticated long polling wakes on a phase change or submission. Unchanged replies omit question images. An answer can interrupt a wait and session closure clears a stale token.
+
+Modified files · docs/CLASSROOM.md live/host.mjs live/student.js tests/live.mjs tests/live.py and this log.
+
+Tests · All three live tests including 60 simultaneous synthetic seats passed. Two Chromium contexts passed join, answer, reconnect, reveal, CSV, close and stale-seat removal on loopback.
+
+Remaining work and limitations · Trusted private HTTP only. No physical LAN capacity or latency measurement. Remaining native, roster, storage, localization, resource, game and speech work is tracked above.
+
+Next step · Verify the built NSIS payload and document the Linux cross-build, then add roster reconciliation to gradebook backup and analytics.
