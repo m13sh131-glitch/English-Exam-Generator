@@ -35,3 +35,15 @@ Tests · Node 24 baseline 21/21 and integration passed with existing PDF.js font
 Remaining work and limitations · All initial open work above. No prior beta.2 worktree found.
 
 Next step · Share the Designer pagination result with custom downloads in teacher/design.js and teacher/exports.js.
+
+### Share measured designer pages across visual PDF, editable DOCX, print and Studio
+
+Latest engineering commit `debec438b97d` · Custom layouts preserve paper dimensions, columns, question order, images, marks, table and key selection. Existing non-designed exams retain their exporters.
+
+Modified files · app.js student-sw.js teacher/design.js teacher/exports.js teacher/folio.js tests/studio.py and this log.
+
+Tests · 21/21 Node, integration and WITH_OCR=1 studio passed. PyMuPDF reopened Letter pages, python-docx checked editable bilingual content, 24 illustrations, margins and page breaks, and Chromium checked applied previews and key exports.
+
+Remaining work and limitations · Visual PDFs are images. Use Print for selectable text. Native Word may repaginate. Long blocks still need manual edits. Open items 2–7 remain.
+
+Next step · Connect explicit camera preview and capture to the existing scanner worker. Version the grid and keep beta.1 four-choice scans compatible.
