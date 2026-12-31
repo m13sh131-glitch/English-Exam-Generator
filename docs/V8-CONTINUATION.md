@@ -119,3 +119,15 @@ Tests · Chromium offline round trip passed with existing exams, activities, cod
 Remaining work and limitations · 12 MB overall cap. Settings and previous revisions are excluded. Recovery compensates for reported failures but cannot be crash-atomic across browser storage APIs. Close other tabs and retain a backup.
 
 Next step · Add local dictation and answer tiles to Game Creator, typed vocabulary validation for the optional model and offline teaching sets. Then extend teacher Arabic and rerun full regression and packaging.
+
+### Turn reviewed vocabulary into answer tiles and local dictation games
+
+Latest engineering commit `42e5561ba43c` · Game Creator gained answer tiles for words and phrases, undo and correction, and dictation using local speech with a transcript fallback. The optional vocabulary task validates distinct clues and words before opening an editable draft. Truncated responses are rejected.
+
+Modified files · app.js docs/LOCAL-AI.md kids/engine.js scripts/inference.mjs shared/packages.js student-sw.js teacher/ai.js teacher/creator.js tests/studio.py tests/v8.mjs and this log.
+
+Tests · Eight V8 tests passed including Arabic combining marks. Chromium studio passed with simulated streamed vocabulary, keyboard-accessible tiles, undo, a remote-only voice list and dictation fallback. English OCR also passed.
+
+Remaining work and limitations · No installed model or physical speech device tested. Vocabulary and activities need teacher review. No recognition or pronunciation scoring.
+
+Next step · Add searchable grade and format filters and validated original resource sets. Then localize teacher navigation, verify access and rebuild all artifacts.
