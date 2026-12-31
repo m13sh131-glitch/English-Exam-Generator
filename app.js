@@ -54,7 +54,8 @@ function nav() {
 }
 let controller,
   variants = []
-let planSeed,
+let deckSeed,
+  planSeed,
   aiSource = '',
   aiQuestions = []
 function show(v) {
@@ -115,6 +116,59 @@ function show(v) {
               meta.model = v.model
               show('Exam Studio')
             }),
+        ),
+      Presentations: () =>
+        lazy(
+          () => import('./teacher/deck.js'),
+          ({ deck }) => {
+            deck(app, items, meta, deckSeed)
+            deckSeed = null
+          },
+        ),
+      Resources: () =>
+        lazy(
+          () => import('./teacher/resources.js'),
+          ({ resources }) =>
+            resources(
+              app,
+              (r) => {
+                const p = r.content
+                if (r.kind === 'lesson') {
+                  planSeed = p
+                  show('Planner')
+                } else if (r.kind === 'presentation') {
+                  deckSeed = r
+                  show('Presentations')
+                } else if (r.kind === 'game') {
+                  gameSeed = p
+                  show('Game Creator')
+                } else if (r.kind === 'illustration') {
+                  deckSeed = {
+                    ...r,
+                    content: [
+                      {
+                        kind: 'Illustration',
+                        title: r.title,
+                        image: p,
+                        options: [],
+                        notes: '',
+                        answer: '',
+                        body: '',
+                      },
+                    ],
+                  }
+                  show('Presentations')
+                } else if (r.kind === 'flashcards') cards(p.items)
+                else {
+                  items = p.items
+                  grade = p.grade
+                  variants = []
+                  meta = { ...p, items: undefined, term: 'First Term', per: '15', model: 'A' }
+                  show('Exam Studio')
+                }
+              },
+              signal,
+            ),
         ),
       Planner: () =>
         lazy(
@@ -201,7 +255,7 @@ function studio() {
     items = []
     meta = {}
   }
-  app.innerHTML = `<div class="studio"><div class="panel no-print"><h2>Assessment settings</h2><label>Import exam or worksheet<input id="importPaper" type="file" accept=".json"></label><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="cat">${options()}</select></label><label>School<input id="school" value="${e(meta.school || '')}"></label><label>Teacher<input id="teacher" value="${e(meta.teacher || '')}"></label><label>Title<input id="title" maxlength="120" value="${e(meta.title || 'English Language Exam')}"></label><label>Term<select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Model<select id="model"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Questions<input id="count" type="number" min="1" max="100" value="20"></label><label>Answer distribution<select id="mode"><option value="ordered">A B C D</option><option value="balanced">Balanced random</option></select></label><label>Questions per page<select id="per"><option>20</option><option>15</option><option>10</option></select></label></div><div class="toolbar"><button class="primary" id="build">Generate new exam</button><button id="save">Save exam</button></div><details id="editDetails"><summary>Edit questions and pictures</summary><div id="editor"></div></details><details><summary>Share teacher content</summary>${licenseFields(meta)}<div class="toolbar"><button id="packExam">Export exam</button><button id="packSheet">Export worksheet</button></div>Includes answers. Share only with teachers.</details></div><div><div class="toolbar no-print"><button id="designer" class="primary">Design pages</button><button id="blueprint">Review &amp; versions</button><span id="variants"></span><button id="print">Download PDF</button><button id="key">Download answer key PDF</button><button class="primary" data-view="Classroom">Use in class</button><button id="docx">Download DOCX</button><button id="docKey">Key DOCX</button><button id="printView">Print</button><button id="cards">Flashcards / slides</button><button id="convert">Create game</button></div><div id="preview" class="paperwrap"><p>Generate an exam to preview it.</p></div></div></div>`
+  app.innerHTML = `<div class="studio"><div class="panel no-print"><h2>Assessment settings</h2><label>Import exam or worksheet<input id="importPaper" type="file" accept=".json"></label><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="cat">${options()}</select></label><label>School<input id="school" value="${e(meta.school || '')}"></label><label>Teacher<input id="teacher" value="${e(meta.teacher || '')}"></label><label>Title<input id="title" maxlength="120" value="${e(meta.title || 'English Language Exam')}"></label><label>Term<select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Model<select id="model"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Questions<input id="count" type="number" min="1" max="100" value="20"></label><label>Answer distribution<select id="mode"><option value="ordered">A B C D</option><option value="balanced">Balanced random</option></select></label><label>Questions per page<select id="per"><option>20</option><option>15</option><option>10</option></select></label></div><div class="toolbar"><button class="primary" id="build">Generate new exam</button><button id="save">Save exam</button></div><details id="editDetails"><summary>Edit questions and pictures</summary><div id="editor"></div></details><details><summary>Share teacher content</summary>${licenseFields(meta)}<div class="toolbar"><button id="packExam">Export exam</button><button id="packSheet">Export worksheet</button></div>Includes answers. Share only with teachers.</details></div><div><div class="toolbar no-print"><button id="designer" class="primary">Design pages</button><button id="blueprint">Review &amp; versions</button><span id="variants"></span><button id="print">Download PDF</button><button id="key">Download answer key PDF</button><button class="primary" data-view="Classroom">Use in class</button><button id="docx">Download DOCX</button><button id="docKey">Key DOCX</button><button id="printView">Print</button><button id="cards">Flashcards / slides</button><button data-view="Presentations">Edit presentation</button><button id="convert">Create game</button></div><div id="preview" class="paperwrap"><p>Generate an exam to preview it.</p></div></div></div>`
   if (items.length) {
     renderPaper()
     for (const k of ['term', 'model', 'per']) $(k).value = meta[k]

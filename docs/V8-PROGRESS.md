@@ -30,3 +30,7 @@ The bilingual postcard route uses existing best-star evidence across ten worlds.
 ## 6 · Weekly planner and optional inference
 
 Added a local weekly calendar, class filtering, lesson templates, editable rule-based revision packs and recovery. Source Lab and Planner exchange text and objectives. An opt-in Node adapter limits requests to a fixed local Ollama endpoint and installed non-cloud completion models, streams draft output, and validates it before review. Tests cover bounded inputs and malformed output. Chromium passed the planner round trip, backup, deletion, restore, revision pack, axe check and absent-engine path. Increased small disclosure targets after an axe failure. No local model is installed here. No inference quality or device speed claims.
+
+## 7 · Presentations and resource exchange
+
+The slide editor generates editable decks with quiz interaction, answer reveal, local listening, keyboard controls, private notes, HTML playback and a local python-pptx converter. Versioned teacher resources are validated before import, including legacy eth/7 migration, digests, author, license, preview, bounded storage and duplicate detection. One original MIT catalog lesson is bundled. Browser checks exported and replayed interactive HTML without private notes, converted a 25-slide deck, reopened it with python-pptx, verified a picture and speaker notes, reinstalled the deck and rejected a duplicate catalog lesson. Native PowerPoint fidelity remains unverified.

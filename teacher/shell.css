@@ -692,4 +692,19 @@ dialog::backdrop {
     white-space: pre-wrap;
   }
 }
-summary{min-height:30px;padding-block:4px}
+summary {
+  min-height: 30px;
+  padding-block: 4px;
+}
+#slideEditor {
+  display: grid;
+  gap: 12px;
+}
+#stage {
+  min-width: 0;
+}
+#resourcePreview pre {
+  max-height: 22em;
+  white-space: pre-wrap;
+  overflow: auto;
+}

@@ -98,3 +98,39 @@ with sync_playwright() as w:
  wait("document.querySelector('#response').textContent.includes('unavailable')")
  assert not errors,errors
  print('Planner, review pack, restore and optional engine failure passed',flush=True)
+ nav('Resources');p.click('#example');p.click('#installResource')
+ p.wait_for_selector('[data-use]')
+ p.click('#installResource');wait("document.querySelector('#notice').innerText.includes('Already')")
+ p.click('[data-use]');assert p.input_value('#plan-title')=='The garden'
+ nav('Presentations')
+ p.select_option('#pickSlide','1')
+ p.fill('#notes','Notes for testing')
+ p.click('#slidePicture');p.fill('.picker input[type=search]','classroom')
+ p.click('[data-pic=classroom]');p.click('#applyPic')
+ p.click('#storeDeck')
+ capture('presentation')
+ html=download('#htmlDeck')
+ assert b'Notes for testing' not in html
+ out=c.new_page();out.set_content(html.decode())
+ out.keyboard.press('ArrowRight')
+ out.locator('section:visible .revealSlide').click()
+ assert out.is_visible('section:visible .solution')
+ out.close()
+ p.get_by_text('Share a teacher deck',exact=False).click()
+ deck=download('#packDeck')
+ import tempfile,subprocess,sys
+ from pptx import Presentation
+ with tempfile.TemporaryDirectory() as folder:
+  source=Path(folder)/'deck.json'
+  dest=Path(folder)/'slides.pptx'
+  source.write_bytes(deck)
+  subprocess.run([sys.executable,'scripts/slides.py',str(source),str(dest)],check=True)
+  ppt=Presentation(dest)
+  assert len(ppt.slides)==25 and 'Notes for testing' in ppt.slides[1].notes_slide.notes_text_frame.text
+  assert any(x.shape_type==13 for x in ppt.slides[1].shapes)
+ nav('Resources');upload('#resourceFile','deck.json',deck)
+ p.click('#installResource');p.click('[data-use="1"]')
+ p.select_option('#pickSlide','1')
+ assert p.input_value('#notes')=='Notes for testing'
+ assert not errors,errors
+ print('Catalog, duplicate rejection, HTML reveal, PPTX and deck reinstall passed',flush=True)

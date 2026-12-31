@@ -1,0 +1,26 @@
+{
+  "version": 8,
+  "data": {
+    "format": "eth-resource/8",
+    "requires": 8,
+    "kind": "lesson",
+    "title": "The garden",
+    "author": "English Teacher Hub contributors",
+    "license": "MIT",
+    "credit": "Twemoji © Twitter and contributors (CC BY 4.0), https://github.com/jdecked/twemoji · https://creativecommons.org/licenses/by/4.0/ · optimized and resized. ETH diagrams MIT.",
+    "content": {
+      "group": "English",
+      "date": "2026-09-01",
+      "unit": "Observations",
+      "title": "The garden",
+      "text": "Mina put a sunflower beside the window. Her brother placed a second plant in the dark cupboard. After one week, the leaves beside the window were greener. The siblings recorded the difference in a notebook.",
+      "objective": "Compare two observations and cite evidence.",
+      "strategy": "Read, underline evidence, then compare in pairs.",
+      "activity": "Sketch the two plants. Label the differences.",
+      "assessment": "Which details support your comparison?",
+      "revision": "Explain the difference using “greener than”.",
+      "homework": "Write a comparison about two things at home."
+    }
+  },
+  "sha256": "bac24f19836bc879137b480a0b55671f21b4380345d2c4d0aa1e69a18ae1afa4"
+}

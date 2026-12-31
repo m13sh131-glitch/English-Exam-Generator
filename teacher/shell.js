@@ -6,12 +6,16 @@ const sections = [
     {
       Library: 'library',
       Planner: 'clipboard-list',
+      Resources: 'folder-open',
       'Exam Studio': 'file-pen-line',
       'Question Bank': 'layers',
       'Saved Exams': 'folder-open',
     },
   ],
-  ['Create', { 'Source Lab': 'files', Listening: 'headphones', 'Game Creator': 'gamepad-2' }],
+  [
+    'Create',
+    { 'Source Lab': 'files', Listening: 'headphones', 'Game Creator': 'gamepad-2', Presentations: 'layers' },
+  ],
   [
     'Practice',
     {
