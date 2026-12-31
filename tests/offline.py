@@ -103,7 +103,13 @@ with sync_playwright() as w:
    navigator.mediaDevices.getUserMedia=mockCamera
  }""")
  p.click('#openCamera');p.wait_for_selector('#snap:enabled')
+ p.click('#teacherLanguage');wait("document.documentElement.dir==='rtl'")
+ assert 'المربعات الأربعة' in p.inner_text('#cameraStatus')
  p.click('#snap');p.wait_for_selector('#paperCode')
+ assert 'تطابق' in p.inner_text('#guide') and 'محدد' in p.inner_text('#marks')
+ assert 'فارغ' in p.locator('#marks select').first.inner_text()
+ p.click('#teacherLanguage');wait("document.documentElement.dir==='ltr'")
+ assert 'Sheet ID matched' in p.inner_text('#guide')
  assert p.evaluate("track.readyState==='ended'")
  assert p.locator('#marks select').first.input_value()=='4'
  p.fill('#paperCode','CODE5');p.check('#reviewed');p.click('#gradePaper')
@@ -143,6 +149,9 @@ with sync_playwright() as w:
  inspect(snapshot.replace(b'Edited elsewhere',b'Altered elsewhere'))
  wait("document.querySelector('#backupStatus').innerText.includes('Damaged')")
  assert p.is_hidden('#restoreWorkspace')
+ p.click('#teacherLanguage');wait("document.documentElement.dir==='rtl'")
+ assert 'تالف' in p.inner_text('#backupStatus') and 'مكان خاص' in p.inner_text('#workspaceBackup')
+ p.click('#teacherLanguage');wait("document.documentElement.dir==='ltr'")
  inspect(snapshot);p.wait_for_selector('#restoreWorkspace')
  p.evaluate("""()=>{
     const original=Storage.prototype.setItem

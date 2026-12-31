@@ -4,7 +4,7 @@ export function cameraPreview(root, signal, accept) {
   control.innerHTML = `<div class="toolbar"><button id="openCamera">Start live camera</button>
     <button id="snap" hidden disabled>Capture for review</button><button id="closeCamera" hidden>Stop camera</button></div>
     <video hidden muted playsinline aria-label="Live answer sheet" style="width:100%;max-height:60vh;background:#111"></video>
-    <p role="status"></p>`
+    <p role="status" id="cameraStatus"></p>`
   root.prepend(control)
   const [start, snap, stop] = control.querySelectorAll('button')
   const video = control.querySelector('video'),

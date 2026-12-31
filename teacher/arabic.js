@@ -354,12 +354,78 @@ Private workspace backup|نسخة خاصة من مساحة العمل
 Download private backup|تنزيل نسخة خاصة
 Inspect backup|فحص النسخة الاحتياطية
 Replace saved workspace|استبدال مساحة العمل المحفوظة
+Build an exam first, then come back to play.|أنشئ اختبارًا أولًا ثم عُد لبدء اللعب.
+On the teacher computer run|على جهاز المعلم، شغّل
+to find your private IP. Run|لمعرفة عنوان الشبكة الخاص. شغّل
+and open http://127.0.0.1:8137 here. Use a trusted private network only. The student link uses plain HTTP. Share nicknames and original material only. Stop the server after class.|وافتح http://127.0.0.1:8137 هنا. استخدم شبكة خاصة موثوقة فقط. رابط الطلاب غير مشفّر. استخدم أسماء مستعارة ومواد أصلية فقط، وأوقف الخادم بعد الدرس.
+Use private student codes only. Separate with spaces, commas or new lines. Students outside this list can still submit.|استخدم رموزًا خاصة للطلاب فقط، وافصل بينها بمسافات أو فواصل أو أسطر جديدة. يمكن لمن هم خارج القائمة تسليم الإجابات أيضًا.
+Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.|أرسل ملف المهمة ورابط الطالب إلى طلابك. يعيد كل طالب ملف الإجابات للتصحيح. احتفظ ببيانات متصفح المعلم حتى تصحح جميع الإجابات.
+Print the matching sheet at A4 size. Check activity code|اطبع الورقة المطابقة بحجم A4. تحقق من رمز النشاط
+on each photo.|في كل صورة.
+Live answer sheet|معاينة ورقة الإجابة
+Waiting for camera permission…|في انتظار إذن استخدام الكاميرا…
+Camera disconnected.|انقطع اتصال الكاميرا.
+Camera stopped.|توقفت الكاميرا.
+Fit all four squares in the frame. Capture stops the camera. No recording is saved.|أظهر المربعات الأربعة داخل الإطار. تتوقف الكاميرا عند الالتقاط ولا يُحفظ أي تسجيل.
+Camera unavailable. Check permissions or choose a JPEG or PNG.|تعذر تشغيل الكاميرا. تحقق من الأذونات أو اختر صورة JPEG أو PNG.
+Capture failed. Try another photo.|تعذر الالتقاط. جرّب صورة أخرى.
+Tap the center of the top left black square.|انقر وسط المربع الأسود العلوي الأيسر.
+Tap the top right square.|انقر المربع العلوي الأيمن.
+Tap the bottom right square.|انقر المربع السفلي الأيمن.
+Tap the bottom left square.|انقر المربع السفلي الأيسر.
+Batch complete.|اكتملت معالجة الصور.
+Choose JPEG or PNG under 16 MB.|اختر صورة JPEG أو PNG أصغر من ١٦ ميغابايت.
+Locating markers…|جارٍ تحديد مواضع العلامات…
+Automatic alignment unavailable. Tap the four squares.|تعذرت المحاذاة التلقائية. انقر المربعات الأربعة.
+Corner order is incorrect. Reset and tap clockwise.|ترتيب الزوايا غير صحيح. أعد التحديد باتجاه عقارب الساعة.
+Select all four corners again.|حدّد الزوايا الأربع مجددًا.
+Markers unclear. Tap the four squares clockwise starting at top left.|العلامات غير واضحة. انقر المربعات الأربعة باتجاه عقارب الساعة بدءًا من أعلى اليسار.
+Sheet outside frame.|الورقة خارج الإطار.
+Sheet ID unreadable or wrong activity. Check the printout or reset corners.|تعذرت قراءة معرّف الورقة أو أن النشاط غير مطابق. تحقق من الورقة المطبوعة أو أعد تحديد الزوايا.
+Check|تحقق
+Blank|فارغ
+I checked the activity code and all answers.|تحققت من رمز النشاط وجميع الإجابات.
+Review all rows and confirm first.|راجع جميع الصفوف وأكّد ذلك أولًا.
+Enter 1–40 letters within the selected choice range.|أدخل من حرف واحد إلى ٤٠ حرفًا ضمن نطاق الخيارات المحدد.
+Check student code and responses.|تحقق من رمز الطالب والإجابات.
+Duplicate student code|رمز الطالب مكرر
+Could not save. Export previous results and free space.|تعذر الحفظ. صدّر النتائج السابقة ووفّر مساحة تخزين.
+Save exams, class results and rosters, games, family progress, plans, page design, template, slides and installed resources. Includes answers and teacher notes. Store the file privately.|احفظ الاختبارات ونتائج الفصل وقوائم الطلاب والألعاب وتقدّم الأسرة والخطط وتصميم الصفحات والقالب والشرائح والموارد المثبتة. يحتوي الملف على الإجابات وملاحظات المعلم. احتفظ به في مكان خاص.
+Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded. Limit 12 MB.|تشمل النسخة السجلات المحفوظة الحالية فقط. احفظ التعديلات وأغلق علامات التبويب الأخرى أولًا. لا تشمل الإعدادات أو الإصدارات السابقة. الحد الأقصى ١٢ ميغابايت.
+Verifying records…|جارٍ التحقق من السجلات…
+Backup prepared. Check that the download completed.|أُعدّت النسخة الاحتياطية. تأكد من اكتمال التنزيل.
+Invalid workspace backup. No changes applied.|نسخة مساحة العمل غير صالحة. لم تتغير البيانات.
+Damaged or unsupported record. Restore a backup.|السجل تالف أو غير مدعوم. استعد نسخة احتياطية.
+Workspace exceeds 12 MB. Use individual tool exports.|يتجاوز حجم مساحة العمل ١٢ ميغابايت. صدّر البيانات من كل أداة على حدة.
+Workspace changed. Reopen the backup.|تغيرت مساحة العمل. أعد فتح النسخة الاحتياطية.
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),
 )
 
 export function arabic(text) {
+  const liveCount =
+    /^(\d+) questions from Exam Studio\. One point per correct answer, with no speed bonus\.$/.exec(text)
+  if (liveCount)
+    return (
+      'عدد الأسئلة من استوديو الاختبارات ' + liveCount[1] + '. نقطة واحدة لكل إجابة صحيحة دون مكافأة للسرعة.'
+    )
+  const scan = /^Q(\d+) · (Marked|Blank|Uncertain|Multiple) (\d+)%$/.exec(text)
+  if (scan) {
+    const kind = { Marked: 'محدد', Blank: 'فارغ', Uncertain: 'غير مؤكد', Multiple: 'عدة إجابات' }[scan[2]]
+    return 'س' + scan[1] + ' · ' + kind + ' ' + scan[3] + '%'
+  }
+  const photos =
+    /^Sheet ID matched\. Check orange rows\. Percentages show the fill gap between the top two choices\. (\d+) more photos\.$/.exec(
+      text,
+    )
+  if (photos)
+    return (
+      'تطابق معرّف الورقة. راجع الصفوف البرتقالية. توضّح النسب فرق التظليل بين الخيارين الأكثر تظليلًا. الصور المتبقية ' +
+      photos[1]
+    )
+  const saved = /^Saved · (\d+) \/ (\d+)$/.exec(text)
+  if (saved) return 'تم الحفظ · ' + saved[1] + ' من ' + saved[2]
   const join = /^Join with code (\d+)$/.exec(text)
   if (join) return 'انضم بالرمز ' + join[1]
   const session =
@@ -393,6 +459,12 @@ const surfaces = [
   'button[id]',
   'button[data-trash]',
   'button[data-uninstall]',
+  '#setup p',
+  '#guide',
+  '#cameraStatus',
+  '#marks option',
+  '#workspaceBackup > p',
+  '[data-safety]',
   '#taskHelp',
   '#taskReturn',
   '#take',

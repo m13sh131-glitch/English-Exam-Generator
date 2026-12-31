@@ -920,8 +920,8 @@ function classroom() {
         c.items.map((q) => e(q.correct)).join('') +
         '</p>'
       : button('send', 'Download student task') +
-        '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div>') +
-    '<details><summary>Activity roster</summary><p>Use private student codes only. Separate with spaces, commas or new lines. Students outside this list can still submit.</p><label>Expected codes<textarea id="roster" rows="5">' +
+        '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p data-safety>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div>') +
+    '<details><summary>Activity roster</summary><p data-safety>Use private student codes only. Separate with spaces, commas or new lines. Students outside this list can still submit.</p><label>Expected codes<textarea id="roster" rows="5">' +
     e((c.roster || []).join('\n')) +
     '</textarea></label><button id="saveRoster">Save roster</button><div role="status" id="attendance"></div></details>' +
     '<details><summary>Manage activity</summary><button id="deleteClass">Delete activity and results</button></details>'
@@ -966,7 +966,13 @@ function classroom() {
     }
   }
   run('deleteClass', () => {
-    if (confirm('Permanently delete this activity and all its results?')) {
+    if (
+      confirm(
+        document.documentElement.lang === 'ar'
+          ? 'هل تريد حذف هذا النشاط وجميع نتائجه نهائيًا؟'
+          : 'Permanently delete this activity and all its results?',
+      )
+    ) {
       const list = classes.filter((x) => x !== c)
       writeClasses(list)
       classes = list
@@ -1211,7 +1217,14 @@ function analytics() {
       .catch((err) => toast(err.message))
   $('work').onclick = (ev) => {
     const i = ev.target.dataset.drop
-    if (i !== undefined && confirm('Remove this student response?')) {
+    if (
+      i !== undefined &&
+      confirm(
+        document.documentElement.lang === 'ar'
+          ? 'هل تريد حذف إجابات هذا الطالب؟'
+          : 'Remove this student response?',
+      )
+    ) {
       const [removed] = rows.splice(+i, 1)
       if (!saveClasses()) rows.splice(+i, 0, removed)
       analytics()
@@ -1498,7 +1511,7 @@ function scanner() {
     return
   }
   w.innerHTML =
-    '<h2>Scan a paper response</h2><p>Print the matching sheet at A4 size. Check activity code <b>' +
+    '<h2>Scan a paper response</h2><p data-safety>Print the matching sheet at A4 size. Check activity code <b>' +
     c.id.slice(0, 8) +
     '</b> on each photo.</p>' +
     button('blank', 'Download blank sheet') +

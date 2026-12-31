@@ -82,7 +82,7 @@ export async function validateWorkspace(data) {
 }
 
 export function workspace(root, signal) {
-  root.innerHTML = `<section class="panel"><h2>Private workspace backup</h2>
+  root.innerHTML = `<section id="workspaceBackup" class="panel"><h2>Private workspace backup</h2>
   <p>Save exams, class results and rosters, games, family progress, plans, page design, template, slides and installed resources. Includes answers and teacher notes. Store the file privately.</p>
   <p>Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded. Limit 12 MB.</p>
   <button id="saveWorkspace">Download private backup</button>
@@ -93,6 +93,7 @@ export function workspace(root, signal) {
     restore = $('restoreWorkspace'),
     file = $('workspaceFile'),
     status = $('backupStatus')
+  const rtl = () => document.documentElement.lang === 'ar'
   let before, after
   async function run(action) {
     save.disabled = file.disabled = restore.disabled = true
@@ -143,12 +144,22 @@ export function workspace(root, signal) {
     run(async () => {
       if (
         !confirm(
-          'Replace all listed saved data, including scores and recovery copies, and reload? A backup of current data will download first.',
+          rtl()
+            ? 'هل تريد استبدال جميع البيانات المحفوظة المذكورة بما فيها الدرجات ونسخ الاسترداد وإعادة تحميل الصفحة؟ ستُنزّل أولًا نسخة احتياطية من البيانات الحالية.'
+            : 'Replace all listed saved data, including scores and recovery copies, and reload? A backup of current data will download first.',
         )
       )
         return
       await backup(before)
-      if (signal.aborted || !confirm('Verify the current backup was saved. Proceed with replacement?')) return
+      if (
+        signal.aborted ||
+        !confirm(
+          rtl()
+            ? 'تأكد من حفظ النسخة الاحتياطية الحالية. هل تريد متابعة الاستبدال؟'
+            : 'Verify the current backup was saved. Proceed with replacement?',
+        )
+      )
+        return
       await replaceWorkspace(before, after)
       location.reload()
     })
