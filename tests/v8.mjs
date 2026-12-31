@@ -62,3 +62,19 @@ test('analytics handles blanks, variability and small samples', () => {
   assert.equal(summary({ items, rows: Array(5).fill(rows).flat() }).questions[1].r, 1)
   assert.equal(csv([['-A', '"']]), '"\'-A",""""')
 })
+import { parseDraft } from '../teacher/ai.js'
+import { requestFor } from '../scripts/inference.mjs'
+import { validatePlans, material } from '../teacher/planner.js'
+test('loopback prompt contract limits and model response validation', () => {
+  const input = { model: 'english:1b', task: 'Questions', passage: 'A garden' }
+  assert.equal(requestFor(input).stream, true)
+  for (const model of ['https://host', 'remote:cloud', '../x'])
+    assert.throws(() => requestFor({ ...input, model }))
+  assert.throws(() => requestFor({ ...input, passage: 'a'.repeat(4001) }))
+  assert.throws(() => parseDraft('{"items":[{"explanation":"check"}]}', true))
+  const item = { ...bank[0], explanation: 'Why', image: { id: 'x' } }
+  assert.equal(parseDraft(JSON.stringify({ items: [item] }), true)[0].image, undefined)
+  assert.throws(() => validatePlans([{}]))
+  const text = 'Flowers bring bees into gardens. Students discover new plants near school.'
+  assert.match(material({ text, title: 'A garden' }), /True or false/)
+})

@@ -670,3 +670,26 @@ dialog::backdrop {
     background: white;
   }
 }
+.wide {
+  grid-column: 1/-1;
+}
+#agenda .agenda {
+  width: 100%;
+  background: var(--soft);
+  text-align: start;
+  margin-top: 6px;
+}
+#lessonPrint {
+  display: none;
+}
+@media print {
+  #app:has(#lessonPrint) > :not(#lessonPrint) {
+    display: none;
+  }
+  #lessonPrint {
+    display: block;
+    color: black;
+    white-space: pre-wrap;
+  }
+}
+summary{min-height:30px;padding-block:4px}

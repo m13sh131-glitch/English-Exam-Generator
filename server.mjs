@@ -24,6 +24,8 @@ const types = {
 http
   .createServer(async (req, res) => {
     if (teacher && req.url === '/live') return teacher(req, res)
+    if (process.argv.includes('--ai') && req.headers.host === host && req.url === '/inference')
+      return (await import('./scripts/inference.mjs')).inference(req, res)
     const fail = (status) => {
       res.writeHead(status)
       res.end()

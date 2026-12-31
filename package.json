@@ -7,6 +7,7 @@
     "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs tests/scanner.mjs tests/live.mjs",
     "start": "node server.mjs",
     "live": "node server.mjs --live",
+    "ai": "node server.mjs --ai",
     "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
     "assets": "node scripts/assets.mjs",

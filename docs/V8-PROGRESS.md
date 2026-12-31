@@ -26,3 +26,7 @@ Added opt-in private-interface HTTP host with separate loopback teacher routes, 
 ## 5 · Practice
 
 The bilingual postcard route uses existing best-star evidence across ten worlds. Added pause, volume, high contrast and typed recall in the creator (five formats). Tracing interpolates pointer samples and reports guided coverage and backward movement, with tolerance selection and replay of a recent stroke. Added installed voice selection, repetition, two in-memory takes and a waveform where decoding succeeds. Chromium passed all 100 activity regressions, simulated touch, recall, pause, comparison retention and discard, axe samples, responsive sweeps and offline routes. No speech recognition, handwriting classification or diagnostic scores.
+
+## 6 · Weekly planner and optional inference
+
+Added a local weekly calendar, class filtering, lesson templates, editable rule-based revision packs and recovery. Source Lab and Planner exchange text and objectives. An opt-in Node adapter limits requests to a fixed local Ollama endpoint and installed non-cloud completion models, streams draft output, and validates it before review. Tests cover bounded inputs and malformed output. Chromium passed the planner round trip, backup, deletion, restore, revision pack, axe check and absent-engine path. Increased small disclosure targets after an axe failure. No local model is installed here. No inference quality or device speed claims.

@@ -82,3 +82,19 @@ with sync_playwright() as w:
  p.click('#acceptLayout');p.wait_for_selector('.exam-paper')
  print('DOCX, PDF, Markdown, versions and paginated print passed',flush=True)
  assert not errors,errors
+ nav('Source Lab');p.fill('#objective','Locate facts in a text.');p.click('#planLesson')
+ p.fill('#plan-group','Room 4')
+ p.click('#savePlan');wait("document.querySelector('#planMessage').innerText.includes('Saved')")
+ p.click('#resources');assert 'True or false' in p.input_value('#packText')
+ p.get_by_text('Backup and recovery').click()
+ archive=download('#exportPlans')
+ p.click('#deletePlans')
+ upload('#importPlans','backup.json',archive)
+ p.wait_for_selector('.agenda')
+ assert p.input_value('#plan-group')=='Room 4'
+ axe()
+ p.click('#openSource');assert p.input_value('#objective')=='Locate facts in a text.'
+ p.click('#localAI');p.click('#detect')
+ wait("document.querySelector('#response').textContent.includes('unavailable')")
+ assert not errors,errors
+ print('Planner, review pack, restore and optional engine failure passed',flush=True)

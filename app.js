@@ -54,6 +54,9 @@ function nav() {
 }
 let controller,
   variants = []
+let planSeed,
+  aiSource = '',
+  aiQuestions = []
 function show(v) {
   controller?.abort()
   controller = new AbortController()
@@ -63,7 +66,7 @@ function show(v) {
     app.innerHTML = '<p role="status">Opening…</p>'
     try {
       const mod = await loader()
-      if (!signal.aborted) fn(mod)
+      if (!signal.aborted) await fn(mod)
     } catch (err) {
       if (!signal.aborted) app.textContent = err.message
     }
@@ -112,6 +115,40 @@ function show(v) {
               meta.model = v.model
               show('Exam Studio')
             }),
+        ),
+      Planner: () =>
+        lazy(
+          () => import('./teacher/planner.js'),
+          ({ planner }) => {
+            const initial = planSeed
+            planSeed = null
+            return planner(
+              app,
+              initial,
+              (lesson) => {
+                importedScript = lesson.text
+                show('Source Lab')
+                importedScript = ''
+                $('lesson').value = lesson.title
+                $('objective').value = lesson.objective
+              },
+              signal,
+            )
+          },
+        ),
+      'Local AI': () =>
+        lazy(
+          () => import('./teacher/ai.js'),
+          ({ assistant }) => {
+            assistant(app, aiSource, signal, (text, qs) => {
+              importedScript = text
+              aiQuestions = qs
+              show('Source Lab')
+              importedScript = ''
+              aiQuestions = []
+            })
+            aiSource = ''
+          },
         ),
       'Source Lab': sourceLab,
       Listening: listening,
@@ -1167,6 +1204,21 @@ function draft(audio) {
         correct: 'To provide shade',
       })
   } else {
+    if (box.insertAdjacentHTML) {
+      $('toListening').insertAdjacentHTML(
+        'afterend',
+        ' <button id="planLesson">Plan this lesson</button> <button id="localAI">Open in Local AI</button><label>Learning objective<input id="objective" maxlength=400></label>',
+      )
+      $('planLesson').onclick = () => {
+        planSeed = { title: $('lesson').value, text: $('source').value, objective: $('objective').value }
+        show('Planner')
+      }
+      $('localAI').onclick = () => {
+        aiSource = $('source').value
+        show('Local AI')
+      }
+      for (const q of aiQuestions) add(q)
+    }
     $('toListening').onclick = () => {
       if (!$('source').value.trim() || $('source').value.length > 4000)
         return toast('Choose a passage of 1 to 4,000 characters first.')
@@ -1218,6 +1270,7 @@ function draft(audio) {
         correct: options[idx],
         image: el.image,
         ...el.citation,
+        objective: audio ? 'Listening' : $('objective').value,
         status: 'Approved',
         subject: 'English',
         category: audio ? 'Listening' : 'Reading',

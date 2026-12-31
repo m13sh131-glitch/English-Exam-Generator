@@ -5,6 +5,7 @@ const sections = [
     'Workspace',
     {
       Library: 'library',
+      Planner: 'clipboard-list',
       'Exam Studio': 'file-pen-line',
       'Question Bank': 'layers',
       'Saved Exams': 'folder-open',
@@ -21,6 +22,7 @@ const sections = [
       Quiz: 'clipboard-list',
       Student: 'user-round',
       Parents: 'users',
+      'Local AI': 'sparkles',
       About: 'circle-help',
     },
   ],
