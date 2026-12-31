@@ -134,7 +134,7 @@ export function design(root, items, meta, apply, toast) {
   const $ = (id) => root.querySelector('#' + id),
     state = $('layoutState')
   function change(fn, save = true) {
-    undo.push(structuredClone(p))
+    if (p.items.length) undo.push(structuredClone(p))
     if (undo.length > 20) undo.shift()
     redo.length = 0
     fn()
@@ -160,6 +160,15 @@ export function design(root, items, meta, apply, toast) {
     })
   }
   function render(save = false) {
+    for (const name of ['acceptLayout', 'project', 'proof', 'press', 'htmlPaper'])
+      $(name).disabled = !p.items.length
+    if (!p.items.length) {
+      $('inspector').innerHTML =
+        '<h2>Open a paper</h2><p>Recover a local project or open a teacher file above. To start from scratch, generate questions in Exam Studio.</p><button data-view="Exam Studio">Exam Studio</button>'
+      $('undo').disabled = true
+      $('redo').disabled = true
+      return
+    }
     idx = Math.min(idx, p.items.length - 1)
     const q = p.items[idx],
       x = p.layout
@@ -245,6 +254,11 @@ export function design(root, items, meta, apply, toast) {
       .then(async () => {
         if (id !== revision) return
         container.querySelectorAll('.block')[idx].classList.add('selected')
+        const width = container.querySelector('.folio').offsetWidth
+        const scale = Math.min(1, Math.max(0.65, container.clientWidth / width))
+        container.style.transformOrigin = 'top left'
+        container.style.transform = 'scale(' + scale + ')'
+        container.style.marginBottom = '-' + Math.floor(container.offsetHeight * (1 - scale)) + 'px'
         for (const k of ['press', 'htmlPaper']) $(k).disabled = false
         if (save) await put('design', p)
         if (id === revision)
@@ -294,6 +308,8 @@ export function design(root, items, meta, apply, toast) {
   })
   const pageHTML = () => {
     review(p.items)
+    if (p.items.some((q) => q.status === 'Rejected'))
+      throw Error('Revise rejected questions before exporting.')
     const clone = paper.firstElementChild.cloneNode(true)
     clone.querySelector('style').remove()
     clone.querySelectorAll('.block').forEach((b) => {

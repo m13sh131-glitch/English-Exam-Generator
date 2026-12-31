@@ -52,7 +52,7 @@ function toast(s) {
 function nav() {
   $('nav').innerHTML = navigation(view)
 }
-let controller,
+let controller = new AbortController(),
   variants = []
 let deckSeed,
   planSeed,
@@ -96,7 +96,8 @@ function show(v) {
               items,
               meta,
               (p) => {
-                const { items: qs, ...m } = p
+                const { items: qs, grade: g, title, teacher, school, model, layout } = p
+                const m = { grade: g, title, teacher, school, model, layout }
                 grade = m.grade
                 items = qs
                 variants = []
@@ -327,7 +328,10 @@ function studio() {
     })
   action('docx', () => word(items, meta, zip))
   action('docKey', () => word(items, meta, zip, true))
-  action('designer', () => show('Designer'))
+  run('designer', () => {
+    if (items.length) review(items)
+    show('Designer')
+  })
   action('blueprint', () => show('Blueprint'))
   if (variants.length) {
     $('variants').innerHTML = variants
@@ -760,6 +764,40 @@ function classroom() {
         : '<button data-view="Exam Studio">Build an exam</button>') +
       ' <button data-view="Listening">Listening lesson</button> <button data-view="Source Lab">From a document</button></section>',
   )
+  app.insertAdjacentHTML(
+    'beforeend',
+    '<section class="panel"><details><summary>Private gradebook backup</summary><p>Includes answer keys, codes and scores. Keep the file private. Restoration replaces the activities on this device.</p>' +
+      (classes.length ? '<button id="backupClass">Download gradebook</button>' : '') +
+      '<label>Restore from backup<input id="restoreClass" type="file" accept=".json"></label></details></section>',
+  )
+  if (classes.length)
+    run('backupClass', async () => {
+      const { backup } = await import('./teacher/backup.js')
+      await backup(classes)
+    })
+  $('restoreClass').onchange = async (ev) => {
+    try {
+      const { restore } = await import('./teacher/backup.js')
+      const list = await restore(ev.target.files[0])
+      if (
+        !ev.target.isConnected ||
+        !confirm(
+          'Replace ' +
+            classes.length +
+            ' activities with ' +
+            list.length +
+            ' from the backup? This also replaces scores.',
+        )
+      )
+        return
+      localStorage.setItem('eth.classes', JSON.stringify(list))
+      classes = list
+      active = list[0]
+      classroom()
+    } catch (err) {
+      toast(err.message)
+    }
+  }
   if (items.length)
     run('publishClass', () => {
       review(items)
@@ -822,9 +860,10 @@ function classroom() {
   }
   run('deleteClass', () => {
     if (confirm('Permanently delete this activity and all its results?')) {
-      classes = classes.filter((x) => x !== c)
+      const list = classes.filter((x) => x !== c)
+      localStorage.setItem('eth.classes', JSON.stringify(list))
+      classes = list
       active = classes[0]
-      saveClasses()
       classroom()
     }
   })
@@ -1000,7 +1039,7 @@ function analytics() {
           '<p>' +
           e(r.code) +
           ' · ' +
-          r.source +
+          e(r.source) +
           ' · ' +
           scores[i] +
           ' / ' +
@@ -1056,8 +1095,8 @@ function analytics() {
   $('work').onclick = (ev) => {
     const i = ev.target.dataset.drop
     if (i !== undefined && confirm('Remove this student response?')) {
-      rows.splice(+i, 1)
-      saveClasses()
+      const [removed] = rows.splice(+i, 1)
+      if (!saveClasses()) rows.splice(+i, 0, removed)
       analytics()
     }
   }

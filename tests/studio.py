@@ -59,7 +59,7 @@ with sync_playwright() as w:
  p.wait_for_selector('#drafts fieldset')
  assert 'lesson.md' in p.inner_text('#drafts')
  p.click('#use');p.wait_for_selector('.exam-paper')
- p.fill('#count','24');p.click('#build');p.click('#blueprint');p.click('#prepare')
+ p.select_option('#cat','Illustrated');p.fill('#count','24');p.click('#build');p.click('#blueprint');p.click('#prepare')
  p.click('[data-model=B]');p.click('[data-variant=C]')
  assert p.input_value('#model')=='C'
  p.click('#designer');p.wait_for_selector('#press:enabled')

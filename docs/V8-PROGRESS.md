@@ -42,3 +42,7 @@ Split the library entry from the full workspace. Generated 13 licensed covers an
 ## 9 · Packaging and final verification
 
 Added a single public-runner PR check and kept Windows packaging manual. The lockfile install, catalog regeneration, staging, desktop dependency install with lifecycle scripts disabled and electron-builder version check (26.18.0) succeeded locally. The Python packaging script compares staged contents to source, checks offline coverage and tests both ZIPs. Web and desktop-source artifacts are distinct from native installers. Windows and Wine are unavailable. See V8-REPORT.md for the final test record.
+
+### Review fixes
+
+The first PR job exposed a lifecycle regression after deferring startup. The standalone integration harness calls the scanner before routing through show(). Initialize its cancellation controller at module load. Reproduced the failure and passed integration after the fix. Added an offline-tested private gradebook backup with validation and atomic replacement and allowed Designer recovery before building a new paper. The 21st Node test checks restored answer sets, IDs and duplicate codes.

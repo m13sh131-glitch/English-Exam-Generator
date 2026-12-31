@@ -1,0 +1,72 @@
+import { review, decodeImages, validText } from '../shared/packages.js'
+import { safeJSON, seal, verify } from '../shared/vault.js'
+import { download } from '../shared/storage.js'
+
+export async function gradebook(record) {
+  const data = await verify(record)
+  if (
+    data?.format !== 'eth-classes/8' ||
+    !Array.isArray(data.classes) ||
+    !data.classes.length ||
+    data.classes.length > 500
+  )
+    throw Error('Invalid gradebook.')
+  const ids = new Set()
+  const result = []
+  for (const { id, title, items, audio, rows, model, created } of data.classes) {
+    if (
+      typeof id !== 'string' ||
+      !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ||
+      ids.has(id) ||
+      !validText(title, 160) ||
+      typeof audio !== 'string' ||
+      audio.length > 4000 ||
+      !Array.isArray(rows) ||
+      rows.length > 5000
+    )
+      throw Error('Check activity identifiers and results.')
+    ids.add(id)
+    review(items)
+    const codes = new Set()
+    for (const row of rows) {
+      if (
+        typeof row?.code !== 'string' ||
+        !/^[a-z0-9_-]{1,32}$/i.test(row.code) ||
+        codes.has(row.code.toLowerCase()) ||
+        !['Mobile', 'Paper'].includes(row.source) ||
+        !Array.isArray(row.answers) ||
+        row.answers.length !== items.length ||
+        row.answers.some((v) => !Number.isInteger(v) || v < -1 || v > 3)
+      )
+        throw Error('Duplicate code or invalid response.')
+      codes.add(row.code.toLowerCase())
+    }
+    for (const q of items) {
+      if (q.grade !== undefined && (!Number.isInteger(q.grade) || q.grade < 0 || q.grade > 12))
+        throw Error('Invalid grade.')
+      if (q.marks !== undefined && (!Number.isInteger(q.marks) || q.marks < 1 || q.marks > 100))
+        throw Error('Invalid marks.')
+      if (q.lines !== undefined && ![0, 1, 2, 3].includes(q.lines)) throw Error('Invalid writing space.')
+    }
+    await decodeImages(items)
+    result.push({
+      id,
+      title,
+      items,
+      audio,
+      rows,
+      model: ['A', 'B', 'C', 'D'].includes(model) ? model : 'A',
+      created: typeof created === 'string' ? created.slice(0, 24) : undefined,
+    })
+  }
+  return result
+}
+export async function backup(classes) {
+  const file = await seal({ format: 'eth-classes/8', classes })
+  await gradebook(file)
+  download('private-gradebook.json', JSON.stringify(file))
+}
+export async function restore(f) {
+  if (!f || f.size > 12000000) throw Error('Select a gradebook backup under 12 MB.')
+  return gradebook(safeJSON(await f.text()))
+}

@@ -78,3 +78,12 @@ test('loopback prompt contract limits and model response validation', () => {
   const text = 'Flowers bring bees into gardens. Students discover new plants near school.'
   assert.match(material({ text, title: 'A garden' }), /True or false/)
 })
+import { gradebook } from '../teacher/backup.js'
+test('gradebook round-trip preserves frozen items and rejects bad submissions', async () => {
+  const row = { code: 'Student-A', source: 'Mobile', answers: [1] }
+  const c = { id: crypto.randomUUID(), title: 'A', items: [bank[0]], audio: '', rows: [row] }
+  const pack = (classes) => seal({ format: 'eth-classes/8', classes })
+  assert.deepEqual((await gradebook(await pack([c])))[0].items, c.items)
+  for (const corrupt of [{ rows: [row, row] }, { rows: [{ ...row, answers: [9] }] }, { id: 'invalid' }])
+    await assert.rejects(gradebook(await pack([{ ...c, ...corrupt }])))
+})
