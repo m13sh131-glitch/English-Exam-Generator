@@ -1,0 +1,449 @@
+// Translate interface labels only. Route IDs, option values, user work and print
+// content remain in their original language. Loaded on demand by the teacher shell.
+const words = new Map(
+  `Workspace|مساحة العمل
+Create|إنشاء
+Practice|تدريب
+Library|المكتبة
+Curriculum library|مكتبة المناهج
+Planner|المخطط
+Resources|الموارد
+Exam Studio|استوديو الاختبارات
+Question Bank|بنك الأسئلة
+Saved Exams|الاختبارات المحفوظة
+Backups|النسخ الاحتياطية
+Source Lab|مختبر المصادر
+Listening|الاستماع
+Game Creator|مصمم الألعاب
+Presentations|العروض التقديمية
+Classroom|الفصل
+Classroom Live|الفصل المباشر
+Scanner|الماسح الضوئي
+Analytics|تحليل النتائج
+Quiz|اختبار قصير
+Student|الطالب
+Parents|أولياء الأمور
+Local AI|الذكاء الاصطناعي المحلي
+About|حول التطبيق
+Kids Zone|منطقة الأطفال
+Books|الكتب
+Blueprint|جدول المواصفات
+Designer|مصمم الصفحات
+New exam|اختبار جديد
+Local workspace|مساحة عمل محلية
+Offline ready|جاهز للعمل دون اتصال
+Offline|دون اتصال
+Offline setup unavailable|تعذر إعداد العمل دون اتصال
+Update ready|تحديث متاح
+Search|بحث
+Search workspace (Ctrl K)|البحث في مساحة العمل (Ctrl K)
+Search workspace|البحث في مساحة العمل
+Toggle theme|تبديل المظهر
+Skip to content|انتقل إلى المحتوى
+What are you teaching?|ماذا ستدرّس اليوم؟
+Plan a lesson, draft questions and follow class progress.|خطط لدرس، وأعدّ أسئلة، وتابع تقدّم طلابك.
+Import lesson|استيراد درس
+My week|أسبوعي
+Browse by grade|تصفح حسب الصف
+All grades|كل الصفوف
+← All grades|كل الصفوف ←
+Elementary|الابتدائية
+Middle|المتوسطة
+High school|الثانوية
+KG|الروضة
+Kindergarten|الروضة
+General English practice · Includes legacy templates. Review questions before sharing.|تدريبات عامة على اللغة الإنجليزية تشمل نماذج سابقة. راجع الأسئلة قبل مشاركتها.
+Build and edit printable assessments|إنشاء الاختبارات القابلة للطباعة وتحريرها
+Interactive practice and scoring|تدريب تفاعلي وتصحيح
+Search, filter and inspect items|البحث عن الأسئلة وتصفيتها ومراجعتها
+Official resource portal|بوابة الموارد الرسمية
+Open your saved assessments|فتح اختباراتك المحفوظة
+Go to|انتقال إلى
+Find a tool, grade or saved exam|ابحث عن أداة أو صف أو اختبار محفوظ
+Close|إغلاق
+Cancel|إلغاء
+Next|التالي
+Previous|السابق
+Previous revision|النسخة السابقة
+Remove|إزالة
+Delete|حذف
+Open|فتح
+Export|تصدير
+Replace|استبدال
+Results|النتائج
+Print|طباعة
+Stop|إيقاف
+Assessment settings|إعدادات الاختبار
+Import exam or worksheet|استيراد اختبار أو ورقة عمل
+Grade|الصف
+School|المدرسة
+Teacher|المعلم
+Title|العنوان
+Category|الفئة
+Term|الفصل الدراسي
+Model|النموذج
+Questions|الأسئلة
+Question|السؤال
+Answer distribution|توزيع الإجابات
+Questions per page|عدد الأسئلة في الصفحة
+Generate new exam|إنشاء اختبار جديد
+Save exam|حفظ الاختبار
+Generate an exam to preview it.|أنشئ اختبارًا لمعاينته.
+Edit questions and pictures|تعديل الأسئلة والصور
+Add question|إضافة سؤال
+Share teacher content|مشاركة مواد المعلم
+Content author|مؤلف المحتوى
+License for your content|ترخيص المحتوى
+Export exam|تصدير الاختبار
+Export worksheet|تصدير ورقة العمل
+Design pages|تصميم الصفحات
+Review & versions|المراجعة والنماذج
+Download PDF|تنزيل PDF
+Download answer key PDF|تنزيل مفتاح الإجابة بصيغة PDF
+Use in class|استخدام في الفصل
+Download DOCX|تنزيل DOCX
+Key DOCX|مفتاح الإجابة بصيغة DOCX
+Flashcards / slides|بطاقات تعليمية وشرائح
+Edit presentation|تعديل العرض
+Create game|إنشاء لعبة
+Saved on this device|المحفوظات على هذا الجهاز
+Review and metadata|المراجعة والبيانات الوصفية
+Show answer|إظهار الإجابة
+Add picture|إضافة صورة
+Remove picture|إزالة الصورة
+Picture library|مكتبة الصور
+Choose picture|اختيار صورة
+Alternative text|النص البديل
+Height (px)|الارتفاع بالبكسل
+Apply picture|تطبيق الصورة
+Assessment blueprint|جدول مواصفات الاختبار
+Seed|رمز التوزيع
+Prepare versions|إعداد النماذج
+Review suggestions|اقتراحات المراجعة
+Apply to exam|تطبيق على الاختبار
+Undo|تراجع
+Redo|إعادة
+Recover autosave|استعادة الحفظ التلقائي
+Previous save|الحفظ السابق
+Clear autosave|مسح الحفظ التلقائي
+Export project|تصدير المشروع
+Open project|فتح مشروع
+Open a paper|فتح ورقة اختبار
+Page setup|إعداد الصفحة
+Paper|الورق
+Columns|الأعمدة
+Margins (mm)|الهوامش بالملليمتر
+Landscape|أفقي
+Compact|تباعد ضيق
+Black and white|أبيض وأسود
+Header, table and footer|الرأس والجدول والتذييل
+School logo|شعار المدرسة
+Instructions|التعليمات
+Footer|التذييل
+Save template|حفظ القالب
+Use template|استخدام القالب
+Section heading|عنوان القسم
+Prompt|نص السؤال
+Marks|الدرجات
+Answer lines|سطور الإجابة
+Start page|بدء صفحة جديدة
+Picture|صورة
+Move up|نقل لأعلى
+Move down|نقل لأسفل
+Move section to question|نقل القسم إلى السؤال
+Move section|نقل القسم
+Show key|عرض مفتاح الإجابة
+Show questions|عرض الأسئلة
+Print / PDF|طباعة أو حفظ PDF
+Save HTML|حفظ HTML
+Visual PDF|ملف PDF مصوّر
+Editable DOCX|مستند DOCX قابل للتحرير
+Create from a lesson|إنشاء من درس
+Listening studio|استوديو الاستماع
+PDF pages · up to 100|صفحات PDF حتى ١٠٠ صفحة
+PDF OCR|التعرّف على النص في PDF
+Selectable text only|النص القابل للتحديد فقط
+Scan pages without text|مسح الصفحات التي لا تحتوي على نص
+Scan every selected page|مسح كل صفحة محددة
+Local OCR language|لغة التعرّف المحلي على النص
+English|الإنجليزية
+Arabic|العربية
+PDF, DOCX, TXT, Markdown or image|ملف PDF أو DOCX أو TXT أو Markdown أو صورة
+Chapter or page|الفصل أو الصفحة
+Cancel import|إلغاء الاستيراد
+Source text|النص المصدر
+Listening script|نص الاستماع
+Open text in Listening|فتح النص في الاستماع
+Rule-based draft|مسودة وفق القواعد
+Draft questions|صياغة الأسئلة
+Use reviewed questions|استخدام الأسئلة المراجعة
+Open in Local AI|فتح في الذكاء الاصطناعي المحلي
+Plan this lesson|تخطيط الدرس
+Device voice|صوت الجهاز
+Repeat|التكرار
+Speed|السرعة
+▶ Play|▶ تشغيل
+Pronunciation practice|تدريب النطق
+Record locally|تسجيل محلي
+Stop recording|إيقاف التسجيل
+Discard|حذف التسجيل
+Keep for comparison|الاحتفاظ للمقارنة
+Local AI settings|إعدادات الذكاء الاصطناعي المحلي
+Test connection|اختبار الاتصال
+Use local rules|استخدام القواعد المحلية
+Installed model|النموذج المثبت
+Task|المهمة
+Selected passage · up to 4,000 characters|النص المحدد حتى ٤٠٠٠ حرف
+Send to local model|إرسال إلى النموذج المحلي
+Unverified draft|مسودة لم تُراجع
+Review in Source Lab|مراجعة في مختبر المصادر
+Review in Game Creator|مراجعة في مصمم الألعاب
+My games|ألعابي
+Import a teacher game|استيراد لعبة تعليمية
+New game|لعبة جديدة
+Game settings|إعدادات اللعبة
+Learning objective|هدف التعلم
+Format|نوع اللعبة
+Difficulty|الصعوبة
+Preview game|معاينة اللعبة
+Save game|حفظ اللعبة
+Export game|تصدير اللعبة
+Build from words|إنشاء من كلمات
+One clue and answer per line, separated by =|تلميح وإجابة في كل سطر يفصل بينهما =
+Add at least four pairs|إضافة أربعة أزواج على الأقل
+Car race|سباق سيارات
+Football|كرة القدم
+Flashcards|بطاقات تعليمية
+Typed recall|استرجاع بالكتابة
+Build the answer|تكوين الإجابة
+Listen and type|استمع واكتب
+Resource library|مكتبة الموارد
+Preview a local resource or V7 teacher file|معاينة مورد محلي أو ملف معلم من الإصدار السابع
+Offline collection|مجموعة متاحة دون اتصال
+Search resources|البحث في الموارد
+Suggested grade|الصف المقترح
+Resource type|نوع المورد
+Inspect contents|معاينة المحتويات
+Install resource|تثبيت المورد
+Installed on this device|الموارد المثبتة على الجهاز
+Clear installed resources|مسح الموارد المثبتة
+Lesson preparation|تحضير الدروس
+Teaching date|تاريخ التدريس
+Class|الفصل
+Unit|الوحدة
+Lesson|الدرس
+Teaching strategy|استراتيجية التدريس
+Classroom activity|نشاط صفي
+Homework|الواجب المنزلي
+Assessment|التقويم
+Revision|المراجعة
+Lesson material|مادة الدرس
+Week containing|الأسبوع الذي يشمل
+Filter by class|تصفية حسب الفصل
+New lesson|درس جديد
+Save lesson|حفظ الدرس
+Print lesson|طباعة الدرس
+Use as template|استخدام كقالب
+Open in Source Lab|فتح في مختبر المصادر
+Draft revision pack|إعداد حزمة مراجعة
+Export reviewed text|تصدير النص بعد المراجعة
+Backup and recovery|النسخ الاحتياطي والاستعادة
+Download plans|تنزيل الخطط
+Restore plans|استعادة الخطط
+Delete all plans|حذف كل الخطط
+Edit slide|تعديل الشريحة
+Add slide|إضافة شريحة
+Heading|العنوان
+Body or script|المحتوى أو النص
+Teacher notes|ملاحظات المعلم
+Layout|التخطيط
+Answer or definition|الإجابة أو التعريف
+Choices · one per line|الخيارات، خيار في كل سطر
+Full screen|ملء الشاشة
+Save locally|حفظ محلي
+Export HTML|تصدير HTML
+Export teacher deck|تصدير عرض المعلم
+Delete save|حذف المحفوظات
+Share a teacher deck or convert to PPTX|مشاركة عرض المعلم أو تحويله إلى PPTX
+Host a round|استضافة جولة
+Local network setup|إعداد الشبكة المحلية
+Time per question (seconds)|وقت السؤال بالثواني
+Scoring|احتساب الدرجات
+Open lobby|فتح غرفة الانتظار
+Close session|إغلاق الجلسة
+Download summary CSV|تنزيل ملخص CSV
+Start a class activity|بدء نشاط صفي
+Activity title|عنوان النشاط
+Build an exam|إنشاء اختبار
+Listening lesson|درس استماع
+From a document|من مستند
+Class activity|نشاط الفصل
+Download student task|تنزيل مهمة الطالب
+Student link|رابط الطالب
+Import student responses|استيراد إجابات الطلاب
+Activity roster|قائمة طلاب النشاط
+Expected codes|الرموز المتوقعة
+Save roster|حفظ القائمة
+Manage activity|إدارة النشاط
+Delete activity and results|حذف النشاط والنتائج
+Private gradebook backup|نسخة خاصة من سجل الدرجات
+Download gradebook|تنزيل سجل الدرجات
+Restore from backup|استعادة نسخة احتياطية
+Grade an external paper|تصحيح اختبار ورقي خارجي
+Paper title|عنوان الاختبار
+Choices per question|عدد الخيارات لكل سؤال
+Answer key · up to 40 letters|مفتاح الإجابة حتى ٤٠ حرفًا
+Create paper activity|إنشاء نشاط ورقي
+Paper scanner|ماسح أوراق الإجابة
+Scan a paper response|مسح ورقة إجابة
+Start live camera|تشغيل الكاميرا
+Stop camera|إيقاف الكاميرا
+Capture for review|التقاط للمراجعة
+Download blank sheet|تنزيل ورقة فارغة
+Take or choose a photo|التقاط صورة أو اختيارها
+Phone camera|كاميرا الهاتف
+Skip photo|تخطي الصورة
+Reset corners|إعادة تحديد الزوايا
+Student code|رمز الطالب
+Save reviewed result|حفظ النتيجة بعد المراجعة
+Create a class activity|إنشاء نشاط صفي
+No responses yet|لا توجد إجابات بعد
+Import responses|استيراد الإجابات
+Scan paper|مسح الورقة
+Excel workbook|مصنف Excel
+Student scores|درجات الطلاب
+Add responses|إضافة إجابات
+Questions by difficulty|الأسئلة حسب الصعوبة
+Score distribution|توزيع الدرجات
+Report for|تقرير عن
+Scores CSV|الدرجات بصيغة CSV
+Print report / PDF|طباعة التقرير أو حفظه بصيغة PDF
+Distractors and item discrimination|البدائل وتمييز الأسئلة
+Start quiz|بدء الاختبار
+Task file|ملف المهمة
+Submit answers|إرسال الإجابات
+Private workspace backup|نسخة خاصة من مساحة العمل
+Download private backup|تنزيل نسخة خاصة
+Inspect backup|فحص النسخة الاحتياطية
+Replace saved workspace|استبدال مساحة العمل المحفوظة
+About this release|حول هذا الإصدار`
+    .split('\n')
+    .map((line) => line.split('|')),
+)
+
+export function arabic(text) {
+  const grade = /^Grade (\d+)$/.exec(text)
+  if (grade) return 'الصف ' + grade[1]
+  const questions = /^(\d+) questions$/.exec(text)
+  if (questions) return questions[1] + ' سؤالًا'
+  return words.get(text) ?? text
+}
+
+// Scope observation to UI controls. Never translate option values, answers,
+// imported content, editor fields, gradebook entries or the Kids Zone.
+const surfaces = [
+  'nav small',
+  '[data-view]',
+  'button[id]',
+  'button[data-trash]',
+  'button[data-uninstall]',
+  '#commands span',
+  '.local',
+  '#heading',
+  '#crumb',
+  '.skip',
+  '.banner h2',
+  '.banner p',
+  '.browse h2',
+  '#levels button',
+  '.gradeinfo strong',
+  '.gradeinfo > span',
+  '.grades + p',
+  '.service span',
+  'label',
+  'summary',
+  '.panel > h2',
+  '.command h2',
+  '.command .toolbar button',
+  '#inspector h2',
+  '#gradeSelect option',
+  '#resourceGrade option',
+  '#ocrMode option',
+  '#ocrLang option',
+  '#format option',
+  '#preview > p',
+  '#work > h2.section',
+  '[aria-label]',
+  '[data-export]',
+  '[data-use]',
+  '[data-open]',
+  '[data-delete]',
+].join(',')
+const exclude =
+  '#teacherLanguage,#take,#session,#quizbody,#drafts,#editor .editorline,.zone,.paper,.folio,#stage,#slides,#reportBody,#resourcePreview pre,#work > h2:first-child:not(.section),[data-library],.quizopt'
+const originals = new WeakMap()
+let observer
+function translateElement(element, enabled) {
+  if (!element.matches(surfaces) || element.closest(exclude)) return
+  for (const node of element.childNodes) {
+    if (node.nodeType !== Node.TEXT_NODE) continue
+    const old = originals.get(node)
+    if (!enabled) {
+      if (old && node.data === old.ar) node.data = old.en
+      originals.delete(node)
+      continue
+    }
+    const text = node.data.trim()
+    if (!text) continue
+    const translated = arabic(text)
+    if (text === translated) continue
+    const ar = node.data.replace(text, translated)
+    originals.set(node, { en: node.data, ar })
+    node.data = ar
+  }
+  const attr = element.getAttributeNode('aria-label')
+  if (!attr) return
+  if (enabled) {
+    const ar = arabic(attr.value)
+    if (ar !== attr.value) {
+      originals.set(attr, { en: attr.value, ar })
+      attr.value = ar
+    }
+  } else {
+    const old = originals.get(attr)
+    if (old && attr.value === old.ar) attr.value = old.en
+    originals.delete(attr)
+  }
+}
+function subtree(root, enabled) {
+  if (root.nodeType !== Node.ELEMENT_NODE || root.closest('.zone,.folio,.paper')) return
+  translateElement(root, enabled)
+  for (const el of root.querySelectorAll(surfaces)) translateElement(el, enabled)
+}
+export function language(enabled) {
+  observer?.disconnect()
+  const direction = () => {
+    if (document.body.classList.contains('child')) return
+    document.documentElement.lang = enabled ? 'ar' : 'en'
+    document.documentElement.dir = enabled ? 'rtl' : 'ltr'
+  }
+  direction()
+  document.body.classList.toggle('teacherArabic', enabled)
+  subtree(document.body, enabled)
+  if (!enabled) return
+  observer = new MutationObserver((records) => {
+    if (document.body.classList.contains('child')) return
+    direction()
+    for (const change of records) {
+      if (change.type !== 'childList' || !change.target.isConnected) continue
+      translateElement(change.target, true)
+      for (const node of change.addedNodes) subtree(node, true)
+    }
+  })
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class'],
+  })
+}

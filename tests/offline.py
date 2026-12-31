@@ -161,5 +161,26 @@ with sync_playwright() as w:
  assert p.evaluate("JSON.parse(localStorage['eth.classes']).length===2 && localStorage.unrelated==='kept' && JSON.parse(localStorage.eth5).length>0")
  nav('Resources');p.wait_for_selector('[data-use]')
  print('Private workspace restore, tamper rejection, quota rollback and unrelated-key retention passed')
+ nav('Library');p.click('#teacherLanguage')
+ wait("document.documentElement.dir==='rtl' && document.querySelector('#teacherLanguage').textContent==='English'")
+ assert p.inner_text('#heading')=='مكتبة المناهج'
+ p.reload();p.wait_for_selector('html[lang=ar] .grades')
+ p.keyboard.press('Control+k');p.fill('.command input','استوديو الاختبارات');p.keyboard.press('Enter')
+ p.wait_for_selector('#build');assert p.inner_text('#build')=='إنشاء اختبار جديد'
+ p.fill('#title','Grade 4');p.fill('#count','4');p.click('#build')
+ assert p.inner_text('.exam-paper h2')=='Grade 4'
+ p.click('#teacherLanguage');wait("document.documentElement.lang==='en'")
+ assert p.input_value('#title')=='Grade 4' and p.inner_text('#build')=='Generate new exam'
+ p.click('#teacherLanguage');wait("document.documentElement.dir==='rtl'")
+ for width in (320,768,1280):
+  p.set_viewport_size(dict(width=width,height=900))
+  for name,sel in [('Library','.grades'),('Exam Studio','#build'),('Source Lab','#ocrMode'),('Backups','#saveWorkspace'),('Resources','#resourceGrade')]:
+   nav(name);p.wait_for_selector(sel)
+   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,name)
+ nav('Source Lab');p.select_option('#ocrMode','auto')
+ assert p.input_value('#ocrMode')=='auto'
+ nav('Kids Zone');p.wait_for_selector('#leave');p.click('#leave')
+ wait("document.documentElement.dir==='rtl' && document.querySelector('.grades')")
+ print('Teacher RTL switching, offline persistence, mixed content, search, child return and 15 layouts passed')
  assert not errors,errors
  print('Scoped migration, offline scanner worker, review gate, filters, CSV, targeted revision and responsive routes passed')

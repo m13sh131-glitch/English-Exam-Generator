@@ -5,7 +5,32 @@ const route = new URLSearchParams(location.search)
 const pupil = route.has('student')
 document.body.classList.toggle('pupil', pupil)
 if (pupil) document.querySelector('link[rel=manifest]').href = 'student.webmanifest'
-$('tools').innerHTML = toolbar()
+$('tools').innerHTML = toolbar() + '<button id="teacherLanguage" lang="ar">العربية</button>'
+let arabicUI = false
+let labels
+async function setLanguage(enabled) {
+  const toggle = $('teacherLanguage')
+  toggle.disabled = true
+  try {
+    labels ??= await import('./arabic.js')
+    arabicUI = enabled
+    labels.language(enabled)
+    toggle.lang = enabled ? 'en' : 'ar'
+    toggle.textContent = enabled ? 'English' : 'العربية'
+    try {
+      localStorage.setItem('eth.language', enabled ? 'ar' : 'en')
+    } catch {}
+  } catch {
+    $('toast').textContent = 'Reconnect to load Arabic. أعد الاتصال لتحميل العربية.'
+    $('toast').style.display = 'block'
+  } finally {
+    toggle.disabled = false
+  }
+}
+$('teacherLanguage').onclick = () => setLanguage(!arabicUI)
+try {
+  if (!pupil && !route.has('kids') && localStorage.getItem('eth.language') === 'ar') setLanguage(true)
+} catch {}
 $('theme').onclick = () => {
   const dark = document.body.classList.toggle('dark')
   try {
@@ -55,6 +80,7 @@ function palette() {
   const search = d.querySelector('input'),
     list = d.querySelector('.results')
   d.querySelector('button').onclick = () => d.close()
+  const label = (text) => (arabicUI ? labels.arabic(text) : text)
   const entries = Array.from(document.querySelectorAll('aside [data-view]'), (b) => [
     b.dataset.view,
     () => go(b.dataset.view),
@@ -77,10 +103,10 @@ function palette() {
     list.replaceChildren()
     const term = search.value.toLowerCase().trim()
     for (const [title, action] of entries
-      .filter(([title]) => title.toLowerCase().includes(term))
+      .filter(([title]) => title.toLowerCase().includes(term) || label(title).toLowerCase().includes(term))
       .slice(0, 30)) {
       const button = document.createElement('button')
-      button.textContent = title
+      button.textContent = label(title)
       button.onclick = () => {
         d.close()
         action()

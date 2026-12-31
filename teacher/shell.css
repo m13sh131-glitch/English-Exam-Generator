@@ -766,3 +766,56 @@ nav small {
     margin-bottom: 6px;
   }
 }
+
+/* Keep direction changes local to the teacher chrome and form labels. */
+.teacherArabic:not(.child) :is(h1, h2, nav small, .brand) {
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+.teacherArabic:not(.child) :is(input, textarea, .paper, .folio, #stage) {
+  unicode-bidi: plaintext;
+}
+.teacherArabic:not(.child) :is(.paper, .folio, #stage) {
+  direction: ltr;
+}
+.teacherArabic:not(.child) .banner::after {
+  inset: 0 auto 0 0;
+  background-position: left bottom;
+}
+.teacherArabic:not(.child) .banner h2 {
+  max-width: 52%;
+}
+.teacherArabic:not(.child) .shelf svg {
+  transform: scaleX(-1);
+  margin-left: 0;
+  margin-right: auto;
+}
+@media screen and (min-width: 901px) {
+  .teacherArabic:not(.child) aside {
+    inset: 0 0 0 auto;
+    border-right: 0;
+    border-left: 1px solid var(--line);
+  }
+  .teacherArabic:not(.child) main {
+    margin-left: 0;
+    margin-right: var(--rail);
+  }
+  .teacherArabic:not(.child) nav {
+    overflow-y: auto;
+  }
+}
+@media (max-width: 650px) {
+  .teacherArabic:not(.child) .banner :is(p, h2) {
+    max-width: 100%;
+  }
+  .teacherArabic:not(.child) .shelf svg {
+    right: auto;
+    left: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .shelf {
+    transition: none;
+  }
+}
