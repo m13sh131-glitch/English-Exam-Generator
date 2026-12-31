@@ -59,3 +59,15 @@ Tests · Both scanner tests, JPEG integration and offline Chromium passed, inclu
 Remaining work and limitations · No physical accuracy claim. External keys have no question text for revision or student task export. Reprint pre-V8 sheets. Open items 3–7 remain.
 
 Next step · Wire desktop export dialogs and native print shortcuts, verify staging and build the unsigned installer on the local machine.
+
+### Read selected scanned PDF pages with opt-in local OCR
+
+Latest engineering commit `d5a3f6b8a0e5` · Source Lab defaults to selectable text. Automatic and forced modes reuse loopback Tesseract with a single explicit confirmation, bounded sequential rendering, cancellation and cited page labels. Hardened PNG checks.
+
+Modified files · app.js scripts/ocr.mjs student-sw.js teacher/source.js tests/studio.py and this log.
+
+Tests · WITH_OCR=1 studio passed against a restarted Node service with installed English Tesseract. A mixed fixture retained selectable text on page 1 and transcribed only page 2.
+
+Remaining work and limitations · No Arabic Tesseract data installed. Complex columns, layout reconstruction and real classroom documents need validation. Native packaging and items 5–7 remain.
+
+Next step · Finish the local Linux NSIS cross-build and verify the x64 payload against the latest source.
