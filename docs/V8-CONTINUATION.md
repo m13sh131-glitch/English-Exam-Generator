@@ -107,3 +107,15 @@ Tests · Seven V8 tests, integration and Chromium offline tests passed, includin
 Remaining work and limitations · No student identity service. A localStorage comparison cannot guarantee simultaneous writes across processes. Other stores still need recovery. Native field checks remain open.
 
 Next step · Implement validated workspace backup, rollback and transactional IndexedDB restore. Verify with synthetic data and quota failures.
+
+### Back up and restore the teaching workspace with validation and quota rollback
+
+Latest engineering commit `00e224213bce` · Backups now covers nine current data sets across IndexedDB and legacy storage. Schema and digest checks precede a replacement preview, backup of existing data and explicit confirmation. A single IndexedDB transaction guards scoped writes and detects concurrent changes.
+
+Modified files · app.js docs/PRIVACY.md shared/vault.js student-sw.js teacher/design.js teacher/shell.js teacher/workspace.js tests/offline.py and this log.
+
+Tests · Chromium offline round trip passed with existing exams, activities, code rosters and resources. Tampered files rejected, a forced quota failure rolled back both stores, and an unrelated origin key survived.
+
+Remaining work and limitations · 12 MB overall cap. Settings and previous revisions are excluded. Recovery compensates for reported failures but cannot be crash-atomic across browser storage APIs. Close other tabs and retain a backup.
+
+Next step · Add local dictation and answer tiles to Game Creator, typed vocabulary validation for the optional model and offline teaching sets. Then extend teacher Arabic and rerun full regression and packaging.
