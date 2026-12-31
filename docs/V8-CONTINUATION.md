@@ -1,0 +1,37 @@
+# 8.0.0-beta.2 continuation
+
+Work only on `feature/v8-intelligent-education` in [draft #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2). Keep main, production and releases unchanged. Use only free local tools and the public repository's standard validation. Preserve profiles and keys. Use synthetic test data. Do not enable billing, paid APIs or publication.
+
+## Recovery
+
+Remote head `de1f78f36efe5bebaa1688550fef31c98f0b62e9` matched draft #2, 12 commits ahead of V7 merge `e63f151`. [Run 53020936979](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53020936979) passed including the fixed archived worker. No PR discussion, saved task attachments, dirty files, stashes or unreachable Git objects were available. Prior unsaved changes could not be recovered. The beta.1 report, [milestones](V8-PROGRESS.md), [roadmap](ROADMAP.md) and code were the baseline.
+
+Already working at recovery were local lesson imports, seeded exams, measured HTML, manual-reviewed four-option OMR, gradebook backups, revision reports, polling LAN quizzes, 100 game configurations, guided tracing, bilingual Kids Zone, recordings, opt-in loopback inference, planner, decks, resource validation and offline archives. Keep these paths covered. See [beta.1 evidence](V8-REPORT.md).
+
+## How to resume
+
+Fetch the named branch, compare its head with PR #2, inspect status and recent history, then read the last entry below. Each entry identifies the tested engineering commit. A following documentation commit records its SHA. Run Node 24 and the [regression commands](INSTALL.md) with `node server.mjs --live 127.0.0.1 --ocr` and `WITH_OCR=1` when English Tesseract is available. This workspace uses `npm_config_cache=/workspace/.npm-cache`. Archive checks require a fresh `npm run package`.
+
+## Initial open work
+
+1. Carry measured pages into custom direct PDF, Word and applied previews. Check mixed scripts, tables, keys and long questions.
+2. Add camera preview and versioned configurable OMR. Keep explicit review. Physical phone, paper and lighting tests still required.
+3. Extend and verify native integration, produce the unsigned x64 installer and test install, upgrade, permissions and uninstall in Windows.
+4. Add scanned-PDF OCR and safer document handling. Validate languages and local model and speech behavior.
+5. Improve classroom reconnects and load coverage, roster management and learner analytics. Verify a physical LAN independently.
+6. Extend game mechanics, teacher Arabic and accessibility. Test with educators, assistive technologies and additional browsers.
+7. Protect workspace revisions, backups and cross-tab writes. Expand licensed resources. Check security, packaging and performance at every step.
+
+## Checkpoints
+
+### Resume beta.2 from verified beta.1 archives
+
+Latest engineering commit `e2870c13b703` · Aligned root, desktop, installer docs and cache version.
+
+Modified files · README.md desktop/package-lock.json desktop/package.json docs/INSTALL.md package-lock.json package.json student-sw.js and this log.
+
+Tests · Node 24 baseline 21/21 and integration passed with existing PDF.js font warnings. Beta.2 packaging and extracted nested-path archive regression passed.
+
+Remaining work and limitations · All initial open work above. No prior beta.2 worktree found.
+
+Next step · Share the Designer pagination result with custom downloads in teacher/design.js and teacher/exports.js.
