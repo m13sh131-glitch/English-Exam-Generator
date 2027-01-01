@@ -227,3 +227,16 @@ test('weighted forms, manual half marks, limits and corrected discrimination', (
   forms[0].items[0].marks = 12
   assert.throws(() => checkSpecification(forms, spec, 4, 10))
 })
+
+import { transcript } from '../scripts/ocr.mjs'
+import { imageBounds } from '../teacher/source.js'
+test('OCR separates lines, flags uncertain words and rejects unsafe raster sizes', () => {
+  const words = ['5\t1\t1\t1\t1\t1\t5\t1\t8\t3\t92\tGarden', '5\t1\t1\t1\t2\t1\t5\t1\t8\t3\t50\tحديقة']
+  assert.deepEqual(transcript(words.join('\n')), { text: 'Garden\nحديقة', confidence: 71, uncertain: 1 })
+  assert.throws(() => transcript(words[0] + 'x'.repeat(60000)))
+  assert.throws(() => imageBounds(new Uint8Array([0xff, 0xd8, 0xff])))
+  assert.deepEqual(
+    imageBounds(new Uint8Array([255, 216, 255, 192, 0, 11, 8, 0, 200, 0, 100, 1, 1, 0, 0])),
+    [100, 200],
+  )
+})

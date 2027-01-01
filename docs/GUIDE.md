@@ -60,3 +60,9 @@ Open the teacher-provided Student page. Use **العربية** or **English** be
 ## Parents and caregivers
 
 Use separate browser profiles for siblings when possible. Pick a postcard mission or a world. A best result of at least two stars on each mission advances the route. Adjust effects volume, reduced motion or contrast as needed. Choose path tolerance before tracing. Replay a stroke during practice to compare it to the guide. In Listening keep a take for comparison, make another recording, play them by ear and discard both. No pronunciation score is calculated.
+
+### Bilingual Source Lab
+
+For local image recognition install Tesseract with the English and Arabic language files on the teacher computer. Verify that `tesseract --list-langs` lists both `eng` and `ara`, run `npm run ocr` and open http://127.0.0.1:8137/. Choose English + Arabic before importing. The app asks before processing. For PDFs, select the pages and choose whether to scan every selected page or just those without text. Only the last six previews stay visible. The confidence value is the mean of Tesseract's recognized word scores. The warning counts words scoring below 70. Missing words may have no score. Check columns, tables, punctuation, mixed scripts and all draft answers against the source. OCR is unavailable on hosted Pages. Use manual text there.
+
+للجمع بين اللغتين في مختبر المصادر، ثبّت بيانات اللغتين الإنجليزية والعربية محليًا واختر «الإنجليزية والعربية». حدّد الصفحات قبل فتح الملف. راجع الكلمات المنخفضة الثقة وترتيب الأعمدة والأرقام يدويًا، فقد يسقط المحرّك كلمات كاملة. لا تُشارك نصوصًا محمية دون إذن.

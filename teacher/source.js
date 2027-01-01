@@ -105,17 +105,74 @@ function approveOCR(message) {
     throw Error('Local OCR needs npm run ocr on this computer. You can also paste a transcript.')
   return confirm(message)
 }
-async function recognize(canvas, language, signal) {
+// Reject oversized image headers before invoking a native bitmap decoder.
+export function imageBounds(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let w = 0,
+    h = 0
+  if (
+    bytes.length >= 24 &&
+    view.getUint32(0) === 0x89504e47 &&
+    view.getUint32(4) === 0x0d0a1a0a &&
+    view.getUint32(12) === 0x49484452
+  ) {
+    w = view.getUint32(16)
+    h = view.getUint32(20)
+  } else if (bytes.length >= 4 && view.getUint16(0) === 0xffd8) {
+    let i = 2
+    while (i + 8 < bytes.length && bytes[i] === 255) {
+      while (bytes[i] === 255) i++
+      const marker = bytes[i++]
+      if (marker === 0xda || marker === 0xd9 || i + 7 > bytes.length) break
+      const size = view.getUint16(i)
+      if (size < 2) break
+      if ([0xc0, 0xc1, 0xc2].includes(marker)) {
+        h = view.getUint16(i + 3)
+        w = view.getUint16(i + 5)
+        break
+      }
+      i += size
+    }
+  }
+  if (!w || !h || w > 12000 || h > 12000 || w * h > 24000000)
+    throw Error('Choose a valid PNG or JPEG under 24 megapixels.')
+  return [w, h]
+}
+
+function preview(panel, canvas, label) {
+  const thumb = document.createElement('canvas')
+  const ratio = Math.min(1, 320 / Math.max(canvas.width, canvas.height))
+  thumb.width = Math.max(1, Math.round(canvas.width * ratio))
+  thumb.height = Math.max(1, Math.round(canvas.height * ratio))
+  thumb.getContext('2d').drawImage(canvas, 0, 0, thumb.width, thumb.height)
+  thumb.setAttribute('role', 'img')
+  thumb.setAttribute('aria-label', label)
+  const figure = document.createElement('figure'),
+    caption = document.createElement('figcaption')
+  caption.textContent = label
+  figure.append(thumb, caption)
+  panel.append(figure)
+  // Keep just the latest six previews, never all decoded full-size pages.
+  if (panel.childElementCount > 6) panel.firstElementChild.remove()
+  return caption
+}
+async function recognize(canvas, language, signal, caption) {
   const body = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!body || body.size > 16_000_000) throw Error('Image too large for local OCR.')
   const res = await fetch('/ocr/' + language, { method: 'POST', signal, body })
   if (!res.ok)
     throw Error('Start npm run ocr with Tesseract and the chosen language installed, or paste text.')
+  const score = res.headers.get('X-OCR-Confidence'),
+    low = res.headers.get('X-OCR-Uncertain')
+  caption.textContent +=
+    ' · OCR ' +
+    (score === null ? 'unrated' : score + ' / 100') +
+    (Number(low) > 0 ? ' · Check low-confidence words (' + low + ')' : ' · Review before use')
   return (await res.text()).trim()
 }
-async function scannedPage(page, language, signal) {
+async function scannedPage(page, language, signal, panel) {
   const original = page.getViewport({ scale: 1 })
-  const scale = Math.min(3, 2399 / Math.max(original.width, original.height))
+  const scale = Math.min(3, (language ? 2399 : 320) / Math.max(original.width, original.height))
   const viewport = page.getViewport({ scale })
   const canvas = document.createElement('canvas')
   canvas.width = Math.ceil(viewport.width)
@@ -126,18 +183,21 @@ async function scannedPage(page, language, signal) {
   try {
     await render.promise
     signal.throwIfAborted()
-    return await recognize(canvas, language, signal)
+    const caption = preview(panel, canvas, 'Page ' + page.pageNumber)
+    if (language) return await recognize(canvas, language, signal, caption)
   } finally {
     signal.removeEventListener('abort', cancel)
     canvas.width = canvas.height = 0
   }
 }
-async function extract(file, pages, language, signal, progress, mode, missing) {
+async function extract(file, pages, language, signal, progress, mode, missing, panel) {
   if (!file || !file.size || file.size > 16_000_000) throw Error('Choose a file under 16 MB.')
   if (/\.(txt|md|markdown)$/i.test(file.name)) return file.slice(0, 260000).text()
   if (/\.docx$/i.test(file.name)) return docxText(await wordXML(await file.arrayBuffer(), signal))
   if (/\.(png|jpe?g)$/i.test(file.name)) {
     if (!approveOCR('Read this image with Tesseract on this computer?')) throw Error('OCR cancelled.')
+    imageBounds(new Uint8Array(await file.slice(0, 1048576).arrayBuffer()))
+    signal.throwIfAborted()
     const img = await createImageBitmap(file)
     const canvas = document.createElement('canvas'),
       scale = Math.min(1, 2400 / Math.max(img.width, img.height))
@@ -145,7 +205,7 @@ async function extract(file, pages, language, signal, progress, mode, missing) {
     canvas.height = img.height * scale
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
     img.close()
-    return recognize(canvas, language, signal)
+    return recognize(canvas, language, signal, preview(panel, canvas, 'Image'))
   }
   if (!/\.pdf$/i.test(file.name)) throw Error('Choose PDF, DOCX, Markdown, plain text, PNG or JPEG.')
   const pdf = await import('../reader.js')
@@ -188,8 +248,15 @@ async function extract(file, pages, language, signal, progress, mode, missing) {
             if (!permitted) throw Error('OCR cancelled. Your source is unchanged.')
           }
           progress('Local OCR · page ' + i + ' of ' + doc.numPages)
-          content = await scannedPage(page, language, signal)
+          content = await scannedPage(page, language, signal, panel)
           label = ' · OCR'
+        } else {
+          // A missing font or bad page image must not discard usable extracted text.
+          try {
+            await scannedPage(page, null, signal, panel)
+          } catch {
+            signal.throwIfAborted()
+          }
         }
         if (content) text += '# Page ' + i + label + '\n' + content + '\n\n'
         else missing.push(i)
@@ -210,7 +277,9 @@ export async function ingest(f, signal) {
     progress = (s) => (status.textContent = s)
   progress('Reading locally…')
   try {
-    const missing = []
+    const missing = [],
+      panel = $('sourcePreviews')
+    panel.replaceChildren()
     const text = await extract(
       f,
       $('pages').value,
@@ -219,6 +288,7 @@ export async function ingest(f, signal) {
       progress,
       $('ocrMode').value,
       missing,
+      panel,
     )
     if (signal.aborted || !status.isConnected) return
     if (!text.trim()) throw Error('No readable text. Try local PDF OCR or paste the passage.')

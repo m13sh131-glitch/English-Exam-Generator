@@ -49,6 +49,7 @@ with sync_playwright() as w:
  upload('#doc','lesson.pdf',pdf.tobytes())
  wait("document.querySelector('#source').value.includes('Page 3')")
  assert 'First text' not in p.input_value('#source')
+ assert p.locator('#sourcePreviews canvas').count()==2
  if os.getenv('WITH_OCR'):
   pix=pdf[1].get_pixmap(matrix=pymupdf.Matrix(2,2))
   upload('#doc','page.png',pix.tobytes('png'))

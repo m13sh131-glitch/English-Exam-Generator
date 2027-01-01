@@ -1,4 +1,27 @@
 import { spawn } from 'node:child_process'
+// Mean of recognized word confidences, never a probability of correctness.
+export function transcript(tsv) {
+  let total = 0,
+    words = 0,
+    uncertain = 0,
+    line = '',
+    text = ''
+  for (const row of tsv.split(/\r?\n/)) {
+    const fields = row.split('\t')
+    if (fields[0] !== '5' || fields.length < 12) continue
+    const value = fields.slice(11).join(' ').trim(),
+      score = Number(fields[10])
+    if (!value || !Number.isFinite(score) || score < 0 || score > 100) continue
+    const id = fields.slice(1, 5).join('.')
+    text += (line === id ? ' ' : line ? '\n' : '') + value
+    if (text.length > 60000) throw RangeError('Oversized OCR transcript.')
+    line = id
+    words++
+    total += score
+    if (score < 70) uncertain++
+  }
+  return { text, confidence: words ? Math.round(total / words) : 0, uncertain }
+}
 let busy = false
 export async function recognize(req, res) {
   const end = (status, body = '') => {
@@ -8,7 +31,7 @@ export async function recognize(req, res) {
   if (
     req.headers.origin !== 'http://127.0.0.1:8137' ||
     req.headers['content-type'] !== 'image/png' ||
-    !/^\/ocr\/(eng|ara)$/.test(req.url)
+    !/^\/ocr\/(eng|ara|eng\+ara)$/.test(req.url)
   )
     return end(403)
   if (busy) return end(429)
@@ -32,22 +55,31 @@ export async function recognize(req, res) {
       data.readUInt32BE(20) > 2400
     )
       return end(400)
-    const child = spawn('tesseract', ['stdin', 'stdout', '-l', req.url.slice(5)], {
-      timeout: 30000,
-      stdio: ['pipe', 'pipe', 'ignore'],
-    })
+    const child = spawn(
+      'tesseract',
+      ['stdin', 'stdout', '-l', req.url.slice(5), '-c', 'tessedit_create_tsv=1'],
+      {
+        timeout: 30000,
+        stdio: ['pipe', 'pipe', 'ignore'],
+      },
+    )
     res.once('close', () => child.kill())
     let text = ''
-    child.stdout.setEncoding('utf8').on('data', (s) => (text = (text + s).slice(0, 60001)))
+    child.stdout.setEncoding('utf8').on('data', (s) => (text = (text + s).slice(0, 2000001)))
     child.stdin.on('error', () => {})
     child.stdin.end(data)
     const code = await new Promise((resolve, reject) => {
       child.once('error', reject)
       child.once('close', resolve)
     })
-    end(code === 0 ? 200 : 422, code === 0 ? text : '')
-  } catch {
-    end(503)
+    if (code !== 0) return end(422)
+    if (text.length > 2000000) return end(413)
+    const result = transcript(text)
+    res.setHeader('X-OCR-Confidence', String(result.confidence))
+    res.setHeader('X-OCR-Uncertain', String(result.uncertain))
+    end(200, result.text)
+  } catch (error) {
+    end(error instanceof RangeError ? 413 : 503)
   } finally {
     busy = false
   }
