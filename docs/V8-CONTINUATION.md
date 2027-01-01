@@ -606,3 +606,15 @@ Tests · sheets, written, portability and studio passed. PyMuPDF verified visibl
 Remaining work and limitations · Word reflows drawings. Ordinary pages reserve the lower 35 percent. Windows verification pending.
 
 Next step · Run multi-page batch recovery with the Grid 3 synthetic corpus.
+
+### Resume checked scan pages and measure Grid 3 across 1000 synthetic pages
+
+Latest engineering commit `791bfc1735b3` · B07. Bounded confirmation recovery per tab and activity, explicit discard and resume. Form B corpus over 40/40/20 rows.
+
+Modified files · app.js docs/OMR-GRID3.md docs/V8-TRACEABILITY.md scripts/omr-benchmark.mjs student-sw.js teacher/arabic.js tests/multipage.py and this log.
+
+Tests · node --test tests/scanner.mjs and multipage.py including reload passed. npm run bench:omr -- 1000 grid3 found 3000 deferrals, no unsafe accepts, uncertain singles or rejected pages.
+
+Remaining work and limitations · Tab close can remove drafts. Physical paper, camera and erased-ink accuracy unverified.
+
+Next step · Extract bounded PDF and DOCX image previews and preserve source references.
