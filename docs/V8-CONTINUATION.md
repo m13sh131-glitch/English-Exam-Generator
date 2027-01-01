@@ -762,3 +762,15 @@ Tests · All six tests passed with node --test tests/contracts.mjs. Chromium ren
 Remaining work and limitations · No approved local AI model is present. Real inference remains unverified.
 
 Next step · Verify Windows native installation and paired performance, then archive the regression evidence.
+
+### Wait for durable writes without relying on page eval
+
+Latest engineering commit `5f9b1617f654` · B02, B15, B16, B18, B20, B21. Recovered engineering head 682cd3d8d44d with the local unsigned build and TLS evidence intact. Chrome 159 refused a Playwright eval helper. Use bounded direct state probes and handle a pending initial exam save. Kept the application CSP unchanged.
+
+Modified files · docs/ARABIC-PHONICS-TRACEABILITY.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/tls.mjs tests/browser_state.py tests/groups.py tests/offline.py tests/phonics.py tests/phonics_games.py and this log.
+
+Tests · groups, phonics, phonics_games and offline passed in Chromium. Node TLS evidence passed for trusted HTTPS and WSS, rejected wrong Origin and rejected default-untrusted fixture. Native Windows 53162901504 passed including Edge, V7 upgrade and both native save dialogs.
+
+Remaining work and limitations · Hosted Chrome rerun pending. Native artifact redirect forbidden from shell. Local unsigned installer was cross-built and verified separately.
+
+Next step · Collect CI and full regression outputs. Compare beta.3 and beta.4 and deliver the remaining reports.
