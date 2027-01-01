@@ -215,3 +215,15 @@ Tests · Two clean Chromium runs of python tests/upgrade.py passed. All four sto
 Remaining work and limitations · Synthetic Chromium profile only. The test requires local history containing e63f151 and a freshly packaged web ZIP. Existing stale saves or deletes in other tabs can still overwrite exams and games.
 
 Next step · Protect exam and game saves and deletions against stale or unreadable storage, then reproduce conflicts with two offline tabs.
+
+### Protect saved exams and games against stale writes and damaged local data
+
+Latest engineering commit `f13907307d77` · Exam and game saves and deletes compare the stored bytes to the last loaded list. A failed write keeps the draft and original library. Unreadable lists stay intact. Search no longer opens a different paper when another tab changes a list. English and Arabic warnings explain how to keep a draft.
+
+Modified files · app.js shared/storage.js student-sw.js teacher/arabic.js teacher/creator.js teacher/start.js tests/offline.py tests/v8.mjs and this log.
+
+Tests · All 10 tests in tests/v8.mjs passed. Chromium tests/offline.py passed with two offline tabs, stale save and delete attempts for both libraries and export of an unsaved game, plus the existing camera, backup, quota, responsive and Arabic checks.
+
+Remaining work and limitations · The comparison cannot guarantee simultaneous cross-process writes. GitHub run 53094401393 failed at tests/studio.py line 137 while planner restore and deletion overlapped. The new upgrade test passed locally and runs separately with full history.
+
+Next step · Serialize planner mutations and make Studio wait for deletion and actual field restoration. Retest, then regenerate all packages and hashes.
