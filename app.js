@@ -1,3 +1,5 @@
+import { validationReport } from './teacher/quality.js'
+import { weight, totalMarks, result as scoreRow } from './shared/assessment.js'
 import { savedList } from './shared/storage.js'
 import { cameraPreview } from './teacher/camera.js'
 import { sheet, projection, bubble, analyze, paperItems, letters } from './teacher/omr.js'
@@ -111,7 +113,8 @@ function show(v) {
         lazy(
           () => import('./teacher/design.js'),
           ({ blueprint }) =>
-            blueprint(app, items, (v, all) => {
+            blueprint(app, items, meta, (v, all, spec) => {
+              meta = { ...meta, term: spec.semester, blueprint: spec }
               variants = all
               items = structuredClone(v.items)
               meta.model = v.model
@@ -276,7 +279,7 @@ function studio() {
     items = []
     meta = {}
   }
-  app.innerHTML = `<div class="studio"><div class="panel no-print"><h2>Assessment settings</h2><label>Import exam or worksheet<input id="importPaper" type="file" accept=".json"></label><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="cat">${options()}</select></label><label>School<input id="school" value="${e(meta.school || '')}"></label><label>Teacher<input id="teacher" value="${e(meta.teacher || '')}"></label><label>Title<input id="title" maxlength="120" value="${e(meta.title || 'English Language Exam')}"></label><label>Term<select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Model<select id="model"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Questions<input id="count" type="number" min="1" max="100" value="20"></label><label>Answer distribution<select id="mode"><option value="ordered">A B C D</option><option value="balanced">Balanced random</option></select></label><label>Questions per page<select id="per"><option>20</option><option>15</option><option>10</option></select></label></div><div class="toolbar"><button class="primary" id="build">Generate new exam</button><button id="save">Save exam</button></div><details id="editDetails"><summary>Edit questions and pictures</summary><div id="editor"></div></details><details><summary>Share teacher content</summary>${licenseFields(meta)}<div class="toolbar"><button id="packExam">Export exam</button><button id="packSheet">Export worksheet</button></div>Includes answers. Share only with teachers.</details></div><div><div class="toolbar no-print"><button id="designer" class="primary">Design pages</button><button id="blueprint">Review &amp; versions</button><span id="variants"></span><button id="print">Download PDF</button><button id="key">Download answer key PDF</button><button class="primary" data-view="Classroom">Use in class</button><button id="docx">Download DOCX</button><button id="docKey">Key DOCX</button><button id="printView">Print</button><button id="cards">Flashcards / slides</button><button data-view="Presentations">Edit presentation</button><button id="convert">Create game</button></div><div id="preview" class="paperwrap"><p>Generate an exam to preview it.</p></div></div></div>`
+  app.innerHTML = `<div class="studio"><div class="panel no-print"><h2>Assessment settings</h2><label>Import exam or worksheet<input id="importPaper" type="file" accept=".json"></label><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="cat">${options()}</select></label><label>School<input id="school" value="${e(meta.school || '')}"></label><label>Teacher<input id="teacher" value="${e(meta.teacher || '')}"></label><label>Title<input id="title" maxlength="120" value="${e(meta.title || 'English Language Exam')}"></label><label>Term<select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Model<select id="model"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Questions<input id="count" type="number" min="1" max="100" value="20"></label><label>Answer distribution<select id="mode"><option value="ordered">A B C D</option><option value="balanced">Balanced random</option></select></label><label>Questions per page<select id="per"><option>20</option><option>15</option><option>10</option></select></label></div><div class="toolbar"><button class="primary" id="build">Generate new exam</button><button id="save">Save exam</button></div><details id="assessmentReview" hidden><summary>Validation report</summary><div id="qualityReport"></div><button id="qualityFile">Export review JSON</button></details><details id="editDetails"><summary>Edit questions and pictures</summary><div id="editor"></div></details><details><summary>Share teacher content</summary>${licenseFields(meta)}<div class="toolbar"><button id="packExam">Export exam</button><button id="packSheet">Export worksheet</button></div>Includes answers. Share only with teachers.</details></div><div><div class="toolbar no-print"><button id="designer" class="primary">Design pages</button><button id="blueprint">Review &amp; versions</button><span id="variants"></span><button id="print">Download PDF</button><button id="key">Download answer key PDF</button><button class="primary" data-view="Classroom">Use in class</button><button id="docx">Download DOCX</button><button id="docKey">Key DOCX</button><button id="printView">Print</button><button id="cards">Flashcards / slides</button><button data-view="Presentations">Edit presentation</button><button id="convert">Create game</button></div><div id="preview" class="paperwrap"><p>Generate an exam to preview it.</p></div></div></div>`
   if (items.length) {
     renderPaper()
     for (const k of ['term', 'model', 'per']) $(k).value = meta[k]
@@ -431,7 +434,46 @@ function studio() {
       }
     }
 }
+function qualityReport() {
+  if (!$('qualityReport')) return
+  $('assessmentReview').hidden = !items.length
+  const report = validationReport(items)
+  const flagged = report.byItem.filter((r) => r.flags.length).length
+  $('qualityReport').innerHTML =
+    '<p>' +
+    flagged +
+    ' items flagged. Check every answer before approving. Suggested levels use prompt length only.</p>' +
+    report.overview.map((n) => '<p>' + e(n) + '</p>').join('') +
+    report.byItem
+      .map(
+        (r) =>
+          '<article class="bankrow"><strong>Q' +
+          r.number +
+          ' · ' +
+          e(r.status) +
+          '</strong><p>' +
+          e(r.question) +
+          '</p><p>' +
+          [r.skill, r.type, r.difficulty + (r.inferred ? ' (suggested)' : ''), r.objective, r.source]
+            .map(e)
+            .join(' · ') +
+          '</p>' +
+          r.flags.map((f) => '<p class="warn">' + e(f) + '</p>').join('') +
+          '</article>',
+      )
+      .join('')
+  $('qualityFile').onclick = () =>
+    file(
+      'exam-review.json',
+      JSON.stringify(
+        { title: meta.title, grade, model: meta.model, blueprint: meta.blueprint, ...report },
+        null,
+        2,
+      ),
+    )
+}
 function renderPaper(updateEditor = true) {
+  qualityReport()
   $('per').disabled = !!meta.layout
   if (meta.layout) {
     const target = document.createElement('div')
@@ -448,11 +490,11 @@ function renderPaper(updateEditor = true) {
     Array.from(
       { length: total },
       (_, p) =>
-        `<article class="paper exam-paper"><div class="frame"><div class="paperhead"><div><strong>${e(meta.school || 'School Name')}</strong><br>English Department<br>${e(meta.term || 'First Term')}</div><div class="score">SCORE<br>____ / ${items.length}</div></div><h2>${e(meta.title)}</h2><p class="center">${gradeName(meta.grade)} · Model ${e(meta.model)} · ${items.length} marks</p><div class="student">Student Name: ___________________________<br>Class: ____________ &nbsp; Date: ____________<br>Teacher: ${e(meta.teacher || '________________')}</div><div class="instruction">Choose the correct answer. (1 mark each)</div>${items
+        `<article class="paper exam-paper"><div class="frame"><div class="paperhead"><div><strong>${e(meta.school || 'School Name')}</strong><br>English Department<br>${e(meta.term || 'First Term')}</div><div class="score">SCORE<br>____ / ${totalMarks(items)}</div></div><h2>${e(meta.title)}</h2><p class="center">${gradeName(meta.grade)} · Model ${e(meta.model)} · ${totalMarks(items)} marks</p><div class="student">Student Name: ___________________________<br>Class: ____________ &nbsp; Date: ____________<br>Teacher: ${e(meta.teacher || '________________')}</div><div class="instruction">Choose the correct answer.</div>${items
           .slice(p * per, p * per + per)
           .map(
             (q, j) =>
-              `<div class="question"><button class="no-print" data-image="${p * per + j}">${q.image ? 'Edit' : 'Add'} picture</button><p><strong>${p * per + j + 1}.</strong> ${e(q.question)}</p>${illustration(q)}<div class="options">${q.options.map((o, k) => `<span>◯ ${letters[k]}. ${e(o)}</span>`).join('')}</div></div>`,
+              `<div class="question"><button class="no-print" data-image="${p * per + j}">${q.image ? 'Edit' : 'Add'} picture</button><p><strong>${p * per + j + 1}.</strong> ${e(q.question)} [${weight(q)}]</p>${illustration(q)}<div class="options">${q.options.map((o, k) => `<span>◯ ${letters[k]}. ${e(o)}</span>`).join('')}</div></div>`,
           )
           .join(
             '',
@@ -468,7 +510,23 @@ function questionBank() {
     let q = pool().filter(
       (q) =>
         ($('filter').value === 'all' || q.category === $('filter').value) &&
-        q.question.toLowerCase().includes($('search').value.toLowerCase()),
+        [
+          q.question,
+          q.source,
+          q.category,
+          q.skill,
+          q.unit,
+          q.lesson,
+          q.semester,
+          q.objective,
+          q.topic,
+          q.status,
+          q.type,
+          q.difficulty,
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes($('search').value.toLowerCase()),
     )
     page = Math.max(0, Math.min(page, Math.ceil(q.length / 20) - 1))
     $('resultCount').textContent =
@@ -694,10 +752,28 @@ document.addEventListener('change', (ev) => {
   }
   const { edit, key, choice, index, field, row } = ev.target.dataset
   if (
-    ['skill', 'difficulty', 'type', 'objective', 'unit', 'lesson', 'explanation', 'status'].includes(field) &&
+    [
+      'skill',
+      'difficulty',
+      'type',
+      'objective',
+      'unit',
+      'lesson',
+      'semester',
+      'topic',
+      'explanation',
+      'status',
+    ].includes(field) &&
     items[+row]
   ) {
     items[+row][field] = ev.target.value
+    qualityReport()
+  }
+  const changed = edit ?? key ?? choice
+  if (changed !== undefined && items[+changed]?.status === 'Approved') {
+    items[+changed].status = 'Pending'
+    const control = document.querySelector('[data-field="status"][data-row="' + changed + '"]')
+    if (control) control.value = 'Pending'
   }
   if (edit !== undefined) {
     items[+edit].question = ev.target.value
@@ -1137,7 +1213,8 @@ function analytics() {
     rows = c.rows,
     key = c.items.map((q) => q.options.indexOf(q.correct))
   const hits = rows.map((r) => r.answers.map((a, i) => +(a === key[i]))),
-    scores = hits.map((h) => h.reduce((a, b) => a + b, 0))
+    scores = rows.map((r) => scoreRow(c.items, r).score),
+    maximum = totalMarks(c.items)
   if (!rows.length) {
     $('work').innerHTML =
       (c.roster?.length ? '<p>Missing · ' + e(c.roster.join(', ')) + '</p>' : '') +
@@ -1157,8 +1234,8 @@ function analytics() {
     '<div class="grid">' +
     [
       ['Submissions', rows.length],
-      ['Class average', percent(scores.reduce((a, b) => a + b, 0) / rows.length / n)],
-      ['Highest score', Math.max(...scores) + ' / ' + n],
+      ['Class average', percent(scores.reduce((a, b) => a + b, 0) / rows.length / maximum)],
+      ['Highest score', Math.max(...scores) + ' / ' + maximum],
     ]
       .map(([l, v]) => '<div class="card">' + l + '<strong class="stat">' + v + '</strong></div>')
       .join('') +
@@ -1175,7 +1252,7 @@ function analytics() {
           ' · ' +
           scores[i] +
           ' / ' +
-          n +
+          maximum +
           ' <button data-drop="' +
           i +
           '">Remove</button></p>',
@@ -1203,6 +1280,35 @@ function analytics() {
       )
       .join('')
   const work = $('work')
+  work.insertAdjacentHTML(
+    'beforeend',
+    '<details class="no-print"><summary>Teacher credit</summary><p>Leave blank for automatic scoring. Use half marks up to the maximum. The original response is kept.</p><label>Response<select id="creditRow">' +
+      rows.map((r, i) => '<option value="' + i + '">' + e(r.code) + '</option>').join('') +
+      '</select></label><label>Question<select id="creditItem">' +
+      c.items
+        .map((q, i) => '<option value="' + i + '">Q' + (i + 1) + ' · ' + weight(q) + ' marks</option>')
+        .join('') +
+      '</select></label><label>Credit<input id="creditPoints" type="number" step="0.5" min="0"></label><button id="saveCredit">Apply credit</button></details>',
+  )
+  const creditField = () => {
+    const i = +$('creditItem').value
+    $('creditPoints').max = weight(c.items[i])
+    $('creditPoints').value = rows[+$('creditRow').value].credit?.[i] ?? ''
+  }
+  $('creditRow').onchange = $('creditItem').onchange = creditField
+  creditField()
+  run('saveCredit', () => {
+    const i = +$('creditItem').value,
+      row = rows[+$('creditRow').value],
+      old = row.credit
+    const next = old?.slice() ?? Array(n).fill(null)
+    if (!$('creditPoints').checkValidity()) throw Error('Check the credit amount.')
+    next[i] = $('creditPoints').value === '' ? null : +$('creditPoints').value
+    scoreRow(c.items, { ...row, credit: next })
+    row.credit = next
+    if (!saveClasses()) row.credit = old
+    analytics()
+  })
   if (work.prepend)
     import('./teacher/insights.js')
       .then(({ insights }) => {
@@ -1243,7 +1349,13 @@ function analytics() {
     workbook([
       [
         ['Code', 'Method', 'Score', 'Out of', ...key.map((_, i) => 'Q' + (i + 1))],
-        ...rows.map((r, i) => [r.code, r.source, scores[i], n, ...r.answers.map((a) => letters[a] || '-')]),
+        ...rows.map((r, i) => [
+          r.code,
+          r.source,
+          scores[i],
+          maximum,
+          ...r.answers.map((a) => letters[a] || '-'),
+        ]),
       ],
       [
         ['Question', 'Skill', 'Prompt', 'Key', 'Correct', 'Blank', 'Attempts'],
@@ -1696,9 +1808,9 @@ function scanner() {
       const result = [...marks.querySelectorAll('select')].map((x) => +x.value)
       if (result.includes(-2) || !$('reviewed').checked) throw Error('Review all rows and confirm first.')
       record(c, $('paperCode').value.trim(), result, 'Paper')
-      const score = c.items.filter((q, i) => q.correct === q.options[result[i]]).length
+      const score = scoreRow(c.items, { answers: result }).score
       next()
-      toast('Saved · ' + score + ' / ' + result.length)
+      toast('Saved · ' + score + ' / ' + totalMarks(c.items))
     })
   }
 }

@@ -1,3 +1,4 @@
+import { weight, totalMarks } from '../shared/assessment.js'
 import { imageURL } from '../shared/media.js'
 import { escape as e } from '../engine.js'
 import { credit } from '../shared/packages.js'
@@ -50,12 +51,12 @@ export async function word(items, meta, zip, key = false) {
   let content =
     para(meta.school || 'School Name', true) +
     para(meta.title, true) +
-    para(`Grade ${meta.grade || 'KG'} | Model ${meta.model} | ${items.length} marks`) +
+    para(`Grade ${meta.grade || 'KG'} | Model ${meta.model} | ${totalMarks(items)} marks`) +
     para(key ? 'Answer Key' : 'Student Name: ____________________   Class: __________')
   items.forEach((q, j) => {
     const i = j + 1,
       img = images[j]
-    content += para(i + '. ' + q.question, true)
+    content += para(i + '. ' + q.question + ' [' + weight(q) + ']', true)
     if (img) {
       const path = 'media/picture' + i + '.jpg'
       files['word/' + path] = img.bytes

@@ -180,3 +180,50 @@ test('stale, malformed and quota-blocked libraries keep the last good data', () 
   assert.throws(() => open().replace([]), /Cannot read/)
   assert.equal(writes, 0)
 })
+
+import { validationReport } from '../teacher/quality.js'
+import { result, specification, checkSpecification } from '../shared/assessment.js'
+test('review flags similar stems, ambiguous alternatives, spelling, age and inconsistent answers', () => {
+  const first = {
+    question: 'Which of these books is on the desk today?',
+    correct: 'A cat',
+    options: ['A cat', 'A-cat', 'Rain', 'Four'],
+    answerIndex: 3,
+    grade: 1,
+  }
+  const other = { ...first, question: 'Which of these books is on the desk tomorrow?' }
+  const report = validationReport([
+    first,
+    other,
+    { ...first, question: 'Is teh answer always true?' },
+    { ...first, correct: '' },
+  ])
+  assert.match(report.byItem[1].flags.join(), /Similar wording/)
+  assert.match(report.byItem[0].flags.join(), /multiple correct/)
+  assert.match(report.byItem[0].flags.join(), /conflicts/)
+  assert.match(report.byItem[2].flags.join(), /spelling/)
+  assert.match(report.byItem[2].flags.join(), /qualifier/)
+  assert.match(report.byItem[3].flags.join(), /Missing key/)
+  const long = validationReport([
+    {
+      ...first,
+      question:
+        'the quick brown fox jumped above my little desk before coming back here every morning after our science lesson',
+    },
+  ])
+  assert.match(long.byItem[0].flags.join(), /early grades/)
+})
+test('weighted forms, manual half marks, limits and corrected discrimination', () => {
+  const items = bank.slice(0, 4).map((q, i) => ({ ...q, marks: i + 1 }))
+  const forms = versions(items, 'school')
+  const spec = specification(items)
+  assert.ok(checkSpecification(forms, spec, 4, 10))
+  assert.throws(() => checkSpecification(forms, spec, 4, 11))
+  const row = { answers: items.map((q) => q.options.indexOf(q.correct)), credit: [null, null, 1.5, 0] }
+  assert.equal(result(items, row).score, 4.5)
+  assert.equal(summary({ items, rows: [row] }).average, 0.45)
+  for (const value of [2, 0.3, -1, NaN, '1'])
+    assert.throws(() => result(items, { ...row, credit: [value, null, null, null] }))
+  forms[0].items[0].marks = 12
+  assert.throws(() => checkSpecification(forms, spec, 4, 10))
+})

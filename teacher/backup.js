@@ -1,3 +1,4 @@
+import { result as scoreRow } from '../shared/assessment.js'
 import { paperItems } from './omr.js'
 import { review, decodeImages, validText } from '../shared/packages.js'
 import { safeJSON, seal, verify } from '../shared/vault.js'
@@ -67,6 +68,7 @@ export async function gradebook(record) {
         row.answers.some((v) => !Number.isInteger(v) || v < -1 || v >= (paperChoices ?? 4))
       )
         throw Error('Duplicate code or invalid response.')
+      scoreRow(items, row)
       codes.add(row.code.toLowerCase())
     }
     for (const q of items) {

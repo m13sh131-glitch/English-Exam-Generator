@@ -1,3 +1,4 @@
+import { result, weight } from '../shared/assessment.js'
 import { escape as e } from '../engine.js'
 import { download } from '../shared/storage.js'
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length
@@ -21,8 +22,9 @@ function correlation(x, y) {
 export function summary(c) {
   const n = c.items.length
   if (!n || !c.rows.length) return null
-  const hits = c.rows.map((r) => c.items.map((q, i) => +(q.options[r.answers[i]] === q.correct)))
-  const scores = hits.map((r) => mean(r)),
+  const totals = c.rows.map((r) => result(c.items, r))
+  const hits = totals.map((t) => t.points.map((v, i) => v / weight(c.items[i])))
+  const scores = totals.map((t) => t.fraction),
     sorted = [...scores].sort((a, b) => a - b)
   const average = mean(scores),
     mid = Math.floor(scores.length / 2)
@@ -40,7 +42,7 @@ export function summary(c) {
       correct: mean(xs),
       r: correlation(
         xs,
-        scores.map((s, j) => Math.round(s * n) - xs[j]),
+        totals.map((t) => t.score - t.points[i]),
       ),
     }
   })
@@ -124,7 +126,7 @@ export function insights(root, classes, c, practice) {
   // History only needs scores. Skip per-item correlation and distractor
   // analysis for every other activity.
   const history = classes.map((a) => {
-    const scores = a.rows.map((r) => mean(a.items.map((q, i) => +(q.options[r.answers[i]] === q.correct))))
+    const scores = a.rows.map((r) => result(a.items, r).fraction)
     return [a, scores.length ? { scores, average: mean(scores) } : null]
   })
   function report() {
@@ -183,8 +185,14 @@ export function insights(root, classes, c, practice) {
     download(
       'Class-results.csv',
       csv([
-        ['Code', 'Percent', ...c.items.map((_, i) => 'Q' + (i + 1))],
-        ...c.rows.map((r, i) => [r.code, pct(s.scores[i]), ...r.answers.map((a) => 'ABCDE'[a] || 'Blank')]),
+        ['Code', 'Percent', 'Score', 'Maximum', ...c.items.map((_, i) => 'Q' + (i + 1))],
+        ...c.rows.map((r, i) => [
+          r.code,
+          pct(s.scores[i]),
+          result(c.items, r).score,
+          result(c.items, r).max,
+          ...r.answers.map((a) => 'ABCDE'[a] || 'Blank'),
+        ]),
       ]),
       'text/csv',
     )

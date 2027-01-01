@@ -1,12 +1,13 @@
+import { specification, checkSpecification, totalMarks } from '../shared/assessment.js'
 import { snapshot, html, printPages, visualPDF } from './folio.js'
 import { designedWord } from './exports.js'
-import { escape as e } from '../engine.js'
+import { escape as e, shuffle } from '../engine.js'
 import { illustration } from '../shared/media.js'
 import { credit, review, decodeImages, validImage } from '../shared/packages.js'
 import { choosePicture } from './pictures.js'
 import { editor, seal, verify, safeJSON } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
-import { diagnose, versions, selectBlueprint } from './quality.js'
+import { diagnose, versions, seeded } from './quality.js'
 
 const defaults = {
   paper: 'A4',
@@ -411,50 +412,173 @@ export function design(root, items, meta, apply, toast, zip) {
   render()
 }
 
-export function blueprint(root, items, apply) {
+export function blueprint(root, items, meta, apply) {
+  const $ = (id) => root.querySelector('#' + id)
   const groups = new Map()
   for (const q of items) {
-    const row = {
-      skill: q.skill || q.category,
-      difficulty: q.difficulty || 'Unrated',
-      type: q.type || 'Choice',
-    }
-    const k = JSON.stringify(row)
-    if (!groups.has(k)) groups.set(k, { ...row, count: 0 })
-    groups.get(k).count++
+    const row = specification([q])[0]
+    const id = JSON.stringify(row)
+    if (!groups.has(id)) groups.set(id, { ...row, questions: [] })
+    groups.get(id).questions.push(q)
   }
   const rows = [...groups.values()]
-  root.innerHTML = `<section class="panel"><h2>Assessment blueprint</h2><p>Select how many questions to keep in each group. All four versions use the same selection. Each question has a different key position in every version.</p><div class="formgrid">${rows.map((r, i) => '<label>' + [r.skill, r.difficulty, r.type].map(e).join(' · ') + '<input type=number min="0" max="' + r.count + '" value="' + r.count + '" id="quota' + i + '"></label>').join('')}</div><label>Seed<input id="seed" value="Lesson 1" maxlength=80></label><button id="prepare" class="primary">Prepare versions</button><div id="models" role="status"></div><h2>Review suggestions</h2><p>Heuristics can miss errors. Check meaning and explanations yourself.</p>${
-    diagnose(items)
-      .map((n) => '<p class="warn">' + e(n) + '</p>')
-      .join('') || 'No automatic flags.'
-  }</section>`
-  const models = root.querySelector('#models')
-  root.oninput = () => models.replaceChildren()
-  root.querySelector('#prepare').onclick = () => {
-    try {
-      const seed = root.querySelector('#seed').value
-      const qs = selectBlueprint(
-        items,
-        rows.map((r, i) => ({ ...r, count: +root.querySelector('#quota' + i).value })),
-        seed,
+  const field = (id, label, value, max = 160) =>
+    '<label>' + label + '<input id="' + id + '" value="' + e(value) + '" maxlength="' + max + '"></label>'
+  const number = (id, label, value, min, max) =>
+    '<label>' +
+    label +
+    '<input type="number" id="' +
+    id +
+    '" min="' +
+    min +
+    '" max="' +
+    max +
+    '" value="' +
+    value +
+    '"></label>'
+  root.innerHTML =
+    '<section class="panel"><h2>Assessment blueprint</h2><p data-safety>Set the grade in Studio. Difficulty from prompt length is a suggestion until reviewed. All forms use the same questions in different orders.</p><div class="formgrid">' +
+    field('subject', 'Subject', meta.blueprint?.subject || 'English') +
+    field('semester', 'Semester', meta.term || 'First Term') +
+    number('minutes', 'Minutes', Number(meta.blueprint?.duration) || 45, 1, 480) +
+    number('targetCount', 'Total questions', items.length, 1, 100) +
+    number('targetMarks', 'Total marks', totalMarks(items), 1, 10000) +
+    field('seed', 'Seed', meta.blueprint?.seed || 'Lesson 1', 80) +
+    '</div><h3>Table of specifications · Grade ' +
+    e(meta.grade) +
+    '</h3>' +
+    rows
+      .map(
+        (r, i) =>
+          '<details open><summary>' +
+          e(r.skill) +
+          ' · ' +
+          e(r.difficulty) +
+          ' · ' +
+          e(r.type) +
+          ' (' +
+          r.questions.length +
+          ')</summary><div class="formgrid">' +
+          field('skill' + i, 'Skill', r.skill) +
+          field('type' + i, 'Question type', r.type) +
+          field('unit' + i, 'Unit', r.unit) +
+          field('lesson' + i, 'Lesson', r.lesson) +
+          field('objective' + i, 'Objective', r.objective, 400) +
+          '<label>Difficulty<select id="level' +
+          i +
+          '">' +
+          ['Foundation', 'Core', 'Stretch']
+            .map(
+              (level) =>
+                '<option value="' +
+                level +
+                '" ' +
+                (r.difficulty === level ? 'selected' : '') +
+                '>' +
+                level +
+                '</option>',
+            )
+            .join('') +
+          '</select></label>' +
+          number('quota' + i, 'Questions', r.questions.length, 0, r.questions.length) +
+          number('weight' + i, 'Marks each', r.marks, 1, 100) +
+          '</div></details>',
       )
-      const variants = versions(qs, seed)
-      models.innerHTML = variants
-        .map(
-          (v) =>
-            '<div class="bankrow"><button data-model="' +
-            v.model +
-            '">Open version ' +
-            v.model +
-            '</button> Key · ' +
-            v.key +
-            '</div>',
-        )
-        .join('')
+      .join('') +
+    '<p id="runningTotal" role="status"></p><button id="prepare" class="primary">Prepare versions</button><div id="models" role="status"></div><h2>Review suggestions</h2>' +
+    (diagnose(items)
+      .map((n) => '<p class="warn">' + e(n) + '</p>')
+      .join('') || 'No automatic flags.') +
+    '</section>'
+  const models = $('models')
+  function counts() {
+    models.replaceChildren()
+    const n = rows.reduce((s, _, i) => s + Number($('quota' + i).value), 0)
+    const m = rows.reduce((s, _, i) => s + Number($('quota' + i).value) * Number($('weight' + i).value), 0)
+    $('runningTotal').textContent = n + ' questions · ' + m + ' marks'
+  }
+  root.querySelector('section').oninput = counts
+  counts()
+  $('prepare').onclick = () => {
+    try {
+      const read = (id) => $(id).value.trim()
+      if (
+        [...root.querySelectorAll('input')].some(
+          (x) => !x.checkValidity() || (x.type === 'number' && !x.value),
+        ) ||
+        !read('subject') ||
+        !read('semester') ||
+        !read('seed')
+      )
+        throw Error('Check subject, semester, seed and numeric limits.')
+      const seed = read('seed'),
+        rng = seeded(seed)
+      const selected = rows.flatMap((r, i) => {
+        const count = +read('quota' + i)
+        if (count && (!read('skill' + i) || !read('type' + i) || !read('objective' + i)))
+          throw Error('Give each group a skill, objective and type.')
+        return shuffle(r.questions, rng)
+          .slice(0, count)
+          .map((q) => ({
+            ...q,
+            unit: read('unit' + i),
+            lesson: read('lesson' + i),
+            skill: read('skill' + i),
+            type: read('type' + i),
+            objective: read('objective' + i),
+            difficulty: read('level' + i),
+            marks: +read('weight' + i),
+            semester: read('semester'),
+          }))
+      })
+      const spec = {
+        grade: meta.grade,
+        semester: read('semester'),
+        subject: read('subject'),
+        duration: +read('minutes'),
+        seed,
+        count: +read('targetCount'),
+        marks: +read('targetMarks'),
+        rows: specification(selected),
+      }
+      if (selected.some((q) => q.status === 'Rejected')) throw Error('Remove rejected items first.')
+      const variants = versions(selected, seed)
+      checkSpecification(variants, spec.rows, spec.count, spec.marks)
+      models.innerHTML =
+        '<p>All four forms match the selected marks, skills, types and levels. Equivalence is based on metadata only.</p><div style="overflow:auto"><table><caption>Table of specifications</caption><thead><tr><th>Skill</th><th>Level</th><th>Questions</th><th>Marks</th><th>Weight</th></tr></thead><tbody>' +
+        spec.rows
+          .map(
+            (r) =>
+              '<tr>' +
+              [
+                r.skill,
+                r.difficulty,
+                r.count,
+                r.marks * r.count,
+                ((100 * r.marks * r.count) / spec.marks).toFixed(1) + '%',
+              ]
+                .map((v) => '<td>' + e(v) + '</td>')
+                .join('') +
+              '</tr>',
+          )
+          .join('') +
+        '</tbody></table></div><button id="specFile">Export specifications</button>' +
+        variants
+          .map(
+            (v) =>
+              '<div class="bankrow"><button data-model="' +
+              v.model +
+              '">Open version ' +
+              v.model +
+              '</button> Key · ' +
+              v.key +
+              '</div>',
+          )
+          .join('')
+      $('specFile').onclick = () => download('specifications.json', JSON.stringify(spec, null, 2))
       models.onclick = (ev) => {
         const v = variants.find((v) => v.model === ev.target.dataset.model)
-        if (v) apply(v, variants)
+        if (v) apply(v, variants, spec)
       }
     } catch (err) {
       models.textContent = err.message

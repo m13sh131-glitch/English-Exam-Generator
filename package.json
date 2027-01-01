@@ -16,6 +16,7 @@
     "verify:windows": "node scripts/windows.mjs",
     "cross:windows": "npm run desktop && node scripts/cross-windows.mjs && npm run verify:windows",
     "e2e": "python tests/browser.py",
+    "audit:bank": "node scripts/audit-bank.mjs",
     "catalog": "node scripts/catalog.mjs"
   },
   "devDependencies": {

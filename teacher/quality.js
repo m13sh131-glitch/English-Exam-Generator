@@ -150,3 +150,53 @@ export function drafts(text, source, kind = 'Gap fill') {
   if (!out.length) throw Error('Use a longer English passage with varied words or add questions manually.')
   return out
 }
+
+import { classify } from '../shared/assessment.js'
+const tokens = (text) => new Set(normalize(text).match(/[\p{L}\p{N}]+/gu) || [])
+export function validationReport(items) {
+  const general = diagnose(items)
+  const seen = [],
+    byItem = items.map((q, index) => {
+      const flags = general
+        .filter((note) => note.startsWith('Q' + (index + 1) + ' · '))
+        .map((note) => note.split(' · ').slice(1).join(' · '))
+      const stem = tokens(q.question)
+      if (!q.image && stem.size >= 5) {
+        for (const [j, other] of seen) {
+          const common = [...stem].filter((x) => other.has(x)).length
+          if (common / (stem.size + other.size - common) >= 0.75) {
+            flags.push('Similar wording to Q' + (j + 1) + '. Compare the evidence and skill.')
+            break
+          }
+        }
+        seen.push([index, stem])
+      }
+      if (/\b(always|never|except|least|best|usually)\b/i.test(q.question))
+        flags.push('Check that the qualifier has enough context.')
+      if (
+        /\b(teh|recieve|definately|wich|alot|seperate|becuase|occured|thier|enviroment)\b/i.test(
+          q.question + ' ' + q.correct,
+        )
+      )
+        flags.push('Possible spelling error in prompt or key.')
+      if (/\b(\p{L}+)\s+\1\b/iu.test(q.question)) flags.push('Repeated word. Check the sentence.')
+      if (q.grade > 0 && q.grade < 4 && stem.size > 18) flags.push('Check reading load for early grades.')
+      if (validate(q)) {
+        const folded = q.options.map((o) =>
+          normalize(o)
+            .normalize('NFKC')
+            .replace(/[^\p{L}\p{N}]+/gu, ''),
+        )
+        if (new Set(folded).size < folded.length)
+          flags.push('Possible multiple correct answers after punctuation and spacing.')
+        if (
+          q.options.some(
+            (x) => x !== q.correct && normalize(x).length > 3 && normalize(q.question).includes(normalize(x)),
+          )
+        )
+          flags.push('A distractor also occurs in the prompt. Check for clues.')
+      }
+      return { number: index + 1, ...classify(q), question: q.question, flags }
+    })
+  return { byItem, overview: general.filter((n) => !/^Q\d+ · /.test(n)) }
+}

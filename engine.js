@@ -20,7 +20,7 @@ export function generate(pool, count, mode = 'ordered', rng = Math.random) {
         rng,
       )
       options.splice(pos[i], 0, q.correct)
-      return { ...q, options }
+      return { ...q, options, answerIndex:pos[i] }
     })
 }
 export function validate(q) {

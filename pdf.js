@@ -1,3 +1,4 @@
+import { weight, totalMarks } from './shared/assessment.js'
 // Dependency-free PDF 1.4 export using standard Helvetica fonts.
 export function makePDF(items, meta, key = false, images = []) {
   const ascii = (s) =>
@@ -46,16 +47,16 @@ export function makePDF(items, meta, key = false, images = []) {
     text(40, 793, ascii(meta.school || 'School Name').slice(0, 70), 12, true)
     text(40, 778, `English Department | ${meta.term || 'First Term'}`, 9)
     text(40, 752, key ? 'Answer Key' : ascii(meta.title || 'English Language Exam').slice(0, 65), 17, true)
-    text(40, 735, `Grade ${meta.grade || 'KG'} | Model ${meta.model} | ${items.length} marks`, 10)
+    text(40, 735, `Grade ${meta.grade || 'KG'} | Model ${meta.model} | ${totalMarks(items)} marks`, 10)
     line(40, 725, 555, 725)
     if (!key && pages.length === 0) {
       text(40, 708, 'Student Name: __________________________  Class: ________  Date: ________', 10)
       text(40, 692, `Teacher: ${ascii(meta.teacher || '________________').slice(0, 75)}`, 10)
       rect(465, 768, 90, 35)
-      text(474, 780, `Score: ___ / ${items.length}`, 10, true)
+      text(474, 780, `Score: ___ / ${totalMarks(items)}`, 10, true)
       y = 669
     } else y = 705
-    text(40, y, key ? 'Correct answers' : 'Choose the correct answer. (1 mark each)', 10, true)
+    text(40, y, key ? 'Correct answers' : 'Choose the correct answer.', 10, true)
     y -= 20
   }
   function finish() {
@@ -80,7 +81,7 @@ export function makePDF(items, meta, key = false, images = []) {
     let question = wrap(
       key
         ? i + 1 + '. ' + 'ABCD'[q.options.indexOf(q.correct)] + ' - ' + q.correct
-        : i + 1 + '. ' + q.question,
+        : i + 1 + '. ' + q.question + ' [' + weight(q) + ']',
       50,
     )
     const opts = q.options.map((o, j) => 'ABCD'[j] + '. ' + o)

@@ -40,7 +40,7 @@ export const editRows = (items) =>
       (q, i) => `<div class="editrow">
  <label>Question ${i + 1}<textarea maxlength="400" data-edit="${i}">${e(q.question)}</textarea></label>
  ${q.options.map((o, k) => `<div class="editorline"><input type="radio" name="ans${i}" aria-label="Correct choice ${k + 1}" data-key="${i}" value="${k}" ${q.correct === o ? 'checked' : ''}><input type="text" aria-label="Choice ${k + 1}" maxlength="140" data-choice="${i}" data-index="${k}" value="${e(o)}"></div>`).join('')}
- <details><summary>Review and metadata</summary><p>${e(q.source)}</p>${['skill', 'objective', 'unit', 'lesson', 'type', 'explanation'].map((k) => '<label>' + k + '<input data-row="' + i + '" data-field="' + k + '" maxlength="400" value="' + e(q[k] || (k === 'skill' ? q.category : '')) + '"></label>').join('')}${[
+ <details><summary>Review and metadata</summary><p>${e(q.source)}</p>${['skill', 'objective', 'semester', 'unit', 'lesson', 'topic', 'type', 'explanation'].map((k) => '<label>' + k + '<input data-row="' + i + '" data-field="' + k + '" maxlength="400" value="' + e(q[k] || (k === 'skill' ? q.category : '')) + '"></label>').join('')}${[
    ['status', ['Pending', 'Approved', 'Rejected']],
    ['difficulty', ['Unrated', 'Foundation', 'Core', 'Stretch']],
  ]
