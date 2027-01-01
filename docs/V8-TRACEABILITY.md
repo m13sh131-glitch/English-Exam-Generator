@@ -176,3 +176,13 @@ Checks · All six tests passed with node --test tests/contracts.mjs. Chromium re
 Open · No approved local AI model is present. Real inference remains unverified.
 
 Next · Verify Windows native installation and paired performance, then archive the regression evidence.
+
+### B02, B15, B16, B18, B20, B21 · Wait for durable writes without relying on page eval
+
+Recovered engineering head 682cd3d8d44d with the local unsigned build and TLS evidence intact. Chrome 159 refused a Playwright eval helper. Use bounded direct state probes and handle a pending initial exam save. Kept the application CSP unchanged.
+
+Checks · groups, phonics, phonics_games and offline passed in Chromium. Node TLS evidence passed for trusted HTTPS and WSS, rejected wrong Origin and rejected default-untrusted fixture. Native Windows 53162901504 passed including Edge, V7 upgrade and both native save dialogs.
+
+Open · Hosted Chrome rerun pending. Native artifact redirect forbidden from shell. Local unsigned installer was cross-built and verified separately.
+
+Next · Collect CI and full regression outputs. Compare beta.3 and beta.4 and deliver the remaining reports.

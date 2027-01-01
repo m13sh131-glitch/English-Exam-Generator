@@ -1,5 +1,6 @@
 """Test group reuse, private history, gradebook retention and scoped erasure."""
 import json,os,shutil
+from browser_state import eventually
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
@@ -49,7 +50,7 @@ with sync_playwright() as pw:
     assert 'GREEN' in csv and 'Marine' not in csv
     p.select_option('#groupLearner','0')
     p.click('#forgetCode')
-    p.wait_for_function("JSON.parse(localStorage['eth.classes'])[0].rows.length===0")
+    eventually(p,"JSON.parse(localStorage['eth.classes'])[0].rows.length===0")
     records=p.evaluate("JSON.parse(localStorage['eth.classes'])")
     assert len(records)==3
     assert records[-1]['rows'][0]['code']=='s1'

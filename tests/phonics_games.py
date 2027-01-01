@@ -1,4 +1,5 @@
 """Play each activity with deterministic deck order in a disposable offline context."""
+from browser_state import eventually
 from playwright.sync_api import sync_playwright,expect
 import os,shutil
 with sync_playwright() as w:
@@ -13,7 +14,7 @@ with sync_playwright() as w:
  p.wait_for_selector('#launchPhonics')
  p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
  p.reload()
- p.wait_for_function('navigator.serviceWorker.controller!==null')
+ eventually(p,'navigator.serviceWorker.controller!==null')
  c.set_offline(True)
  def click(sel):p.locator(sel).first.click()
  click('#launchPhonics')
@@ -59,5 +60,5 @@ with sync_playwright() as w:
     expect(p.locator('#feedbackPh')).to_contain_text('★')
     click('#againPh');click('#listPh')
  assert not errors,errors
- p.wait_for_function("""async()=>{let d=await (await import('./shared/vault.js')).get('phonics'); return d?.profiles[0].letters[1].games.length===20}""")
+ eventually(p,"""async()=>{let d=await (await import('./shared/vault.js')).get('phonics'); return d?.profiles[0].letters[1].games.length===20}""")
  b.close()

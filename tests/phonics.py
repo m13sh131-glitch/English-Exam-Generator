@@ -1,4 +1,5 @@
 """Local Arabic reference and UI tests. No linguistic approval is inferred."""
+from browser_state import eventually
 from playwright.sync_api import sync_playwright,expect
 import os,shutil,time
 from pathlib import Path
@@ -69,7 +70,7 @@ with sync_playwright() as w:
  p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
  p.reload()
  p.wait_for_selector('#launchPhonics')
- p.wait_for_function('navigator.serviceWorker.controller!==null')
+ eventually(p,'navigator.serviceWorker.controller!==null')
  c.set_offline(True)
  p.reload()
  p.click('#launchPhonics')

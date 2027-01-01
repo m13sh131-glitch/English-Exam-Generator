@@ -132,7 +132,7 @@ with sync_playwright() as w:
  wait("document.querySelector('#toast').textContent.includes('another tab')")
  assert p.evaluate("JSON.parse(localStorage['eth.classes'])[0].title==='Edited elsewhere'")
  nav('Exam Studio');p.click('#save')
- wait("JSON.parse(localStorage.eth5)[0].items.length>0")
+ wait("!!localStorage.eth5 && JSON.parse(localStorage.eth5)[0].items.length>0")
  def stale_action(selector,key):
   before=other.evaluate('key => localStorage.getItem(key)',key)
   p.evaluate("document.querySelector('#toast').textContent=''")

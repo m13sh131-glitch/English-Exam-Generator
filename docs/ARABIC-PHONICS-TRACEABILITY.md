@@ -71,3 +71,7 @@ Checks · Chromium portable, all lesson and teacher tests including a new listen
 Open · Cross-engine and native verification pending. Human review and physical assistive technology remain external.
 
 Next · Run Windows and browser CI, local packaging and paired performance comparisons.
+
+### P26, P28 · Cold restart and hosted Chrome checks
+
+Recovered at 682cd3d8d44d. The Chromium checks now poll via direct browser evaluation so the shipped security policy stays active. Replayed all 28 worlds and 20 offline games and confirmed persistence. Firefox 153, WebKit 26.5 and Edge 159 passed offline launch, the seven-card lesson, game menu and tracing. Physical devices and human pronunciation review remain open. Next run the updated Chromium CI, benchmark and verify the installer evidence.
