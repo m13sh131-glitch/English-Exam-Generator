@@ -1,6 +1,7 @@
 """Student papers are blind. Only the teacher assigns marks."""
 import io, json, os, shutil
 import pymupdf
+from visual import compare_print
 from docx import Document
 from playwright.sync_api import sync_playwright, expect
 
@@ -42,7 +43,9 @@ with sync_playwright() as w:
         p.select_option('#writtenEdition', edition)
         pages = download('#written-html').decode()
         word = Document(io.BytesIO(download('#written-docx')))._element.xml
-        with pymupdf.open(stream=download('#written-pdf'), filetype='pdf') as pdf:
+        raw = download('#written-pdf')
+        compare_print(b, pages, raw, edition)
+        with pymupdf.open(stream=raw, filetype='pdf') as pdf:
             text = ' '.join(page.get_text() for page in pdf)
         for data in (pages, word, text):
             data = ' '.join(data.split())

@@ -22,3 +22,20 @@ Library and offline reload measure navigation load events. Offline reload follow
 The initial comparison on 670d11e measured median full-size OMR at 249.4 ms. It exceeded the original 120 ms investigation threshold. After reducing the marker detection grid, the next paired run measured 87.4 ms versus 146.9 ms on beta.2. The original ID and mark samples are still full size. The two independent runs had different host load. Use the within-run comparison in the table.
 
 The library has an additional 13.23 KiB of encoded resources in this comparison. The new larger tab icon accounts for most of the change. No question bank, demonstration dataset, OCR engine or speech model is needed to display the first shelf. The beta.2 historical 590.6 ms figure used a different server with service workers blocked. The paired load times overlap. There is no evidence of a reliable cold-load gain. Filtering is faster after building a normalized per-grade index. The 100-question validation and the PDF Unicode layer add work, with both medians higher than the paired baseline.
+
+## Host, OCR and workspace measurements
+
+Run `python tests/compare_services.py` with English Tesseract. Five alternating pairs compared 49b1c1f and 1cdcbe6 on the same Linux machine. Each sample used a separate Node process and new browser profile. The second run below followed packaging. The first run overlapped installer compression and had much higher variability. Both raw series are in the evidence ZIP. The last pair also overlapped the visual test. Values are median [inclusive lower and upper quartile] in ms. Treat the budgets as local diagnostic thresholds.
+
+| Workload | beta.2 | beta.3 | Budget | Result |
+|---|---|---|---|---|
+| Host 60 seats | 0.98 [0.94, 1.36] | 1.71 [1.48, 1.81] | 100 | within |
+| JSON bytes | 13980.00 [13980.00, 13980.00] | 13980.00 [13980.00, 13980.00] | — | size |
+| English OCR | 492.03 [466.65, 498.09] | 546.58 [530.48, 553.90] | 2000 | within |
+| Save 150 plans | 601.00 [486.00, 625.00] | 749.20 [684.60, 796.30] | 3000 | within |
+| Restore 150 plans | 458.10 [408.70, 471.40] | 441.60 [422.50, 566.80] | 5000 | within |
+| File bytes | 10524426.00 [10524426.00, 10524426.00] | 10524426.00 [10524426.00, 10524426.00] | — | size |
+
+Host time measures a single state change delivered to 60 in-process waiting readers in one room. JSON bytes exclude transport overhead. In a separate 60-seat beta.3 WebSocket loopback test the median was 12.68 ms, p95 13.13 ms, 19,800 JSON bytes and process RSS 87,105,536 bytes. The browser test reconnected after a reload and ran again without WebSockets. These figures exclude classroom Wi-Fi, physical devices and room creation.
+
+OCR starts an English Tesseract process on an identical 1100 × 300 generated image. The fixture checks a recognized word. It excludes camera and upload time. Workspace timings cover 150 synthetic Arabic plans, validation, serialization and verified restoration, followed by full equality checks. Beta.3 additionally hashes sections and journals replacement. Save time increased in the second comparison. Restore quartiles overlap. The larger 12,643,084-byte test passed separately on beta.3 with 150 plans and 30 resources. Beta.2 rejects that file size, so there is no equivalent time for it. No overall speedup is inferred.
