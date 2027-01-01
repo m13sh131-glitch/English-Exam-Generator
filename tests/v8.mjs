@@ -281,3 +281,26 @@ test('fixed Arabic control inventory and volatile demonstration records', () => 
   current.rows.length = 0
   assert.equal(demoClass()[0].rows.length, 12)
 })
+
+import { validateSheets, moved } from '../teacher/sheets.js'
+test('worksheet geometry and content are validated before drawing', () => {
+  const obj = { x: 5, y: 10, w: 20, h: 50, kind: 'Text', text: 'Hello' }
+  for (let dx = -170; dx <= 150; dx++) {
+    const updated = moved(obj, dx, 30 - dx, 5)
+    assert.ok(updated.x % 5 === 0 && updated.y % 5 === 0)
+    validateSheets({ sheets: [[updated]] })
+  }
+  for (const bad of [
+    { x: -1 },
+    { h: 99 },
+    { w: Infinity },
+    { kind: 'script' },
+    { text: '' },
+    { image: { id: 'bad' } },
+    { kind: 'Picture', image: { data: 'https://example.org' } },
+  ]) {
+    assert.throws(() => validateSheets({ sheets: [[{ ...obj, ...bad }]] }))
+  }
+  assert.throws(() => validateSheets({ sheets: [[]] }))
+  assert.throws(() => validateSheets({ sheets: Array(13).fill([obj]) }))
+})

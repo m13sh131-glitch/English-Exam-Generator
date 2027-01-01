@@ -93,7 +93,8 @@ function finish(files, rels, content, page, zip, key) {
 // Follow the measured page and column membership. Native paragraphs stay editable in Word.
 export async function designedWord(p, { pages, size }, zip, key) {
   const { items, layout } = p
-  const images = await raster([{ image: layout.logo }, ...items], layout.mono)
+  const extras = key ? [] : (layout.sheets || []).flat().filter((o) => o.image)
+  const images = await raster([{ image: layout.logo }, ...items, ...extras], layout.mono)
   const files = {},
     rels = []
   const twips = (mm) => Math.round((mm * 1440) / 25.4)
@@ -171,8 +172,28 @@ export async function designedWord(p, { pages, size }, zip, key) {
           result += table(rows, Array(count).fill(Math.floor(available / count)), true)
         }
       }
+      const board = node.querySelector('.drawing')
+      if (board) {
+        // Keep writing prompts editable in Word. Coordinates apply only to fixed-layout formats.
+        const objects = layout.sheets[Number(board.dataset.sheet)]
+        for (const obj of [...objects].sort((a, b) => a.y - b.y || a.x - b.x)) {
+          if (obj.kind === 'Text') result += para(obj.text)
+          else if (obj.kind === 'Picture') {
+            const n = items.length + 1 + extras.indexOf(obj)
+            result += picture(n, (available * obj.w) / 100, items.length + pages.length + n + 1)
+          } else if (obj.kind === 'Table') {
+            const rows = obj.text.split('\n').map((r) => r.split('|').map((c) => para(c)))
+            const count = Math.max(...rows.map((row) => row.length))
+            result += table(rows, Array(count).fill(Math.floor(available / count)), true)
+          } else if (obj.kind === 'Writing lines')
+            result += para('', false, 32, '<w:pBdr><w:bottom w:val="dotted" w:sz="4"/></w:pBdr>').repeat(
+              Math.max(1, Math.round(obj.h / 6)),
+            )
+          else result += para(obj.kind === 'Ellipse' ? '◯' : '□', false, 40)
+        }
+      }
       const parts = columns.map((indices) => indices.map(block).join(''))
-      result += columns.length === 2 ? table([[parts[0], '', parts[1]]], [col, gap, col]) : parts[0]
+      result += columns.length === 2 ? table([[parts[0], '', parts[1]]], [col, gap, col]) : parts[0] || ''
       return (
         result +
         para([...node.querySelectorAll('.foot span')].map((s) => s.textContent).join('   '), false, 16)

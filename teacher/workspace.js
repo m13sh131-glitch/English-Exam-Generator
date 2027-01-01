@@ -1,3 +1,4 @@
+import { decodeLayout } from './sheets.js'
 import { encodeArchive, decodeArchive } from '../shared/archive.js'
 import { keys, revisions } from '../shared/vault.js'
 import { workspaceSnapshot, replaceWorkspace, verify, safeJSON, seal } from '../shared/vault.js'
@@ -72,7 +73,7 @@ export async function validateWorkspace(data) {
     if (record === null) continue
     const value = await verify(record)
     if (key === 'planner') validatePlans(value)
-    if (key === 'template') await decodeImages([{ image: validateLayout(value).logo }])
+    if (key === 'template') await decodeLayout(validateLayout(value))
     if (key === 'design') await check(value)
     if (key === 'deck') await decodeImages(checkSlides(value))
     if (key === 'resources') {

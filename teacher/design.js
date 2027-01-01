@@ -1,3 +1,4 @@
+import { validateSheets, decodeLayout, bindDrawing, sheetEditor, sheetCSS, drawSheet } from './sheets.js'
 import { specification, checkSpecification, totalMarks } from '../shared/assessment.js'
 import { snapshot, html, printPages, visualPDF } from './folio.js'
 import { designedWord } from './exports.js'
@@ -33,6 +34,7 @@ export function validateLayout(x) {
     ['footer', 'instructions', 'table'].some((k) => typeof x[k] !== 'string' || x[k].length > 400)
   )
     throw Error('Invalid page settings.')
+  validateSheets(x)
   return x
 }
 export async function check(p) {
@@ -50,13 +52,14 @@ export async function check(p) {
   for (const q of p.items)
     if (!Number.isInteger(q.marks) || q.marks < 1 || q.marks > 100 || ![0, 1, 2, 3].includes(q.lines))
       throw Error('Invalid question settings.')
-  await decodeImages([...p.items, { image: p.layout.logo }])
+  await decodeImages(p.items)
+  await decodeLayout(p.layout)
   return p
 }
 const dimensions = (x) => (x.landscape ? [...dims[x.paper]].reverse() : dims[x.paper])
 function style(x) {
   const [w, h] = dimensions(x)
-  return `@page{size:${w}mm ${h}mm;margin:0} .folio{direction:ltr;box-sizing:border-box;width:${w}mm;height:${h - 0.6}mm;padding:${x.margin}mm;background:white;color:#171927;display:flex;flex-direction:column;gap:3mm;overflow-wrap:anywhere;font:${x.compact ? '11pt/1.2' : '12pt/1.4'} Arial,sans-serif;filter:${x.mono ? 'grayscale(1)' : 'none'}}.folio *{box-sizing:border-box}.folio+.folio{break-before:page}.folio h2{font: bold 17pt Arial;margin:0}.folio .mast,.folio .foot{display:flex;justify-content:space-between;align-items:center;border-bottom:1pt solid;padding-bottom:2mm;gap:4mm}.folio .foot{border:0;border-top:1pt solid;font-size:9pt;padding-top:2mm}.folio .cols{display:grid;grid-template-columns:repeat(${x.columns},minmax(0,1fr));gap:7mm;min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}.folio .block{padding:${x.compact ? '1.5' : '3'}mm 0;border-bottom:1px solid #ccc;break-inside:avoid;white-space:pre-wrap}.folio img{display:block;margin:0;max-width:100%;width:auto;object-fit:contain}.folio .answers{display:grid;grid-template-columns:repeat(${x.columns === 1 ? 2 : 1},minmax(0,1fr));gap:1mm 3mm}.folio table{width:100%;border-collapse:collapse}.folio td{border:1px solid;padding:1mm}.folio .blocks{min-height:0}.folio .line{height:8mm;border-bottom:1px dotted}.folio .pts{float:right;font-size:10pt}.folio .foot span:last-child{flex-shrink:0}`
+  return `${sheetCSS}@page{size:${w}mm ${h}mm;margin:0} .folio{direction:ltr;box-sizing:border-box;width:${w}mm;height:${h - 0.6}mm;padding:${x.margin}mm;background:white;color:#171927;display:flex;flex-direction:column;gap:3mm;overflow-wrap:anywhere;font:${x.compact ? '11pt/1.2' : '12pt/1.4'} Arial,sans-serif;filter:${x.mono ? 'grayscale(1)' : 'none'}}.folio *{box-sizing:border-box}.folio+.folio{break-before:page}.folio h2{font: bold 17pt Arial;margin:0}.folio .mast,.folio .foot{display:flex;justify-content:space-between;align-items:center;border-bottom:1pt solid;padding-bottom:2mm;gap:4mm}.folio .foot{border:0;border-top:1pt solid;font-size:9pt;padding-top:2mm}.folio .cols{display:grid;grid-template-columns:repeat(${x.columns},minmax(0,1fr));gap:7mm;min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}.folio .block{padding:${x.compact ? '1.5' : '3'}mm 0;border-bottom:1px solid #ccc;break-inside:avoid;white-space:pre-wrap}.folio img{display:block;margin:0;max-width:100%;width:auto;object-fit:contain}.folio .answers{display:grid;grid-template-columns:repeat(${x.columns === 1 ? 2 : 1},minmax(0,1fr));gap:1mm 3mm}.folio table{width:100%;border-collapse:collapse}.folio td{border:1px solid;padding:1mm}.folio .blocks{min-height:0}.folio .line{height:8mm;border-bottom:1px dotted}.folio .pts{float:right;font-size:10pt}.folio .foot span:last-child{flex-shrink:0}`
 }
 async function paginate(root, p, key) {
   const { layout: x, items } = p
@@ -78,7 +81,10 @@ async function paginate(root, p, key) {
         .join('') +
       '</table>'
     : ''
-  const credits = x.logo || items.some((q) => q.image) ? e(credit) : ''
+  const credits =
+    x.logo || items.some((q) => q.image) || (!key && x.sheets?.some((page) => page.some((o) => o.image)))
+      ? e(credit)
+      : ''
   root.innerHTML = '<style>' + style(x).replace(/@page[^}]*}/, '') + '</style>'
   let cols, col
   function page() {
@@ -118,6 +124,14 @@ async function paginate(root, p, key) {
         throw Error(
           'Question ' + (i + 1) + ' does not fit. Reduce header content, picture height or columns.',
         )
+    }
+  }
+  if (!key && x.sheets) {
+    for (const [i, objects] of x.sheets.entries()) {
+      page()
+      const frame = root.lastElementChild
+      if (x.logo) await frame.querySelector('.mast img').decode()
+      await drawSheet(frame, objects, i)
     }
   }
   const sheets = root.querySelectorAll('.folio')
@@ -184,6 +198,7 @@ export function design(root, items, meta, apply, toast, zip) {
     key = false,
     drag,
     revision = 0
+  const boardUI = { page: 0, layer: 0, open: false, snap: true }
   const undo = [],
     redo = []
   root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><label>Zoom<select id="zoom"><option value="0">Fit width</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><button id="proof">Show key</button><button id="press" class="primary">Print / PDF</button><button id="htmlPaper">Save HTML</button><button id="visualPDF">Visual PDF</button><button id="wordPaper">Editable DOCX</button></div><p class="muted">Visual PDF includes a searchable text layer. Word may reflow. Select a question to edit it. Drag it to reorder or use the move controls.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
@@ -274,6 +289,7 @@ export function design(root, items, meta, apply, toast, zip) {
         change(() => {
           const obj =
             k === 'designTitle' ? p : ['section', 'prompt', 'marks', 'lines', 'newPage'].includes(k) ? q : x
+          if (k === 'prompt' && q.status === 'Approved') q.status = 'Pending'
           obj[k === 'prompt' ? 'question' : k === 'designTitle' ? 'title' : k] =
             el.type === 'checkbox'
               ? el.checked
@@ -288,14 +304,24 @@ export function design(root, items, meta, apply, toast, zip) {
     action('relocate', () => {
       if ($('target').reportValidity()) move(idx, +$('target').value - 1, true)
     })
-    action('pic', () => choosePicture(q.image, (v) => change(() => (q.image = v))))
+    if (!key) sheetEditor($('inspector'), boardUI, x, change, () => render(false), state)
+    action('pic', () =>
+      choosePicture(q.image, (v) =>
+        change(() => {
+          q.image = v
+          if (q.status === 'Approved') q.status = 'Pending'
+        }),
+      ),
+    )
     action('logo', () => choosePicture(x.logo, (v) => change(() => (x.logo = v))))
     action('template', async () => {
+      await decodeLayout(validateLayout(x))
       await template.save(x)
       state.textContent = 'Saved page settings.'
     })
     action('loadTemplate', async () => {
       const layout = validateLayout(await template.current())
+      await decodeLayout(layout)
       change(() => (p.layout = layout))
     })
     $('undo').disabled = !undo.length
@@ -311,6 +337,7 @@ export function design(root, items, meta, apply, toast, zip) {
         if (id !== revision) return
         container.querySelectorAll('.block')[idx].classList.add('selected')
         fit(container)
+        if (!key) bindDrawing(container, boardUI, x, change)
         for (const k of ['press', 'htmlPaper', 'visualPDF', 'wordPaper']) $(k).disabled = false
         if (save) await draft.save(p)
         if (id === revision)

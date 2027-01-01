@@ -7,6 +7,7 @@ export function snapshot(root, css, size) {
     size,
     pages: sheets.map((sheet) => {
       const node = sheet.cloneNode(true)
+      node.querySelector('.drawing')?.classList.remove('guides')
       const columns = [...node.querySelectorAll('.blocks')].map((column) =>
         [...column.children].map((block) => {
           const i = Number(block.dataset.block)

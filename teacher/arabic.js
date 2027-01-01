@@ -468,6 +468,31 @@ Total questions|مجموع الأسئلة
 Report for|التقرير الخاص بـ
 Whole class|الفصل بأكمله
 Distractors and item discrimination|البدائل الخاطئة والقدرة التمييزية للأسئلة
+Extra writing pages|صفحات كتابة إضافية
+Student pages only. Drag or enter percentages. Positions can overlap. Word uses reading order.|لصفحات الطالب فقط. اسحب العناصر أو أدخل النسب المئوية. قد تتداخل العناصر. يستخدم Word ترتيب القراءة.
+Add writing page|إضافة صفحة كتابة
+Writing page|صفحة الكتابة
+Duplicate page|نسخ الصفحة
+Remove page|حذف الصفحة
+Layer|الطبقة
+New object|عنصر جديد
+Add object|إضافة عنصر
+Remove object|حذف عنصر
+Send to back|نقل إلى الخلف
+Bring to front|نقل إلى الأمام
+Object text|نص العنصر
+Left %|البعد عن اليسار ٪
+Top %|البعد عن الأعلى ٪
+Width %|العرض ٪
+Height %|الارتفاع ٪
+Snap to 5% grid|محاذاة لشبكة بنسبة ٥٪
+Keep objects inside the printable area.|أبقِ العناصر ضمن المساحة القابلة للطباعة.
+Text|نص
+Writing lines|سطور للكتابة
+Rectangle|مستطيل
+Ellipse|شكل بيضاوي
+Table|جدول
+Picture|صورة
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),
@@ -475,6 +500,8 @@ About this release|حول هذا الإصدار`
 
 export function arabic(text) {
   if (text === 'Table · separate cells with |') return 'الجدول · افصل الخلايا باستخدام |'
+  const layer = /^(\d+) · (Text|Rectangle|Ellipse|Writing lines|Picture|Table)$/.exec(text)
+  if (layer) return layer[1] + ' · ' + words.get(layer[2])
   const numbered = /^Question (\d+)$/.exec(text)
   if (numbered) return 'السؤال ' + numbered[1]
   const band = /^Band (\d+)$/.exec(text)
@@ -574,6 +601,8 @@ const surfaces = [
   '#gradeSelect option',
   '#resourceGrade option',
   '#zoom option',
+  '#shapeKind option',
+  '#layerIndex option',
   '#learner option[value=""]',
   '#ocrMode option',
   '#ocrLang option',
