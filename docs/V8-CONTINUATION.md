@@ -570,3 +570,15 @@ Tests · npm test 39 passed, npm run integration, tests/writers.py, restore_guar
 Remaining work and limitations · Concurrent writes from older clients or browsers without Web Locks still depend on comparison and IDB transactions. Extend draft history and browser termination testing.
 
 Next step · Adjudicate all 1661 original flags and publish an ID-level review queue with machine evidence and no inferred approvals.
+
+### Resolve the beta.3 machine flags and retain an educator queue for every decision
+
+Latest engineering commit `693cfe3ee79b` · B03, B10. Audited the frozen 8090-row baseline. Corrected 1584 repeated grammar prompts with tense and verb context and 77 option or wording clues, preserving stable identifiers. Added twelve independently written reading drafts. The CSV records both versions and rationale for every flagged item.
+
+Modified files · assets/shelves.js docs/BANK-AUDIT.md docs/CONTENT.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/educator-queue.csv docs/evidence/beta.4/original-flags.json docs/evidence/beta.4/remaining-flags.json package.json scripts/audit-bank.mjs scripts/catalog.mjs shared/content.js shared/editorial.js shared/storage.js student-sw.js tests/beta4.mjs and this log.
+
+Tests · npm run audit:bank verified 1661 corrections against the original IDs, 8102 valid assignments, zero duplicate grade signatures. 27 targeted Node tests passed including 1728 agreement and tense checks.
+
+Remaining work and limitations · 75 unverified editorial candidates across grades. Zero independent educator approvals. All 4800 reviewed items remain a human-review and authorship gap. Corrections to drills do not increase that count.
+
+Next step · Solve independent assessment quotas, extend digital choices and private teacher-marked responses, then improve document rendering.
