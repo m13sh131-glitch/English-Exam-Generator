@@ -191,3 +191,15 @@ Tests · tests/offline.py passed including synthetic live capture switched into 
 Remaining work and limitations · Some instructions, dynamic validation messages, analytics and exported reports remain English. Native linguistic review, real cameras, real models, LAN and Windows testing remain outstanding.
 
 Next step · Run the complete local regression suite, rebuild both archives and the Windows installer from this revision, verify their payloads and update review documentation and draft #2.
+
+### Document beta.2 verification, upgrade guidance and local package checksums
+
+Latest engineering commit `c65b62979ff7` · Recovered the complete review documents, full-suite logs, cross-built installer and both ZIPs after a workspace restart. Remote and PR #2 matched 05161c5. See the beta.2 report for evidence, artifacts and unresolved work.
+
+Modified files · CHANGELOG.md README.md docs/ARCHITECTURE.md docs/CLASSROOM.md docs/GUIDE.md docs/INSTALL.md docs/LOCAL-AI.md docs/PRIVACY.md docs/ROADMAP.md docs/V8-BETA2-REPORT.md docs/V8-PROGRESS.md docs/V8-REPORT.md docs/VERIFY.md and this log.
+
+Tests · GitHub run 53058901307 passed. Local CLI, 27 Node tests, integration, workbook, catalog, browser, OCR Studio, live, offline, archives, performance and both audits passed. Validated local document links, both installer archives, x64 executable and embedded app bytes. Rechecked the three file digests after restart.
+
+Remaining work and limitations · Unsigned Windows build with a default icon. Only package contents were verified. PDF.js font and legacy warnings persist. Physical Windows, camera, LAN, voice, model, Arabic OCR and language review remain open.
+
+Next step · Build a disposable same-origin Playwright fixture from e63f151 and the beta.2 web ZIP. Check all four populated legacy stores across worker upgrade, backup and restore.
