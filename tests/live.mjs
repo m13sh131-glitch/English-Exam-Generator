@@ -67,3 +67,101 @@ test('60 waiting seats receive a round, immediate answers and close without leak
   handle({ action: 'end' }, true)
   assert.ok((await Promise.allSettled(end)).every((r) => r.status === 'rejected'))
 })
+
+import { classrooms, attachWatches } from '../live/host.mjs'
+import { WebSocket } from 'ws'
+import { once } from 'node:events'
+
+test('separate teacher capabilities, student scopes, weighted results and expiry', () => {
+  let t = 1
+  const host = classrooms('http://127.0.0.1/', () => t)
+  const create = { action: 'create', seconds: 6, teams: false, items: [{ ...items[0], marks: 3 }] }
+  const a = host(create, true),
+    b = host(create, true)
+  const secret = a.control
+  assert.notEqual(a.control, b.control)
+  assert.notEqual(a.code, b.code)
+  const student = host({ action: 'join', nickname: 'S1', code: a.code })
+  assert.equal(student.control, undefined)
+  for (const control of [a.code, student.token, undefined])
+    assert.throws(() => host({ action: 'end', control }, true), /active session/)
+  assert.throws(() => host({ action: 'reveal', control: secret, token: student.token }), /Invalid request/)
+  assert.equal(host({ action: 'next', control: secret }, true).phase, 'Question')
+  assert.equal(host({ action: 'resume', control: b.control }, true).phase, 'Lobby')
+  assert.equal(host({ action: 'state', control: b.control }, true).joined, 0)
+  assert.equal(host({ action: 'answer', choice: 2, round: 0, token: student.token }).correct, undefined)
+  host({ action: 'reveal', control: secret }, true)
+  assert.equal(host({ action: 'next', control: secret }, true).results[0][2], 3)
+  host({ action: 'end', control: secret }, true)
+  assert.throws(() => host({ action: 'state', token: student.token }), /Rejoin/)
+  for (let i = 0; i < 7; i++) host(create, true)
+  assert.throws(() => host(create, true), /Close/)
+  t = 7200001
+  host.cleanup()
+  assert.throws(() => host({ action: 'state', control: b.control }, true), /active session/)
+  assert.equal(host(create, true).phase, 'Lobby')
+})
+
+test(
+  '60 loopback WebSocket readers, no early keys, bad actions closed and HTTP fallback',
+  { timeout: 15000 },
+  async (t) => {
+    const server = createServer()
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    const host = '127.0.0.1:' + server.address().port,
+      origin = 'http://' + host
+    const handle = classrooms(origin + '/')
+    attachWatches(server, host, handle)
+    server.on('request', api(handle, host))
+    const clients = []
+    t.after(() => {
+      for (const ws of clients) ws.terminate()
+      server.close()
+    })
+    const { code, control } = handle({ action: 'create', seconds: 30, teams: false, items }, true)
+    const readers = await Promise.all(
+      Array.from({ length: 60 }, async (_, i) => {
+        const user = handle({ action: 'join', nickname: 'K' + i, code })
+        const ws = new WebSocket('ws://' + host + '/watch', { origin })
+        clients.push(ws)
+        await once(ws, 'open')
+        return { ws, user }
+      }),
+    )
+    let bytes = 0
+    const times = []
+    const deliveries = readers.map(async ({ ws, user }) => {
+      const body = JSON.stringify({ token: user.token, action: 'watch', known: user.revision })
+      bytes += Buffer.byteLength(body)
+      ws.send(body)
+      const [reply] = await once(ws, 'message')
+      times.push(performance.now() - start)
+      bytes += reply.length
+      const state = JSON.parse(reply)
+      assert.equal(state.phase, 'Question')
+      assert.ok(!state.correct && !state.control && !state.scores && !state.roster)
+    })
+    const start = performance.now()
+    handle({ action: 'next', control }, true)
+    await Promise.all(deliveries)
+    times.sort((a, b) => a - b)
+    console.log(
+      JSON.stringify({
+        medianMs: times[30],
+        p95Ms: times[56],
+        jsonBytes: bytes,
+        rssBytes: process.memoryUsage().rss,
+      }),
+    )
+    const { ws, user } = readers[0]
+    ws.send(JSON.stringify({ action: 'end', token: user.token }))
+    assert.equal((await once(ws, 'close'))[0], 1008)
+    const response = await fetch(origin, {
+      method: 'POST',
+      headers: { origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'state', token: user.token }),
+    })
+    assert.equal((await response.json()).phase, 'Question')
+  },
+)

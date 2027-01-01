@@ -5,10 +5,15 @@ import { csv } from './insights.js'
 import { raster } from './exports.js'
 import { cards } from './lesson.js'
 export function live(root, items, signal) {
-  root.innerHTML = `<section class="panel" id="setup"><h2>Host a round</h2><p>${items.length ? items.length + ' questions from Exam Studio. One point per correct answer, with no speed bonus.' : 'Build an exam first, then come back to play.'}</p><div class="toolbar"><button data-view="Exam Studio">Exam Studio</button>${items.length ? '<button id="projector">One device · show &amp; reveal</button>' : ''}</div><details open><summary>Local network setup</summary><p>On the teacher computer run <code>npm run live -- --list</code> to find your private IP. Run <code>npm run live -- YOUR_IP</code> and open http://127.0.0.1:8137 here. Use a trusted private network only. The student link uses plain HTTP. Share nicknames and original material only. Stop the server after class.</p></details>
+  root.innerHTML = `<section class="panel" id="setup"><h2>Host a round</h2><p>${items.length ? items.length + ' questions from Exam Studio. Question marks apply, with no speed bonus.' : 'Build an exam first, then come back to play.'}</p><div class="toolbar"><button data-view="Exam Studio">Exam Studio</button>${items.length ? '<button id="projector">One device · show &amp; reveal</button>' : ''}</div><details open><summary>Local network setup</summary><p>On the teacher computer run <code>npm run live -- --list</code> to find your private IP. Run <code>npm run live -- YOUR_IP</code> and open http://127.0.0.1:8137 here. Use a trusted private network only. The student link uses plain HTTP. Share nicknames and original material only. Stop the server after class.</p></details>
  ${items.length ? '<div class="formgrid"><label>Time per question (seconds)<input type=number id="timer" min=5 max=300 value=30></label><label>Scoring<select id="teams"><option value="Individual">Individual</option><option value="Teams">Teams</option></select></label></div><button id="host" class="primary">Open lobby</button>' : ''}</section><p role="status" id="connection"></p><section class="panel" id="session" hidden></section>`
   const $ = (id) => root.querySelector('#' + id)
   const local = location.origin === 'http://127.0.0.1:8137'
+  const storageKey = 'eth.live.control'
+  let control
+  try {
+    control = sessionStorage.getItem(storageKey)
+  } catch {}
   let polling = false,
     busy = false,
     last = ''
@@ -20,13 +25,22 @@ export function live(root, items, signal) {
       const res = await fetch('/live', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, ...extra }),
+        body: JSON.stringify({ action, control, ...extra }),
         signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
       })
       if (res.status === 403 || res.status === 404)
         throw Error('Start npm run live on the teacher computer first.')
       const s = await res.json()
       if (s.error) throw Error(s.error)
+      if (s.control || s.phase === 'Closed') {
+        control = s.control
+        try {
+          if (control) sessionStorage.setItem(storageKey, control)
+          else sessionStorage.removeItem(storageKey)
+        } catch {
+          /* current tab can continue without reload recovery */
+        }
+      }
       polling = s.phase !== 'Closed'
       $('session').hidden = !polling
       $('setup').hidden = polling
@@ -94,13 +108,14 @@ export function live(root, items, signal) {
           return
         const pictures = await raster(items)
         if (signal.aborted) return
-        const quiz = items.map(({ question, options, correct, explanation, image }, i) => {
+        const quiz = items.map(({ question, options, correct, explanation, image, marks }, i) => {
           const pic = pictures[i]
           return {
             question,
             options,
             correct,
             explanation,
+            marks,
             image: pic
               ? {
                   data:
@@ -118,7 +133,7 @@ export function live(root, items, signal) {
       }
     }
   }
-  if (local) send('resume')
+  if (local && control) send('resume')
   const interval = setInterval(() => {
     if (polling) send('state')
   }, 1500)

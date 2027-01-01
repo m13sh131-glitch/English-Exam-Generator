@@ -1,3 +1,5 @@
+import { WebSocketServer } from 'ws'
+import { weight } from '../shared/assessment.js'
 import { randomInt, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import { networkInterfaces } from 'node:os'
@@ -41,7 +43,7 @@ export function room(url, now = Date.now) {
     return after.revision === body.known ? { unchanged: true, remaining: after.remaining } : after
   }
   return handle
-  const fail = (msg) => {
+  function fail(msg) {
     throw Error(msg)
   }
   function handle(body, teacher = false) {
@@ -141,7 +143,7 @@ export function room(url, now = Date.now) {
       )
         fail('Answer already recorded, invalid or closed.')
       player.answers[round] = choice
-      if (q.options[choice] === q.correct) player.score++
+      if (q.options[choice] === q.correct) player.score += weight(q)
       waiting.get(token)?.()
     }
     const shown = ['Review', 'Complete'].includes(s.phase)
@@ -238,12 +240,142 @@ export function api(handle, host, teacher = false) {
     }
   }
 }
+// A join code is public. Only an independent bearer secret can operate a room.
+// Room creation stays on the teacher loopback port, never on the student port.
+export function classrooms(url, now = Date.now) {
+  const rooms = new Map(),
+    controls = new Map(),
+    seats = new Map()
+  function remove(entry) {
+    rooms.delete(entry.code)
+    controls.delete(entry.secret)
+    for (const seat of entry.tokens) seats.delete(seat)
+  }
+  function cleanup() {
+    for (const entry of rooms.values())
+      if (entry.expires <= now()) {
+        try {
+          entry.handle({ action: 'end' }, true)
+        } catch {
+          /* already expired */
+        }
+        remove(entry)
+      }
+  }
+  function student(token) {
+    const entry = seats.get(token)
+    if (!entry) throw Error('Rejoin the lobby.')
+    return entry
+  }
+  function dispatch(body, teacher = false) {
+    cleanup()
+    if (teacher) {
+      if (body.action === 'create') {
+        if (rooms.size >= 8) throw Error('Close an existing room first.')
+        const handle = room(url, now)
+        let state
+        do {
+          state = handle(body, true)
+        } while (rooms.has(state.code))
+        const secret = randomBytes(32).toString('hex')
+        const entry = { handle, secret, code: state.code, expires: now() + 7200000, tokens: new Set() }
+        controls.set(secret, entry)
+        rooms.set(entry.code, entry)
+        return { ...state, control: secret }
+      }
+      const entry = controls.get(body.control)
+      if (!entry || !['resume', 'state', 'next', 'reveal', 'end'].includes(body.action))
+        throw Error('No active session.')
+      const state = entry.handle(body, true)
+      if (body.action === 'end') remove(entry)
+      return state
+    }
+    if (body.action === 'join') {
+      const entry = rooms.get(body.code)
+      if (!entry) throw Error('Check the code or ask the teacher to open a lobby.')
+      const state = entry.handle(body)
+      seats.set(state.token, entry)
+      entry.tokens.add(state.token)
+      return state
+    }
+    if (!['answer', 'state'].includes(body.action)) throw Error('Invalid request.')
+    return student(body.token).handle(body)
+  }
+  dispatch.watch = (body, res) => {
+    cleanup()
+    return student(body.token).handle.watch(body, res)
+  }
+  dispatch.cleanup = cleanup
+  return dispatch
+}
+
+// The socket accepts only authenticated, read-only state watches. Submissions
+// use the same time/round checks via HTTP even when transport fails mid-round.
+export function attachWatches(server, host, handle) {
+  const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false })
+  const connections = new Map()
+  server.on('upgrade', (req, stream, head) => {
+    if (
+      req.url !== '/watch' ||
+      req.headers.host !== host ||
+      req.headers.origin !== 'http://' + host ||
+      sockets.clients.size >= 512
+    )
+      return stream.destroy()
+    sockets.handleUpgrade(req, stream, head, (ws) => {
+      let waiting = false,
+        token,
+        count = 0,
+        start = Date.now()
+      const idle = setTimeout(() => ws.terminate(), 8000)
+      ws.on('error', () => ws.terminate())
+      ws.on('close', () => {
+        clearTimeout(idle)
+        if (token && connections.get(token) === ws) connections.delete(token)
+      })
+      ws.on('message', async (raw, binary) => {
+        try {
+          if (Date.now() - start > 10000) {
+            count = 0
+            start = Date.now()
+          }
+          if (binary || waiting || ++count > 45) throw Error()
+          const data = JSON.parse(raw.toString())
+          if (
+            data.action !== 'watch' ||
+            typeof data.known !== 'string' ||
+            data.known.length > 64 ||
+            typeof data.token !== 'string' ||
+            !/^[a-f0-9]{48}$/.test(data.token) ||
+            (token && token !== data.token)
+          )
+            throw Error()
+          waiting = true
+          if (!token) {
+            handle({ action: 'state', token: data.token })
+            token = data.token
+            connections.get(token)?.terminate()
+            connections.set(token, ws)
+          }
+          idle.refresh()
+          const view = await handle.watch(data, ws)
+          if (ws.readyState === 1) ws.send(JSON.stringify(view))
+          waiting = false
+        } catch {
+          ws.close(1008, 'Invalid or expired watch')
+        }
+      })
+    })
+  })
+  server.once('close', () => sockets.close())
+}
+
 export function start(ip) {
   if (ip !== '127.0.0.1' && !addresses().includes(ip))
     throw Error('Choose a private IPv4 address listed on this computer.')
   const host = ip + ':8138',
     url = 'http://' + host + '/',
-    handle = room(url),
+    handle = classrooms(url),
     student = api(handle, host)
   const files = new Map([
     ['/', ['student.html', 'text/html']],
@@ -262,10 +394,16 @@ export function start(ip) {
       'Content-Type': type + ';charset=utf-8',
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy':
-        "default-src 'self';img-src data:;frame-ancestors 'none';base-uri 'none';form-action 'none'",
+        "default-src 'self';connect-src 'self' ws://" +
+        host +
+        ";img-src data:;frame-ancestors 'none';base-uri 'none';form-action 'none'",
     })
     res.end(await readFile(new URL(name, import.meta.url)))
   })
+  attachWatches(server, host, handle)
+  const gc = setInterval(handle.cleanup, 30000)
+  gc.unref()
+  server.once('close', () => clearInterval(gc))
   server.listen(8138, ip, () => console.log('Student link', url))
   return api(handle, '127.0.0.1:8137', true)
 }

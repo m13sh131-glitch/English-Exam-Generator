@@ -435,12 +435,11 @@ About this release|حول هذا الإصدار`
 )
 
 export function arabic(text) {
-  const liveCount =
-    /^(\d+) questions from Exam Studio\. One point per correct answer, with no speed bonus\.$/.exec(text)
+  const liveCount = /^(\d+) questions from Exam Studio\. Question marks apply, with no speed bonus\.$/.exec(
+    text,
+  )
   if (liveCount)
-    return (
-      'عدد الأسئلة من استوديو الاختبارات ' + liveCount[1] + '. نقطة واحدة لكل إجابة صحيحة دون مكافأة للسرعة.'
-    )
+    return 'عدد الأسئلة من استوديو الاختبارات ' + liveCount[1] + '. تُحسب درجات الأسئلة دون مكافأة للسرعة.'
   const scan = /^Q(\d+) · (Marked|Blank|Uncertain|Multiple) (\d+)%$/.exec(text)
   if (scan) {
     const kind = { Marked: 'محدد', Blank: 'فارغ', Uncertain: 'غير مؤكد', Multiple: 'عدة إجابات' }[scan[2]]

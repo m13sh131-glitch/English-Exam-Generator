@@ -84,6 +84,61 @@ const node = (tag, text, key) => {
   $('game').append(el)
   return el
 }
+// A failed read is safe to retry. Never replay an answer or join over another transport.
+let socket,
+  retryAfter = 0
+async function socketWatch(signal) {
+  const ws = (socket ??= new WebSocket('ws://' + location.host + '/watch'))
+  return new Promise((resolve, reject) => {
+    const clear = () => {
+      signal.removeEventListener('abort', cancel)
+      ws.onmessage = ws.onerror = ws.onclose = ws.onopen = null
+    }
+    const cancel = () => {
+      clear()
+      if (socket === ws) socket = null
+      ws.close()
+      reject(Error('Watch closed'))
+    }
+    signal.addEventListener('abort', cancel, { once: true })
+    const send = () => ws.send(JSON.stringify({ action: 'watch', token, known }))
+    ws.onerror = ws.onclose = cancel
+    ws.onmessage = (event) => {
+      try {
+        const value = JSON.parse(event.data)
+        if (!value?.unchanged && value?.token !== token) throw Error()
+        clear()
+        resolve(value)
+      } catch {
+        cancel()
+      }
+    }
+    if (signal.aborted || ws.readyState >= 2) cancel()
+    else if (ws.readyState === 1) send()
+    else ws.onopen = send
+  })
+}
+async function read(action, args, current) {
+  if (action === 'watch' && Date.now() > retryAfter && typeof WebSocket === 'function') {
+    try {
+      return {
+        status: 200,
+        value: await socketWatch(AbortSignal.any([current.signal, AbortSignal.timeout(4700)])),
+      }
+    } catch {
+      current.signal.throwIfAborted()
+      retryAfter = Date.now() + 30000
+    }
+  }
+  const response = await fetch('/session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, token, known, ...args }),
+    signal: AbortSignal.any([AbortSignal.timeout(6000), current.signal]),
+  })
+  return { status: response.status, value: await response.json() }
+}
+
 async function send(action = 'state', args = {}) {
   if (request && (action !== 'answer' || request.submitting)) return
   request?.abort()
@@ -92,13 +147,8 @@ async function send(action = 'state', args = {}) {
   current.submitting = action === 'answer'
   let delay = 1500
   try {
-    const res = await fetch('/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, token, known, ...args }),
-      signal: AbortSignal.any([AbortSignal.timeout(6000), current.signal]),
-    })
-    const s = await res.json()
+    const res = await read(action, args, current)
+    const s = res.value
     if (current !== request) return
     if (s.unchanged) {
       delay = 80

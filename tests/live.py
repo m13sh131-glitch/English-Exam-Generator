@@ -19,6 +19,9 @@ with sync_playwright() as pw:
  link=p.inner_text('#session p')
  s=b.new_page()
  s.set_default_timeout(8000)
+ frames=[]
+ if os.getenv('NO_WS'):s.add_init_script('window.WebSocket=undefined')
+ s.on('websocket',lambda ws:ws.on('framereceived',lambda payload:frames.append(payload)))
  s.goto(link);s.fill('#nickname','Robin');s.click('#language')
  assert s.inner_text('#connect')=='الانضمام إلى الفصل' and s.input_value('#team')=='Sun'
  s.click('#connect')
@@ -33,11 +36,15 @@ with sync_playwright() as pw:
  original=choice.inner_text()
  s.click('#language')
  assert choice.inner_text()==original
+ if not os.getenv('NO_WS'):assert frames, 'No WebSocket traffic'
  choice.click()
  s.get_by_text('Submitted',exact=False).wait_for()
  s.click('#language')
  s.reload();s.get_by_text('تم التسليم',exact=False).wait_for()
  assert original in s.inner_text('#game')
+ p.reload()
+ p.locator('[data-view="Classroom Live"]').first.click()
+ p.wait_for_selector('#progressLive')
  p.click('#progressLive')
  s.get_by_text('الإجابة ·',exact=False).wait_for()
  assert 'الشمس' in s.inner_text('#game')
