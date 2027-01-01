@@ -417,3 +417,15 @@ Tests · Five alternating pairs completed. Median bank filtering 48.9 to 28.7 ms
 Remaining work and limitations · WebKit emulation intercepted the cached module request. Verify with the origin stopped. Benchmarks vary with host load. Open visual and other requirements remain in the matrix.
 
 Next step · Test hosted browser portability and reduce marker-search cost without changing full-resolution mark scoring. Add printable free-layout pages to the existing designer.
+
+### Reduce full-size OMR registration memory and preserve full-resolution scoring
+
+Latest engineering commit `ccee8714b309` · 06, 21 · Use a half-size luminance map to locate large sheet markers and retry original registration on failure. Preserve original ID and answer thresholds and manual coordinates.
+
+Modified files · docs/V8-TRACEABILITY.md student-sw.js teacher/omr.js tests/scanner.mjs and this log.
+
+Tests · All scanner tests, real multipage UI fixture and integration passed. Explicit manual and automatic reads agree. Tested rotation, blur, perspective, shadows, duplicate pages, wrong IDs and 100 weighted responses.
+
+Remaining work and limitations · No physical performance or camera capacity claim. Recheck matched timing after this optimization. Dedicated answer worksheet layouts remain.
+
+Next step · Add bounds-checked printable worksheet pages with a keyboard inspector, snapping, layer order and DOCX fallback.
