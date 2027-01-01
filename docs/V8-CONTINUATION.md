@@ -239,3 +239,15 @@ Tests · Two OCR-enabled Studio runs passed with exact deletion and restoration 
 Remaining work and limitations · The planner lock is per view. Independent tabs can still edit the same planner. Physical hardware, native language and model checks remain outstanding.
 
 Next step · Run the final regression, V7 upgrade rehearsal and x64 cross-build. Verify current hashes, synchronize the report and update draft PR #2.
+
+### Record the final beta.2 regression and fresh installer verification
+
+Latest engineering commit `aeb68b18f5e1` · The last application commit is 0b137cb2a3e5. Rebuilt both ZIPs and the unsigned x64 NSIS setup. Updated the release report, checksums, guide, progress and draft PR #2. No merge, release, paid service or deployment. The files are in the ignored artifacts directory of this workspace. Rebuild with docs/INSTALL.md if a new workspace lacks them.
+
+Modified files · CHANGELOG.md docs/ARCHITECTURE.md docs/GUIDE.md docs/ROADMAP.md docs/V8-BETA2-REPORT.md docs/V8-PROGRESS.md and this log.
+
+Tests · GitHub 53094867843 passed on 579dec2. Local full regression passed with 28 Node tests, CLI, integration, workbook, catalogs, browser, real English OCR Studio, live, offline, ZIP and V7 upgrade. Both audits returned zero known advisories. Four sampled Arabic axe checks passed. Median library load event 590.6 ms in seven contexts. Verified both ZIPs against source and checked all three SHA-256 values, the x64 PE and NSIS payload including its embedded ASAR.
+
+Remaining work and limitations · Windows execution and upgrade, physical paper and cameras, classroom networking, real model and device voices, Arabic OCR and complete translation review remain open. Visual PDFs are rasterized, Word may reflow, private HTTP is unencrypted and workspace restoration cannot be crash-atomic across the two storage APIs. PDF.js still prints Node font and legacy build warnings. See docs/V8-BETA2-REPORT.md and docs/ROADMAP.md.
+
+Next step · Open two independent Planner tabs on the same origin. Save a synthetic week in both, reproduce a stale overwrite and add a revision comparison inside the shared/vault.js IndexedDB write transaction. Exercise save, delete, import and recovery in tests/offline.py before applying the pattern to other editors. Rebuild archives after changing app code.
