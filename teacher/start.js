@@ -232,7 +232,14 @@ if (window.isSecureContext && location.protocol !== 'file:' && 'serviceWorker' i
       }
       prompt()
       reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', prompt))
-      return navigator.serviceWorker.ready
+      // Registration may become ready before this particular tab is controlled.
+      // Do not promise offline availability while lazy modules still need HTTP.
+      return navigator.serviceWorker.ready.then(() => {
+        if (navigator.serviceWorker.controller) return
+        return new Promise((resolve) =>
+          navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+        )
+      })
     })
     .then(() => {
       ready = true

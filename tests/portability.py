@@ -5,8 +5,11 @@ import os,shutil
 def run(browser, name):
     page=browser.new_page(viewport=dict(width=1440,height=1000),reduced_motion='reduce',has_touch=True)
     page.set_default_timeout(16000)
+    page.on("pageerror",lambda error:print("Page error",error))
+    page.on("requestfailed",lambda r:print("Request error",r.url[:100],r.failure))
     page.goto('http://127.0.0.1:8137/')
     page.get_by_text('Offline ready',exact=True).wait_for()
+    assert page.evaluate("!!navigator.serviceWorker.controller")
     page.context.set_offline(True)
     page.focus('#tryDemo')
     page.keyboard.press('Enter')

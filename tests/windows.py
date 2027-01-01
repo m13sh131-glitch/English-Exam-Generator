@@ -33,7 +33,9 @@ def run_desktop(pw, folder, profile, expected=None):
                 if time.monotonic()>=until:
                     raise
                 time.sleep(.3)
-        browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port))
+        # Playwright's default download redirection bypasses Electron's Save
+        # dialog. Leave the browser's default profile and download handling intact.
+        browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),no_defaults=True)
         context=browser.contexts[0]
         page=context.pages[0] if context.pages else context.wait_for_event('page')
         page.on('dialog',lambda d:d.accept())
@@ -59,9 +61,16 @@ def run_desktop(pw, folder, profile, expected=None):
             from pywinauto import Desktop
             from zipfile import ZipFile
             target=profile.parent/'paper.docx'
+            page.on('pageerror',lambda error:print('Browser error',error))
+            page.on('download',lambda d:print('Browser download event',d.suggested_filename))
             page.click('#docx')
             dialog=Desktop(backend='uia').window(process=process.pid,class_name='#32770')
-            dialog.wait('visible enabled',timeout=30)
+            try:
+                dialog.wait('visible enabled',timeout=30)
+            except Exception:
+                print('Owned windows',[(win.class_name(),win.window_text()[:100]) for win in Desktop(backend='win32').windows(process=process.pid)])
+                print('Application message',page.locator('#toast').text_content(timeout=2000))
+                raise
             name=dialog.child_window(auto_id='1001',control_type='Edit')
             name.wait('visible enabled',timeout=15)
             name.set_edit_text(str(target))
