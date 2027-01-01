@@ -339,3 +339,9 @@ Tests · Nine core tests and package checks passed. Local unsigned NSIS cross-bu
 Remaining work and limitations · No native or physical execution yet. Installer is unsigned and SmartScreen can block it. Rebuild after subsequent web changes.
 
 Next step · Attempt native public Windows workflow with test profile, then isolate classroom sessions and protect controller requests.
+
+### Native and browser CI fixtures
+
+Latest engineering commit `97777a223bd9` · 22, 25. Modified .github/workflows/windows-desktop.yml, .github/workflows/test.yml and this log. Both workflow definitions parsed locally with read-only permissions. Added browser recovery, weighted grading and multipage checks. Dispatched manual standard Windows job 53109889896 on the public feature branch for native V7 comparison. No deployment.
+
+Remaining work and limitations · Native results pending. No physical machine or printer evidence. Next step · protect teacher controls with separate per-room secrets and test multiple isolated rooms.
