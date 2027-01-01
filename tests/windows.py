@@ -60,7 +60,9 @@ def run_desktop(pw, folder, profile, expected=None):
             # app exporter and the real Save dialog in this process instead.
             from pywinauto import Desktop
             from zipfile import ZipFile
-            target=profile.parent/'paper.docx'
+            # Keep the app's suggested filename and its actual Downloads directory.
+            downloads=Path.home()/'Downloads'
+            before=set(downloads.glob('*.docx'))
             page.on('pageerror',lambda error:print('Browser error',error))
             page.on('download',lambda d:print('Browser download event',d.suggested_filename))
             page.click('#docx')
@@ -77,22 +79,27 @@ def run_desktop(pw, folder, profile, expected=None):
                 if win32gui.IsWindowVisible(child):
                     controls.append((child,win32gui.GetClassName(child),win32gui.GetDlgCtrlID(child)))
                 return True
-            for _ in range(50):
+            for _ in range(60):
                 controls.clear()
                 win32gui.EnumChildWindows(hwnd,collect,None)
-                edits=[h for h,kind,i in controls if kind=='Edit' and i in (1001,1152)]
-                if len(edits)==1:
-                    break
-                time.sleep(.1)
-            assert len(edits)==1,[(kind,i) for _,kind,i in controls]
-            win32gui.SendMessage(edits[0],win32con.WM_SETTEXT,0,str(target))
-            # GetWindowText cannot reliably read another process’s edit control.
-            # Verify the resulting file instead.
-            win32gui.PostMessage(hwnd,win32con.WM_COMMAND,win32con.IDOK,0)
-            for _ in range(100):
-                if target.exists() and target.stat().st_size>0:
+                buttons=[h for h,kind,i in controls if kind=='Button' and i==win32con.IDOK and win32gui.IsWindowEnabled(h)]
+                if len(buttons)==1:
                     break
                 time.sleep(.2)
+            assert len(buttons)==1, [(kind,i) for _,kind,i in controls]
+            # A common item dialog handles the Save button click. Sending a
+            # synthetic command to its parent need not invoke the shell action.
+            time.sleep(.7)
+            win32gui.PostMessage(buttons[0],win32con.BM_CLICK,0,0)
+            for i in range(100):
+                files=[f for f in downloads.glob('*.docx') if f not in before and f.stat().st_size>0]
+                if len(files)==1:
+                    break
+                if i==25 and win32gui.IsWindow(hwnd) and win32gui.IsWindowVisible(hwnd):
+                    win32gui.PostMessage(hwnd,win32con.WM_COMMAND,win32con.IDOK,buttons[0])
+                time.sleep(.2)
+            assert len(files)==1,(files,[(w.class_name(),w.window_text()[:90]) for w in desktop.windows(process=process.pid)])
+            target=files[0]
             with ZipFile(target) as word:
                 assert word.testzip() is None
                 assert b'<w:document' in word.read('word/document.xml')
