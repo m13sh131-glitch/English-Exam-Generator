@@ -738,3 +738,15 @@ Tests · phonics_teacher.py passed duplicate schedule import prevention, 40 dail
 Remaining work and limitations · The console is for supervised devices. Content packages require local reapproval. Dedicated backup uses the Hub vault separately from older whole-workspace formats.
 
 Next step · Verify recovery, accessibility, browser matrix, Windows and full regression. Improve remaining phonics edge cases discovered by testing.
+
+### Add teacher listening challenges, collection rewards and accessible phonics navigation
+
+Latest engineering commit `2a6adbd29dc7` · P12, P14, P18, P20, P21, P23–P26. Improved grapheme and long-vowel highlighting, selectable levels, reviewed listening cards, bonus stickers, lesson labels and named media. Fixed the custom challenge reward path. Extended browser and Windows coverage.
+
+Modified files · .github/workflows/test.yml .github/workflows/windows-desktop.yml docs/ARABIC-PHONICS-TRACEABILITY.md docs/screens/phonics-map.png docs/screens/phonics-pond.png kids/phonics-games.js kids/phonics-player.js kids/phonics-school.js kids/phonics-teacher.js kids/phonics.css kids/phonics.js student-sw.js tests/groups.py tests/phonics_accessibility.py tests/phonics_teacher.py tests/portability.py tests/windows.py and this log.
+
+Tests · Chromium portable, all lesson and teacher tests including a new listening card passed. Five axe scans pass after naming the large picture. CI exposed a roster deletion race in the test, now synchronized and rerun.
+
+Remaining work and limitations · Cross-engine and native verification pending. Human review and physical assistive technology remain external.
+
+Next step · Run Windows and browser CI, local packaging and paired performance comparisons.
