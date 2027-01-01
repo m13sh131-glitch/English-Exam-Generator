@@ -1,5 +1,6 @@
-"""Terminate only the renderer of a disposable test tab during a restore.
-Restart the browser normally on that disposable profile before recovery. Requires Chromium CDP.
+"""Terminate a disposable renderer during a restore by default.
+Set CRASH_BROWSER=1 to terminate the entire disposable Chromium instance.
+Both paths require Chromium CDP. Never attach to an existing profile.
 """
 import asyncio
 import os
@@ -18,6 +19,7 @@ async def run():
 
 async def interrupt_and_restart(pw, folder):
     executable = os.getenv('CHROMIUM') or shutil.which('chromium')
+    full_crash = os.getenv('CRASH_BROWSER') == '1'
     ctx = await pw.chromium.launch_persistent_context(folder, executable_path=executable)
     page = await ctx.new_page()
     await page.goto(URL)
@@ -31,7 +33,10 @@ async def interrupt_and_restart(pw, folder):
             checkpoint.set()
 
     page.on('console', observe)
-    page.on('crash', lambda _: terminated.set())
+    if full_crash:
+        ctx.on('close', lambda _: terminated.set())
+    else:
+        page.on('crash', lambda _: terminated.set())
     # Pause the transaction inside the callback after the legacy write.
     # A bounded timeout aborts if the test cannot trigger termination.
     await page.evaluate("""async()=>{
@@ -44,7 +49,7 @@ async def interrupt_and_restart(pw, folder):
       IDBObjectStore.prototype.delete=function(k){
         if(k==='restore.journal.1'){
           console.log('Between legacy and IDB')
-          const until=performance.now()+12000
+          const until=performance.now()+20000
           // Hold the transaction open with pending IDB work while
           // leaving the renderer free to process the crash command.
           const hold=()=>{
@@ -60,19 +65,29 @@ async def interrupt_and_restart(pw, folder):
       window.pending=v.replaceWorkspace(before,after)
     }""")
     await asyncio.wait_for(checkpoint.wait(), 8)
+    if full_crash:
+        assert await page.evaluate("localStorage.eth5==='[]' && !!localStorage['eth.restore.pending']")
+        # The storage service can persist the marker before the mutation.
+        await asyncio.sleep(7)
     try:
-        await asyncio.wait_for(devtools.send('Page.crash'), 6)
+        command = 'Browser.crash' if full_crash else 'Page.crash'
+        await asyncio.wait_for(devtools.send(command), 6)
     except (Error, asyncio.TimeoutError):
         pass
     await asyncio.wait_for(terminated.wait(), 4)
+    if full_crash:
+        ctx = await pw.chromium.launch_persistent_context(folder, executable_path=executable, offline=True)
     # Inspect the actual persisted partial transaction before running the
     # teacher startup script. Cached style.css has no application script.
     fresh = await ctx.new_page()
     await fresh.goto(URL+'style.css?v=8')
-    assert await fresh.evaluate("localStorage.eth5==='[]' && !!localStorage['eth.restore.pending']")
-    await ctx.close()
-    ctx = await pw.chromium.launch_persistent_context(folder, executable_path=executable, offline=True)
-    fresh = await ctx.new_page()
+    legacy, marker = await fresh.evaluate("[localStorage.eth5, Boolean(localStorage['eth.restore.pending'])]")
+    print("Interrupted legacy value and marker", legacy, marker)
+    assert marker and (legacy == '[]' or (full_crash and legacy is None))
+    if not full_crash:
+        await ctx.close()
+        ctx = await pw.chromium.launch_persistent_context(folder, executable_path=executable, offline=True)
+        fresh = await ctx.new_page()
     await fresh.goto(URL)
     await fresh.wait_for_selector('.grades')
     assert await fresh.evaluate("""async()=>{
@@ -80,7 +95,8 @@ async def interrupt_and_restart(pw, folder):
       return !localStorage.eth5 && !localStorage.getItem(v.marker)
         && (await v.get('planner'))[0].title==='Before'
     }""")
-    print('Chromium renderer terminated mid-restore. Verified partial data, then recovered original state on cold offline restart.')
+    target = 'browser' if full_crash else 'renderer'
+    print(f'Chromium {target} terminated mid-restore. Verified partial data, then recovered original state on cold offline restart.')
     await ctx.close()
 
 

@@ -1,4 +1,4 @@
-# Accessibility review for beta.3
+# Accessibility review for beta.4
 
 The target is WCAG 2.2 AA. Automated results are limited to the pages, states and rules exercised. They cannot establish conformance.
 
@@ -20,3 +20,11 @@ Use movement buttons instead of dragging questions and percentage fields to move
 Repeat with a hardware keyboard, real mobile touch and a pen. At 200% and 400% browser zoom check dialogs, tables, editing and focus visibility. Test NVDA with Windows, TalkBack with Android and VoiceOver on available Apple devices with English and Arabic voices. Check names, announcements, logical order and error recovery. Validate contrast in high-contrast themes. Narrow layouts and canvas geometry tests cannot assess motor effort, mixed-script pronunciation or legibility. Native dialogs, media, reports and every game still need assistive technology trials.
 
 Report barriers with the route, browser and device version, input method, language, zoom, expected result and a synthetic example. Exclude learner information and real classroom files.
+
+## Beta.4 review
+
+Run `python tests/browser_zoom.py` with local Chromium and the server on port 8137. Disposable profiles set Chromium's default page zoom to 200% and 400%. At a 1280-pixel starting width the measured ratios were 2 and 4. The document, respectively 640 and 320 CSS pixels wide, had no horizontal page overflow in Library, the Arabic exam blueprint, letter map or Baa lesson. Enter opened the lesson with seven cards. This checks four routes. It does not assess the visibility of every child inside a scroll region.
+
+`python tests/phonics_accessibility.py` ran axe A/AA rules with reduced motion on the map, Baa, activity menu, tracing and teacher console in Chromium. All five returned zero violations in the tested states. The game test uses arrow keys in the maze and keyboard stepping for writing. Actual drawing requires a pointer. Stop audio before switching sounds if needed. In الإعدادات, adjust motion, contrast, instructions, volume and rewards. The Arabic display uses a local font and letter marks alongside color. Synthetic phonics references and optional operating system instructions remain subject to review.
+
+Prefer Print / native text PDF or the offline Chromium converter for selectable teacher papers. The visual fallback still needs an accessible alternative. Tagged output does not guarantee correct reading order or PDF/UA. Verify the target printer and screen reader separately.
