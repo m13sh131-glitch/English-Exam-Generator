@@ -136,7 +136,18 @@ test('vocabulary model contracts and grapheme-safe tiles', () => {
 import { collection } from '../assets/collection.js'
 import { resource, unpack } from '../teacher/resources.js'
 test('each bundled resource validates, round-trips and carries reuse information', async () => {
-  assert.ok(new Set(collection.map((row) => row.kind)).size >= 5)
+  assert.ok(new Set(collection.map((row) => row.kind)).size >= 6)
+  assert.ok(collection.length >= 30)
+  assert.equal(new Set(collection.map((r) => r.title)).size, collection.length)
+  assert.equal(new Set(collection.map((r) => r.grade)).size, 12)
+  const prompts = collection.flatMap((r) => r.content.items?.map((q) => q.question) ?? [])
+  assert.equal(new Set(prompts).size, prompts.length)
+  assert.ok(collection.some((r) => r.content.items?.every((q) => q.image?.alt)))
+  const forged = await resource(collection[0])
+  forged.data.title = 'Changed'
+  await assert.rejects(unpack(forged))
+  await assert.rejects(resource({ ...collection[0], kind: 'script' }))
+  await assert.rejects(resource({ ...collection[0], license: 'unknown' }))
   for (const row of collection) {
     const packet = await resource(row)
     assert.equal(packet.data.license, 'MIT')
