@@ -465,3 +465,15 @@ Tests · 16 V8 tests, integration and weighted classroom grading passed. tests/g
 Remaining work and limitations · Legacy activities without a group retain their older history behavior. Progress uses marks on submitted assignments only. Exports and older backups require separate deletion.
 
 Next step · Extend handwriting with lowercase and connected word guides plus stroke undo and redo before running the full suite.
+
+### Add lowercase and connected Arabic practice with reversible pen strokes
+
+Latest engineering commit `b2598fb22a41` · 12, 13, 14, 19 · Added 26 lower-case letter paths and five connected Arabic word examples with keyboard controls and stroke undo and redo. Preserved existing rounds. Optional practice cannot award completion credit.
+
+Modified files · .github/workflows/test.yml docs/GUIDE.md docs/V8-TRACEABILITY.md kids/tracing.js student-sw.js tests/tracing.py and this log.
+
+Tests · Nine core tests and tests/tracing.py passed. Measured every new SVG path, checked boundaries, undo, redo, all practice completions and return to the assigned item.
+
+Remaining work and limitations · Not handwriting recognition. Requires educator and real stylus review. Connected examples are limited to five words.
+
+Next step · Recheck paired timing on the new scanner and search paths. Add missing paper question formats before packaging and full regression.
