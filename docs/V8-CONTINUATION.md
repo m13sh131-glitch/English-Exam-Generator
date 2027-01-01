@@ -303,3 +303,15 @@ Tests · WITH_OCR=1 python tests/studio.py passed, including PyMuPDF English sea
 Remaining work and limitations · Search cells approximate words spanning lines. Viewer bidi selection may vary. Native Word can reflow. Free-position shapes and layers remain.
 
 Next step · Add local bilingual Tesseract recognition with confidence and progressive previews to selected source pages.
+
+### Recognize mixed Arabic and English with local OCR and bounded previews
+
+Latest engineering commit `79a9cef8fc3c` · 09, 20 · Allowlisted bilingual Tesseract, TSV confidence summaries, low-score alerts, cancellable selected page previews and image header limits before decoding.
+
+Modified files · app.js docs/GUIDE.md docs/V8-TRACEABILITY.md scripts/ocr.mjs student-sw.js teacher/arabic.js teacher/source.js tests/bilingual.py tests/studio.py tests/v8.mjs and this log.
+
+Tests · 13 V8 tests, browser bilingual fixture with a real local engine and 95 mean word score on the fixture, oversize header rejected without changing source, full Studio suite with image and scanned PDF OCR.
+
+Remaining work and limitations · No OCR language data bundled. Scores cannot detect omissions. Complex columns, source media extraction and physical scans need more work.
+
+Next step · Expand original resource sets and round-trip validation across all twelve grades.
