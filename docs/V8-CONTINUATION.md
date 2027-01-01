@@ -1,6 +1,6 @@
 # V8 development continuation
 
-**Current target · 8.0.0-beta.3.** Read the last checkpoint first. Verify the live head of draft #2 against Git and read [the matrix](V8-TRACEABILITY.md), [report](V8-BETA3-REPORT.md) and [roadmap](ROADMAP.md). A checkpoint records its immediately preceding implementation commit. Run `git rev-parse HEAD` for the checkpoint commit itself. The earlier history is retained below.
+**Current target · 8.0.0-beta.4.** Read the last checkpoint first. Verify the live head of draft #2 against Git and read [the matrix](V8-TRACEABILITY.md), [beta.3 baseline](V8-BETA3-REPORT.md) and [roadmap](ROADMAP.md). A checkpoint records its immediately preceding implementation commit. Run `git rev-parse HEAD` for the checkpoint commit itself. The earlier history is retained below.
 
 ## 8.0.0-beta.2 continuation
 
@@ -553,3 +553,20 @@ Tests · Full Linux regression passed including 39 Node tests, integration, all 
 Remaining work and limitations · Beta.3 is incomplete. No field, educator, physical Windows, assistive technology or real Ollama review. See matrix for partial and missing requirements. Local unsigned EXE is a cross-build. Use the separate runner link and checksum for the native build. Preserve V7 storage and production.
 
 Next step · In tests/restore_guard.py submit distinct student codes from two tabs sharing the same starting gradebook. Require both rows or an explicit retriable conflict. Serialize cooperating legacy writes in app.js and shared/storage.js while preserving older keys, rollback and draft retry. Run targeted recovery and gradebook fixtures before advancing.
+
+
+## 8.0.0-beta.4
+
+The beta.3 baseline is 13c3bfef530430fab5f8da12a9d66df2a5c1ea29. PR #2 and the remote feature branch matched it on resumption. The original 24 sections and subsequent 30-section Arabic Phonics World brief were available. The interrupted local changes to the writer paths and tests were recovered. Each implementation is followed by a separate commit recording its hash. Keep earlier history and all unfinished work in scope. Check the most recent entry before resuming.
+
+### Serialize workspace writes and reconcile concurrent student submissions
+
+Latest engineering commit `2745cf0d83fe` · B01–02, B16, B21. Restored all interrupted local edits. Added origin-scoped locking around legacy writes, transactional editors, snapshots and restores. Rebase only distinct append-only results. Gradebook edits and duplicate codes keep the rejected draft.
+
+Modified files · .github/workflows/test.yml app.js desktop/package-lock.json desktop/package.json docs/ARABIC-PHONICS-TRACEABILITY.md docs/V8-TRACEABILITY.md integration.mjs kids/progress.js kids/zone.js package-lock.json package.json shared/storage.js shared/vault.js student-sw.js teacher/creator.js teacher/groups.js teacher/written.js tests/activities.js tests/restore_guard.py tests/v8.mjs tests/writers.py and this log.
+
+Tests · npm test 39 passed, npm run integration, tests/writers.py, restore_guard.py, recovery.py and groups.py passed. The baseline ignored the lock. An initial Node lock callback hung on synchronous exceptions. Wrapped it in an async callback and reran successfully.
+
+Remaining work and limitations · Concurrent writes from older clients or browsers without Web Locks still depend on comparison and IDB transactions. Extend draft history and browser termination testing.
+
+Next step · Adjudicate all 1661 original flags and publish an ID-level review queue with machine evidence and no inferred approvals.
