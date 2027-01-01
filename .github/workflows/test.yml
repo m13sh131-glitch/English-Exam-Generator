@@ -71,6 +71,9 @@ jobs:
           curl -fsS --retry-connrefused --retry 5 http://127.0.0.1:8137/ > /dev/null
           npm run e2e
           python tests/studio.py
+          python tests/recovery.py
+          python tests/assessment.py
+          python tests/multipage.py
           python tests/live.py
           python tests/offline.py
           python tests/archive.py
