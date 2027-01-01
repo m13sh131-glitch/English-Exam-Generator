@@ -1,14 +1,18 @@
 export const letters = 'ABCDE'
-export function paperItems(choices, key) {
+export function paperItems(choices, key, multiple = false) {
   const options = [...letters.slice(0, choices)]
   if (
     ![2, 3, 4, 5].includes(choices) ||
     typeof key !== 'string' ||
     !key.length ||
-    key.length > 40 ||
+    key.length > (multiple ? 100 : 40) ||
     [...key].some((k) => !options.includes(k))
   )
-    throw Error('Enter 1–40 letters within the selected choice range.')
+    throw Error(
+      multiple
+        ? 'Enter 1–100 letters within the selected choice range.'
+        : 'Enter 1–40 letters within the selected choice range.',
+    )
   return [...key].map((correct, i) => ({
     question: 'Question ' + (i + 1),
     category: 'External paper',
@@ -19,7 +23,26 @@ export function paperItems(choices, key) {
 const bits = (n, size) => n.toString(2).padStart(size, '0')
 // Keep the beta.1 frame for ordinary four-choice exams. External papers use
 // a different prefix, plus a second row binding the next UUID bits and length.
-function bands(id, count, choices) {
+export function pagesFor(count) {
+  if (!Number.isInteger(count) || count < 1 || count > 100) throw Error('Invalid row count.')
+  return Math.ceil(count / 40)
+}
+function bands(id, count, choices, page = 0, model = 'A') {
+  if (count > 40) {
+    if (![2, 3, 4, 5].includes(choices ?? 4) || !['A', 'B', 'C', 'D'].includes(model))
+      throw Error('Invalid grid.')
+    return [
+      [1304, '1010' + bits(parseInt(id.slice(0, 8), 16), 32) + '10'],
+      [
+        1330,
+        bits(parseInt(id.replaceAll('-', '').slice(8, 14), 16), 24) +
+          bits(count, 7) +
+          bits(page, 2) +
+          bits(choices ?? 4, 3) +
+          bits('ABCD'.indexOf(model), 2),
+      ],
+    ]
+  }
   const first = bits(parseInt(id.slice(0, 8), 16), 32) + '01'
   if (choices == null) return [[1304, '1011' + first]]
   if (![2, 3, 4, 5].includes(choices)) throw Error('Invalid grid.')
@@ -51,7 +74,9 @@ export function projection([a, b, c, d]) {
 export function bubble(i, j) {
   return [165 + 445 * Math.floor(i / 20) + j * 78, 321 + (i % 20) * 49]
 }
-export function sheet(c) {
+export function sheet(c, page = 0) {
+  const pages = pagesFor(c.items.length)
+  if (!Number.isInteger(page) || page < 0 || page >= pages) throw Error('Invalid sheet page.')
   const canvas = document.createElement('canvas')
   canvas.width = 1000
   canvas.height = 1414
@@ -69,25 +94,31 @@ export function sheet(c) {
   ctx.fillText('Student code  ___________________      Class  __________      Date  __________', 85, 184)
   ctx.fillText('Fill one circle completely in dark ink. Keep all four square markers visible.', 85, 237)
   ctx.lineWidth = 2
-  c.items.forEach((q, i) => {
+  c.items.slice(page * 40, page * 40 + 40).forEach((q, i) => {
     for (let j = 0; j < (c.paperChoices ?? 4); j++) {
       const [x, y] = bubble(i, j)
       ctx.textAlign = 'center'
       if (i % 20 === 0) ctx.fillText(letters[j], x, 285)
-      if (!j) ctx.fillText(String(i + 1), x - 72, y + 7)
+      if (!j) ctx.fillText(String(40 * page + i + 1), x - 72, y + 7)
       ctx.beginPath()
       ctx.arc(x, y, 15, 0, 2 * Math.PI)
       ctx.stroke()
     }
   })
   ctx.fillStyle = '#102435'
-  for (const [y, code] of bands(c.id, c.items.length, c.paperChoices))
+  for (const [y, code] of bands(c.id, c.items.length, c.paperChoices, page, c.model))
     Array.from(code).forEach((bit, i) => {
       if (bit === '1') ctx.fillRect(110 + i * 20, y - 10, 15, 20)
     })
   ctx.font = '17px Arial'
   ctx.fillText(
-    (c.paperChoices ? 'Grid 2 · ' + c.paperChoices + ' choices' : 'English Teacher Hub') +
+    (pages > 1
+      ? 'Grid 3 · Page ' + (page + 1) + ' of ' + pages
+      : c.paperChoices
+        ? 'Grid 2 · ' + c.paperChoices + ' choices'
+        : 'English Teacher Hub') +
+      ' · Form ' +
+      (c.model || 'A') +
       '    /    ' +
       c.items.length +
       ' questions    /    ' +
@@ -162,8 +193,8 @@ function markers(gray, w, h) {
     throw Error('Markers unclear. Tap the four squares clockwise starting at top left.')
   return corners
 }
-export function analyze({ data, width: w, height: h }, id, count, points, choices) {
-  if (!Number.isInteger(count) || count < 1 || count > 40) throw Error('Invalid row count.')
+export function analyze({ data, width: w, height: h }, id, count, points, choices, model = 'A') {
+  const pages = pagesFor(count)
   const gray = new Uint8Array(w * h)
   for (let i = 0; i < gray.length; i++)
     gray[i] = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8
@@ -182,23 +213,24 @@ export function analyze({ data, width: w, height: h }, id, count, points, choice
       }
     return total / n
   }
-  const expected = bands(id, count, choices)
+  const identifiers = Array.from({ length: pages }, (_, page) => bands(id, count, choices, page, model))
+  let page = -1
   for (let turn = 0; turn < 4; turn++) {
     corners = found.map((_, i) => found[(i + turn) % 4])
     map = projection(corners)
-    if (
+    page = identifiers.findIndex((expected) =>
       expected.every(([y, code]) =>
         [...code].every((bit, i) => {
           const x = 117 + i * 20
           const value = light(x, y, 4) / Math.max(1, light(x, 1283, 3))
           return bit === '1' ? value < 0.5 : value > 0.75
         }),
-      )
+      ),
     )
-      break
+    if (page >= 0) break
     if (turn === 3) throw Error('Sheet ID unreadable or wrong activity. Check the printout or reset corners.')
   }
-  const rows = Array.from({ length: count }, (_, i) => {
+  const rows = Array.from({ length: Math.min(40, count - page * 40) }, (_, i) => {
     const fill = Array.from({ length: choices ?? 4 }, (_, j) => {
       const [x, y] = bubble(i, j)
       const background = (light(x - 26, y, 4) + light(x + 26, y, 4)) / 2
@@ -214,5 +246,5 @@ export function analyze({ data, width: w, height: h }, id, count, points, choice
       fill,
     }
   })
-  return { corners, rows }
+  return { corners, rows, page }
 }

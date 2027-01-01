@@ -44,14 +44,14 @@ export async function gradebook(record) {
         items.some((q) => typeof q?.correct !== 'string' || q.correct.length !== 1)
       )
         throw Error('Invalid external key.')
-      const expected = paperItems(paperChoices, items.map((q) => q.correct).join(''))
+      const expected = paperItems(paperChoices, items.map((q) => q.correct).join(''), true)
       if (
         items.some(
           (q, i) =>
             q.question !== expected[i].question ||
             q.category !== expected[i].category ||
             JSON.stringify(q.options) !== JSON.stringify(expected[i].options) ||
-            Object.keys(q).length !== 4,
+            Object.keys(q).some((k) => !['options', 'correct', 'category', 'question', 'marks'].includes(k)),
         )
       )
         throw Error('Invalid external question.')

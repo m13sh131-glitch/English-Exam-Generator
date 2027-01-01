@@ -105,3 +105,29 @@ test('external paper grids bind the number of choices, rows and second ID band',
   assert.throws(() => paperItems(2, 'AC'))
   assert.throws(() => paperItems(5, 'A'.repeat(41)))
 })
+
+test('Grid 3 encodes page, activity, form, choice count and total for long exams', async () => {
+  globalThis.document = { createElement: () => createCanvas(1000, 1414) }
+  for (const count of [41, 80, 81, 100]) {
+    const items = paperItems(5, 'E'.repeat(count), true)
+    const c = { title: 'Review', id, items, model: 'D', paperChoices: 5 }
+    for (let page = 0; page < Math.ceil(count / 40); page++) {
+      const ctx = sheet(c, page).getContext('2d')
+      ctx.beginPath()
+      ctx.arc(...bubble(0, 4), 13, 0, 7)
+      ctx.fill()
+      const img = ctx.getImageData(0, 0, 1000, 1414)
+      const scan = analyze(img, id, count, undefined, 5, 'D')
+      assert.equal(scan.page, page)
+      assert.equal(scan.rows.length, Math.min(count - 40 * page, 40))
+      assert.equal(scan.rows[0].answer, 4)
+      if (count === 100 && page === 2) {
+        assert.throws(() => analyze(img, id, count, undefined, 5, 'C'), /ID/)
+        assert.throws(() => analyze(img, id, count, undefined, 4, 'D'), /ID/)
+        assert.throws(() => analyze(img, id, count - 1, undefined, 5, 'D'), /ID/)
+        assert.throws(() => analyze(img, id.replace('229a', '330a'), count, undefined, 5, 'D'), /ID/)
+      }
+    }
+  }
+  assert.throws(() => paperItems(5, 'A'.repeat(101), true))
+})

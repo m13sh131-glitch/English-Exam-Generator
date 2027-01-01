@@ -2,7 +2,7 @@ import { validationReport } from './teacher/quality.js'
 import { weight, totalMarks, result as scoreRow } from './shared/assessment.js'
 import { savedList } from './shared/storage.js'
 import { cameraPreview } from './teacher/camera.js'
-import { sheet, projection, bubble, analyze, paperItems, letters } from './teacher/omr.js'
+import { sheet, projection, bubble, analyze, paperItems, letters, pagesFor } from './teacher/omr.js'
 import { creator } from './teacher/creator.js'
 import { microphone, stopRecording } from './shared/voice.js'
 import { zone } from './kids/zone.js'
@@ -959,14 +959,21 @@ function classroom() {
     })
   app.insertAdjacentHTML(
     'beforeend',
-    '<section class="panel"><details><summary>Grade an external paper</summary><p>Use a separate printed exam and a matching Grid 2 answer sheet. The key is private. Reprint V7 sheets.</p><label>Paper title<input id="externalTitle" maxlength="80"></label><label>Choices per question<select id="paperChoices"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><label>Answer key · up to 40 letters<input id="externalKey" maxlength="120" placeholder="ABCD ABCD"></label><button id="externalPaper">Create paper activity</button></details></section>',
+    '<section class="panel"><details><summary>Grade an external paper</summary><p>Use a separate printed exam and a matching answer sheet. The key is private. Reprint V7 sheets.</p><label>Paper title<input id="externalTitle" maxlength="80"></label><label>Choices per question<select id="paperChoices"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><label>Answer key · up to 100 letters<input id="externalKey" maxlength="220" placeholder="ABCD ABCD"></label><label>Exam form<select id="externalModel"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Optional marks in question order<input id="externalWeights" maxlength="450" placeholder="1, 2, 1"></label><button id="externalPaper">Create paper activity</button></details></section>',
   )
   run('externalPaper', () => {
     const paperChoices = +$('paperChoices').value
     const key = $('externalKey')
       .value.toUpperCase()
       .replace(/[ ,\s]/g, '')
-    const qs = paperItems(paperChoices, key)
+    const qs = paperItems(paperChoices, key, true)
+    const weights = $('externalWeights').value.trim()
+    if (weights) {
+      const values = weights.split(/[,\s]+/).map(Number)
+      if (values.length !== qs.length || values.some((v) => !Number.isInteger(v) || v < 1 || v > 100))
+        throw Error('Give every question a whole number of marks from 1 to 100.')
+      qs.forEach((q, i) => (q.marks = values[i]))
+    }
     if (!confirm('Confirm ' + qs.length + ' answers: ' + key + '?')) return
     const c = {
       paperChoices,
@@ -976,7 +983,7 @@ function classroom() {
       created: new Date().toISOString(),
       audio: '',
       rows: [],
-      model: 'A',
+      model: $('externalModel').value,
     }
     classes.unshift(c)
     if (!saveClasses()) {
@@ -999,7 +1006,9 @@ function classroom() {
     c.id.slice(0, 8) +
     '</p><div class="toolbar">' +
     (c.paperChoices
-      ? '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>Grid 2 · ' +
+      ? '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>' +
+        (c.items.length > 40 ? 'Grid 3' : 'Grid 2') +
+        ' · ' +
         c.paperChoices +
         ' choices · Key ' +
         c.items.map((q) => e(q.correct)).join('') +
@@ -1627,17 +1636,36 @@ function scanner() {
   if (!choose()) return
   const c = active,
     w = $('work')
-  if (c.items.length > 40) {
-    w.textContent = 'Choose an activity with 1–40 questions.'
-    return
-  }
+  const pages = pagesFor(c.items.length)
+  let pending = [],
+    student = ''
   w.innerHTML =
     '<h2>Scan a paper response</h2><p data-safety>Print the matching sheet at A4 size. Check activity code <b>' +
     c.id.slice(0, 8) +
     '</b> on each photo.</p>' +
+    (pages > 1
+      ? '<label>Sheet page<select id="sheetPage">' +
+        Array.from(
+          { length: pages },
+          (_, i) => '<option value="' + i + '">' + (i + 1) + ' / ' + pages + '</option>',
+        ).join('') +
+        '</select></label><p data-safety>Print every page. Confirm one student at a time before leaving this view. Partial sets are kept in memory only.</p><p id="pageProgress" role="status"></p><button id="clearSet">Discard partial set</button>'
+      : '') +
     button('blank', 'Download blank sheet') +
     '<label>Take or choose a photo<input type="file" accept="image/png,image/jpeg" multiple id="photo"></label><label>Phone camera<input type="file" accept="image/*" capture="environment" id="camera"></label><button hidden id="skipPhoto">Skip photo</button><p id="guide" role="status"></p><canvas hidden id="scan"></canvas><button hidden id="reset">Reset corners</button><div id="marks"></div>'
-  run('blank', () => sheet(c).toBlob((b) => file('Sheet-' + c.id.slice(0, 8) + '.png', b, 'image/png')))
+  if (pages > 1)
+    $('clearSet').onclick = () => {
+      if (student && !confirm('Discard the reviewed pages for this code?')) return
+      pending = []
+      student = ''
+      $('pageProgress').textContent = ''
+    }
+  run('blank', () => {
+    const page = pages > 1 ? +$('sheetPage').value : 0
+    sheet(c, page).toBlob((b) =>
+      file('Sheet-' + c.id.slice(0, 8) + '-' + (page + 1) + '.png', b, 'image/png'),
+    )
+  })
   const cv = $('scan'),
     ctx = cv.getContext('2d', { willReadFrequently: true }),
     guide = $('guide'),
@@ -1710,7 +1738,10 @@ function scanner() {
         worker.onerror = () => {
           guide.textContent = 'Automatic alignment unavailable. Tap the four squares.'
         }
-        worker.postMessage([pixels, c.id, c.items.length, undefined, c.paperChoices], [pixels.data.buffer])
+        worker.postMessage(
+          [pixels, c.id, c.items.length, undefined, c.paperChoices, c.model],
+          [pixels.data.buffer],
+        )
       }
     } catch (err) {
       guide.textContent = err.message
@@ -1750,13 +1781,20 @@ function scanner() {
       )
         throw Error('Corner order is incorrect. Reset and tap clockwise.')
       display(
-        analyze(ctx.getImageData(0, 0, cv.width, cv.height), c.id, c.items.length, points, c.paperChoices),
+        analyze(
+          ctx.getImageData(0, 0, cv.width, cv.height),
+          c.id,
+          c.items.length,
+          points,
+          c.paperChoices,
+          c.model,
+        ),
       )
     } catch (err) {
       guide.textContent = err.message
     }
   }
-  function display({ corners, rows }) {
+  function display({ corners, rows, page = 0 }) {
     const map = projection(corners)
     const answers = rows.map(({ answer }, i) => {
       for (const j of answer < 0 ? rows[i].fill.keys() : [answer]) {
@@ -1774,6 +1812,7 @@ function scanner() {
       queue.length +
       ' more photos.'
     marks.innerHTML =
+      (pages > 1 ? '<h3>Page ' + (page + 1) + ' / ' + pages + ' · Form ' + e(c.model || 'A') + '</h3>' : '') +
       '<label>Student code<input id="paperCode" maxlength="32"></label><div class="review">' +
       answers
         .map(
@@ -1781,7 +1820,7 @@ function scanner() {
             '<label class="' +
             (a === -2 ? 'warn' : '') +
             '">Q' +
-            (i + 1) +
+            (page * 40 + i + 1) +
             ' · ' +
             rows[i].status +
             ' ' +
@@ -1807,8 +1846,34 @@ function scanner() {
     run('gradePaper', () => {
       const result = [...marks.querySelectorAll('select')].map((x) => +x.value)
       if (result.includes(-2) || !$('reviewed').checked) throw Error('Review all rows and confirm first.')
-      record(c, $('paperCode').value.trim(), result, 'Paper')
-      const score = scoreRow(c.items, { answers: result }).score
+      const code = $('paperCode').value.trim()
+      if (!validCode(code)) throw Error('Enter a valid student code.')
+      if (c.rows.some((r) => r.code.toLowerCase() === code.toLowerCase()))
+        throw Error('Duplicate student code')
+      if (student && code.toLowerCase() !== student.toLowerCase())
+        throw Error('Finish the current student first.')
+      if (pending[page]) throw Error('This page is already confirmed.')
+      const candidate = pending.slice()
+      candidate[page] = result
+      if (candidate.filter(Boolean).length < pages) {
+        pending = candidate
+        student = student || code
+        $('pageProgress').textContent =
+          student +
+          ' · Confirmed pages ' +
+          pending
+            .map((x, i) => (x ? i + 1 : null))
+            .filter(Boolean)
+            .join(', ')
+        next()
+        return
+      }
+      const combined = candidate.flat()
+      record(c, student || code, combined, 'Paper')
+      pending = []
+      student = ''
+      if (pages > 1) $('pageProgress').textContent = ''
+      const score = scoreRow(c.items, { answers: combined }).score
       next()
       toast('Saved · ' + score + ' / ' + totalMarks(c.items))
     })

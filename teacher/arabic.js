@@ -292,7 +292,15 @@ Restore from backup|استعادة نسخة احتياطية
 Grade an external paper|تصحيح اختبار ورقي خارجي
 Paper title|عنوان الاختبار
 Choices per question|عدد الخيارات لكل سؤال
-Answer key · up to 40 letters|مفتاح الإجابة حتى ٤٠ حرفًا
+Answer key · up to 100 letters|مفتاح الإجابة حتى ١٠٠ حرف
+Exam form|نموذج الاختبار
+Optional marks in question order|درجات اختيارية حسب ترتيب الأسئلة
+Sheet page|صفحة ورقة الإجابة
+Discard pages|تجاهل الصفحات
+Finish the current student first.|أكمل صفحات الطالب الحالي أولًا.
+This page is already confirmed.|تم تأكيد هذه الصفحة من قبل.
+Enter 1–100 letters within the selected choice range.|أدخل من حرف واحد إلى ١٠٠ حرف ضمن نطاق الخيارات المحدد.
+Print every page. Confirm one student at a time before leaving this view. Partial sets are kept in memory only.|اطبع كل الصفحات وأكمل مراجعة صفحات طالب واحد قبل المغادرة. تُحفظ الصفحات غير المكتملة مؤقتًا فقط.
 Create paper activity|إنشاء نشاط ورقي
 Paper scanner|ماسح أوراق الإجابة
 Scan a paper response|مسح ورقة إجابة
