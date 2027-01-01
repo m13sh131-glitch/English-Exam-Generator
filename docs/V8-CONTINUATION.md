@@ -846,3 +846,15 @@ Tests · Three phonics Node tests passed. MP4 decoded end to end. Two 90-interva
 Remaining work and limitations · 418 synthetic references need human review. No independently approved curriculum items. Gradebook fingerprint protects cooperating writers only. Performance changes are mixed.
 
 Next step · Complete the remaining regression, public runner evidence and original B01–B24 acceptance record.
+
+### Record beta.4 acceptance evidence, open requirements and reproducible review packages
+
+Latest engineering commit `395f9a153cfb` · B01–B24, P01–P30. Recorded both briefs, local and hosted regression evidence, the educator and audio gaps, older-client divergence and retry, control inventory, classroom guidance, supply chain and Windows evidence. The application is at 537d0a74c094. The native build is 99f16f41df3f. Later changes cover tests, development dependencies and records.
+
+Modified files · CHANGELOG.md README.md SECURITY.md docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/CLASSROOM.md docs/INSTALL.md docs/LICENSES.md docs/PRIVACY.md docs/ROADMAP.md docs/V8-BETA4-REPORT.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/audit-desktop-runtime.json docs/evidence/beta.4/audit-desktop.json docs/evidence/beta.4/audit-web-tools.json docs/evidence/beta.4/divergent.py docs/evidence/beta.4/hosted.txt docs/evidence/beta.4/labels.py docs/evidence/beta.4/local-installer.txt docs/evidence/beta.4/print_samples.py docs/evidence/beta.4/regression.txt docs/evidence/beta.4/teacher-controls.json and this log.
+
+Tests · 54/54 Node, integration, local regression resumed at the corrected offline fixture, full PR 53196895712, Firefox and WebKit job 164732540346, Windows and Edge 53196122528 passed. Standalone divergent profile recovery passed. 41 tagged A4 PDFs plus 41 Word samples passed. 24 and 30 ordered matrix rows and relative links checked.
+
+Remaining work and limitations · See ROADMAP and both matrices. Zero approved independent questions and zero qualified audio approvals. General models, physical scanning, devices, native Word, school network and assistive checks need external evidence. Hosted installer expires 2027-01-04. Local installer is a separately verified cross-build. Keep the draft open.
+
+Next step · Recheck git ls-remote and PR #2 checks. Start B02 in teacher/workspace.js using docs/evidence/beta.4/divergent.py. Add a focused legacy gradebook reconciliation preview with verified backup, recheck both revisions and test cancellation, quota, a second writer and offline restart. Preserve independent B and P backlog rows.
