@@ -86,3 +86,13 @@ Checks · npm test 39 passed, npm run integration, tests/writers.py, restore_gua
 Open · Concurrent writes from older clients or browsers without Web Locks still depend on comparison and IDB transactions. Extend draft history and browser termination testing.
 
 Next · Adjudicate all 1661 original flags and publish an ID-level review queue with machine evidence and no inferred approvals.
+
+### B03, B10 · Resolve the beta.3 machine flags and retain an educator queue for every decision
+
+Audited the frozen 8090-row baseline. Corrected 1584 repeated grammar prompts with tense and verb context and 77 option or wording clues, preserving stable identifiers. Added twelve independently written reading drafts. The CSV records both versions and rationale for every flagged item.
+
+Checks · npm run audit:bank verified 1661 corrections against the original IDs, 8102 valid assignments, zero duplicate grade signatures. 27 targeted Node tests passed including 1728 agreement and tense checks.
+
+Open · 75 unverified editorial candidates across grades. Zero independent educator approvals. All 4800 reviewed items remain a human-review and authorship gap. Corrections to drills do not increase that count.
+
+Next · Solve independent assessment quotas, extend digital choices and private teacher-marked responses, then improve document rendering.

@@ -9,7 +9,9 @@ export function requireStableWorkspace(storage = localStorage) {
 // Use the same origin lock for saves, backups and restores. IDB editors
 // additionally compare revisions in their own read/write transactions.
 export function workspaceLock(fn) {
-  return globalThis.navigator?.locks?.request ? navigator.locks.request('eth.restore', async () => fn()) : fn()
+  return globalThis.navigator?.locks?.request
+    ? navigator.locks.request('eth.restore', async () => fn())
+    : fn()
 }
 export function load(key, fallback) {
   try {

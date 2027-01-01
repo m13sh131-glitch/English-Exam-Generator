@@ -1,3 +1,4 @@
+import { revise, originals } from './editorial.js'
 import { bank as legacy } from '../bank.js'
 import { catalog } from '../assets/catalog.js'
 import { picture } from './media.js'
@@ -204,5 +205,6 @@ export function illustrated(grade) {
   return out
 }
 export const additions = Array.from({ length: 13 }, (_, g) => illustrated(g)).flat()
-export const bank = [...legacy, ...additions]
+export const baseline = [...legacy, ...additions]
+export const bank = [...baseline.map(revise), ...originals]
 export const available = (g) => bank.filter((q) => q.grade === g && validate(q))

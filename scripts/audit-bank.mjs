@@ -1,53 +1,115 @@
-import { mkdirSync } from 'node:fs'
-mkdirSync('artifacts', { recursive: true })
-import { bank } from '../shared/content.js'
-import { signature, validate, normalize } from '../engine.js'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { bank, baseline } from '../shared/content.js'
+import { validate, signature } from '../engine.js'
 import { validationReport } from '../teacher/quality.js'
-import { writeFileSync } from 'node:fs'
-const lines = [
-  '# Bank quality review',
-  '',
-  'A row is an assignment. The same prompt with different art can occur in several grades. A normalized stem removes case and whitespace differences and ignores images. Neither count measures educational diversity. The source label Editorial is not educator approval. Review flags are prompts for inspection. No grade has 400 independently approved items on file.',
-  '',
-  '| Grade | Rows | Distinct signatures | Distinct stems | Template rows | Explicit approvals | Invalid keys or options | Rows flagged |',
-  '|---|---|---|---|---|---|---|---|',
+import { classify } from '../shared/assessment.js'
+mkdirSync('artifacts', { recursive: true })
+const dir = 'docs/evidence/beta.4/'
+const flags = JSON.parse(readFileSync(dir + 'original-flags.json'))
+const map = new Map(bank.map((q) => [q.id, q])),
+  old = new Map(baseline.map((q) => [q.id, q]))
+assert.equal(map.size, bank.length)
+assert.equal(new Set(flags.map((f) => f.id)).size, 1661)
+const shape = (q) => ({ question: q.question, options: q.options, correct: q.correct })
+const queue = flags.map((f) => {
+  const original = old.get(f.id),
+    q = map.get(f.id)
+  assert.equal(original.grade, f.grade)
+  assert.notDeepEqual(shape(original), shape(q))
+  assert.ok(validate(q) && q.explanation)
+  assert.deepEqual(validationReport([q]).byItem[0].flags, [])
+  return {
+    ...f,
+    original: shape(original),
+    proposed: shape(q),
+    resolution: 'Corrected',
+    source: original.source + ' · ' + original.id + (q.image ? ' · assets/manifest.json ' + q.image.id : ''),
+    skill: classify(q).skill,
+    explanation: q.explanation,
+    structuralCheck: 'Pass',
+    approval: 'Requires educator review',
+    curriculum: 'Unverified',
+  }
+})
+writeFileSync('artifacts/bank-review.json', JSON.stringify(queue))
+const cols = [
+  'id',
+  'grade',
+  'flags',
+  'original',
+  'proposed',
+  'resolution',
+  'source',
+  'skill',
+  'explanation',
+  'structuralCheck',
+  'approval',
+  'curriculum',
 ]
-const issues = []
+const cell = (x) => '"' + (typeof x === 'string' ? x : JSON.stringify(x)).replaceAll('"', '""') + '"'
+writeFileSync(
+  dir + 'educator-queue.csv',
+  [cols.join(','), ...queue.map((r) => cols.map((k) => cell(r[k])).join(','))].join('\n') + '\n',
+)
+const candidates = new Set()
+const lines = [
+  '# Question bank audit · beta.4',
+  '',
+  'The beta.3 baseline contained 8,090 assignments. All 1,661 original flags have an ID, prior choices and key, correction, reason, explanation, source and pending decision in the [educator queue](evidence/beta.4/educator-queue.csv). Compare [original flags](evidence/beta.4/original-flags.json). Run `npm run audit:bank` for the same queue in JSON.',
+  '',
+  'Machine dispositions are 1,661 corrected, 0 replaced, 0 removed and 0 unchanged. All 1,661 still need educator review. The 1,584 duplicated grammar stems now have verb-specific contexts and explicit tense instructions. They remain templates. We standardized 54 picture choice sets for capitalization, clarified 16 length clues and revised seven prompts containing distractor words. Twelve new reading passages are original drafts.',
+  '',
+  '| Grade | Assignments | Flags corrected | Unreviewed editorial candidates | Verified independent | Gap to 400 | Remaining machine flags |',
+  '|---|---|---|---|---|---|---|',
+]
+const residual = []
 for (let grade = 0; grade <= 12; grade++) {
-  const qs = bank.filter((q) => q.grade === grade),
+  const rows = bank.filter((q) => q.grade === grade),
     seen = new Set()
-  let invalid = 0,
-    flagged = 0
-  for (const q of qs) {
-    if (!validate(q)) invalid++
-    const flags = validationReport([q]).byItem[0].flags
-    if (seen.has(signature(q))) flags.push('Duplicate signature in grade')
-    seen.add(signature(q))
-    if (flags.length) {
-      flagged++
-      issues.push({ id: q.id, grade, flags })
+  let independent = 0
+  for (const q of rows) {
+    assert.ok(validate(q), q.id)
+    const key = signature(q)
+    assert.ok(!seen.has(key), q.id)
+    seen.add(key)
+    if (!q.image && !/template/i.test(q.source) && !candidates.has(key)) {
+      candidates.add(key)
+      independent++
     }
+    const problems = validationReport([q]).byItem[0].flags
+    if (problems.length) residual.push({ id: q.id, grade, problems })
   }
   lines.push(
     '| ' +
       [
         grade || 'KG',
-        qs.length,
-        seen.size,
-        new Set(qs.map((q) => normalize(q.question))).size,
-        qs.filter((q) => /template/i.test(q.source)).length,
-        qs.filter((q) => q.status === 'Approved').length,
-        invalid,
-        flagged,
+        rows.length,
+        queue.filter((r) => r.grade === grade).length,
+        independent,
+        0,
+        grade ? 400 : '—',
+        residual.filter((r) => r.grade === grade).length,
       ].join(' | ') +
       ' |',
   )
 }
+writeFileSync(dir + 'remaining-flags.json', JSON.stringify(residual) + '\n')
 lines.push(
   '',
-  'Run `npm run audit:bank` for the per-ID JSON review queue in artifacts. Near-duplicate checks run on selected exams. A subject expert must inspect key correctness, difficulty, age suitability, semantic ambiguity, copyright and curriculum evidence.',
+  'Editorial candidates exclude templates, illustrations and repeated signatures across grades. They are candidates only. Independent educator-approved items and curriculum-verified items are both zero. The reviewed gap remains 4,800. No content added by a teacher to a personal exam changes the baseline inventory.',
+  '',
+  'For every item verify the stem and key blind, grammar, spelling, distractors, alternative readings, passage support, age, vocabulary, level, skill, provenance and permission. Record a qualified decision separately from a curriculum edition and page citation. Automatic checks cannot settle these questions. New warnings appear in [remaining flags](evidence/beta.4/remaining-flags.json).',
   '',
 )
 writeFileSync('docs/BANK-AUDIT.md', lines.join('\n'))
-writeFileSync('artifacts/bank-review.json', JSON.stringify(issues))
-console.log(bank.length, 'assignments,', issues.length, 'rows to inspect')
+console.log(
+  bank.length,
+  'valid,',
+  queue.length,
+  'corrected,',
+  residual.length,
+  'new warnings,',
+  candidates.size,
+  'editorial candidates',
+)

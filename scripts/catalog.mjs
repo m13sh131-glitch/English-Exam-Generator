@@ -53,7 +53,7 @@ writeFileSync(
 
 A signature combines normalized prompt text and picture identity. For the repeated V6 spelling stem it also uses the target spelling. The generator samples distinct signatures and retains the answer through shuffling. Counts describe inventory. They do not establish pedagogical independence, curriculum mapping or human validation.
 
-| Grade | V6 rows | V7 illustrated rows | Total | Distinct signatures within grade |
+| Grade | Text assignments | V7 illustrated rows | Total | Distinct signatures within grade |
 |---|---|---|---|---|
 ${counts.join('\n')}
 
