@@ -774,3 +774,15 @@ Tests · groups, phonics, phonics_games and offline passed in Chromium. Node TLS
 Remaining work and limitations · Hosted Chrome rerun pending. Native artifact redirect forbidden from shell. Local unsigned installer was cross-built and verified separately.
 
 Next step · Collect CI and full regression outputs. Compare beta.3 and beta.4 and deliver the remaining reports.
+
+### Verify the imported student before entering partial credit
+
+Latest engineering commit `56fd756fb063` · B04, B20. Hosted run 53194879923 exposed a test race. Use different codes for the inbox and subsequent file, wait for the imported identity and check the saved student alongside the score.
+
+Modified files · docs/V8-TRACEABILITY.md tests/mixed.py and this log.
+
+Tests · Three Chromium passes of tests/mixed.py, twice WITH_LIVE=1 and once with file only. This includes a five-choice item and forged credit fields.
+
+Remaining work and limitations · Hosted Chrome rerun pending. Score entry still requires teacher confirmation.
+
+Next step · Exercise a disposable full browser termination and finish the final regression and evidence records.
