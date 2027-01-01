@@ -72,7 +72,7 @@ export function games(ctx, id) {
   function task(instruction, html) {
     render(
       '<section class="phBox playPh"><h2>' +
-        titles[id - 1] +
+        (typeof id === 'string' ? 'اسمع واختر الصورة' : titles[id - 1]) +
         '</h2><div id="phRound">' +
         html +
         '</div><div id="feedbackPh" role="status"></div><div class="phRow">' +
@@ -96,12 +96,15 @@ export function games(ctx, id) {
   function win() {
     if (done) return
     done = true
-    track('games', id)
+    if (typeof id === 'number') track('games', id)
     sound.stop()
     $('feedbackPh').textContent = mistakes ? 'ممتاز! واصلت المحاولة.' : 'رائع! اكتمل النشاط.'
     if (settings.rewards) {
       root.classList.add('won')
-      $('feedbackPh').insertAdjacentHTML('beforeend', art(l.words[(id - 1) % 5].pic) + ' ★')
+      $('feedbackPh').insertAdjacentHTML(
+        'beforeend',
+        art(l.words[typeof id === 'number' ? (id - 1) % 5 : 0].pic) + ' ★',
+      )
     }
   }
   function hear(s) {
@@ -131,6 +134,32 @@ export function games(ctx, id) {
           else el.classList.add('retryPh')
         }),
     )
+  }
+  if (typeof id === 'string') {
+    const target = words.find((w) => w.id === id)
+    if (!target) return menu()
+    const deck = mix([target, ...mix(l.words).slice(0, 3)])
+    task(
+      'استمع إلى الكلمة ثم اختر الصورة الصحيحة.',
+      btn('استمع', 'id="listenPh"') +
+        '<div class="choicePh">' +
+        deck
+          .map((v, i) => btn(picture(v), 'aria-label="الخيار ' + (i + 1) + '" data-listen="' + i + '"'))
+          .join('') +
+        '</div>',
+    )
+    $('listenPh').onclick = () => hear(target)
+    root.querySelectorAll('[data-listen]').forEach(
+      (el) =>
+        (el.onclick = () => {
+          if (done) return
+          const choice = deck[+el.dataset.listen]
+          if (choice === target) track('words', target.id)
+          judge(choice === target, target.id, choice.id)
+        }),
+    )
+    hear(target)
+    return
   }
   const count = level > 4 ? 5 : 3
   if (id === 1)

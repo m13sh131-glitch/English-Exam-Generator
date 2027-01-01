@@ -61,3 +61,13 @@ Checks · phonics_teacher.py passed duplicate schedule import prevention, 40 dai
 Open · The console is for supervised devices. Content packages require local reapproval. Dedicated backup uses the Hub vault separately from older whole-workspace formats.
 
 Next · Verify recovery, accessibility, browser matrix, Windows and full regression. Improve remaining phonics edge cases discovered by testing.
+
+### P12, P14, P18, P20, P21, P23–P26 · Add teacher listening challenges, collection rewards and accessible phonics navigation
+
+Improved grapheme and long-vowel highlighting, selectable levels, reviewed listening cards, bonus stickers, lesson labels and named media. Fixed the custom challenge reward path. Extended browser and Windows coverage.
+
+Checks · Chromium portable, all lesson and teacher tests including a new listening card passed. Five axe scans pass after naming the large picture. CI exposed a roster deletion race in the test, now synchronized and rerun.
+
+Open · Cross-engine and native verification pending. Human review and physical assistive technology remain external.
+
+Next · Run Windows and browser CI, local packaging and paired performance comparisons.

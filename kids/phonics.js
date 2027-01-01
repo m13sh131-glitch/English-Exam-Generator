@@ -26,6 +26,13 @@ const notes = [
   'الواو في وَ متحرّكة، وفي وُو تليها واو مدّ. أَوْ فيها واو لِين بعد فتحة.',
   'الياء في يَ متحرّكة، وفي يِي تليها ياء مدّ. أَيْ فيها ياء لِين بعد فتحة.',
 ]
+function corePattern(l, entry) {
+  if (!l.words.includes(entry)) return ''
+  return (
+    l.sounds.slice(3, 6).find((s) => entry.text.startsWith(s.text) && entry.text[s.text.length] !== 'ْ')
+      ?.text || ''
+  )
+}
 const empty = () => ({ games: [], words: [], heard: [], right: 0, wrong: 0, writing: 0 })
 export async function openPhonics() {
   if (document.querySelector('#phonics')) return
@@ -126,6 +133,7 @@ export async function openPhonics() {
   }
   function render(content, instruction, back = map) {
     sound.clear()
+    root.classList.remove('won')
     root.innerHTML =
       '<div class="phNav"><button id="phBack">' +
       (back ? 'الخريطة' : 'العودة للمكتبة') +
@@ -187,6 +195,26 @@ export async function openPhonics() {
     return [...lessons[index].words, ...data.cards.filter((c) => c.index === index && c.approved)]
   }
   function map() {
+    root.classList.remove('won')
+    const earned = lessons.filter((l, i) => profile.letters[i]?.games.length)
+    const stickers =
+      settings.rewards && earned.length
+        ? '<details class="stickers"><summary>أصدقائي · ' +
+          earned.length +
+          ' / ٢٨</summary>' +
+          earned.map((l) => art(l.words[0].pic)).join('') +
+          '</details>'
+        : ''
+    const zones = [
+      'الحدائق والغابة',
+      'الصحراء والمزرعة',
+      'الحقول والبحر',
+      'الجبال والبركة',
+      'السهول والسحاب',
+      'القرية والجزر',
+      'الأزهار والمرسم',
+    ]
+
     const tiles = lessons.map((l, i) => {
       const s = profile.letters[i] || empty()
       const review = s.wrong > s.right / 4
@@ -215,10 +243,19 @@ export async function openPhonics() {
         e(code) +
         '"></label><button id="chooseCode">تبديل</button><label>المستوى <select id="levelPh">' +
         select(levels, level) +
-        '</select></label></div></div><section class="islands">' +
+        '</select></label></div></div>' +
+        stickers +
+        '<section class="islands">' +
         Array.from(
           { length: 7 },
-          (_, i) => '<div class="islandRow r' + i + '">' + tiles.slice(i * 4, i * 4 + 4).join('') + '</div>',
+          (_, i) =>
+            '<div class="region">' +
+            zones[i] +
+            '</div><div class="islandRow r' +
+            i +
+            '">' +
+            tiles.slice(i * 4, i * 4 + 4).join('') +
+            '</div>',
         ).join('') +
         '</section>',
       'أهلًا! أنا نُورَة. اختر جزيرة لِنَلْعَب معًا.',
@@ -246,7 +283,9 @@ export async function openPhonics() {
         field('rate', 'سرعة التشغيل', [0.65, 0.8, 1]) +
         field('pause', 'وقت الترديد بالثواني', [1, 2, 3, 5, 8]) +
         field('repeats', 'مرات التكرار', [1, 2, 3, 4]) +
-        field('level', 'مستوى البداية من صفر إلى ثمانية', [0, 1, 2, 3, 4, 5, 6, 7, 8]) +
+        '<label>مستوى البداية<select id="level">' +
+        select(levels, settings.level) +
+        '</select></label>' +
         '<label>الصوت<input type="range" id="volume" min="0" max="1" value="' +
         settings.volume +
         '" step=".05"></label>' +
@@ -292,7 +331,9 @@ export async function openPhonics() {
         scene(n) +
         '<h2>' +
         l.title +
-        '</h2><button class="heroPh" data-sound="' +
+        '</h2><button class="heroPh" aria-label="' +
+        e(list[0].text) +
+        '" data-sound="' +
         list[0].id +
         '">' +
         art(list[0].pic) +
@@ -360,11 +401,18 @@ export async function openPhonics() {
       const j = l.sounds.indexOf(s)
       const before = j === 6 ? s.text.slice(0, -2) : j >= 3 ? l.sounds[j - 3].text : j >= 0 ? l.letter : ''
       const t = e(s.text)
+      const grapheme = s.text.match(/^.[\u064b-\u0652]*/u)[0]
+      const hit = corePattern(l, s)
+      const mark = list.includes(s) ? hit || grapheme : s.text
+      const hint =
+        j === 6 ? 'نقرأ الحركة ثم نقف على الساكن' : j >= 0 ? labels[j] : hit ? 'ابدأ بالمقطع ' + hit : ''
+      demo.setAttribute('aria-label', hint + ' ' + s.text)
+      demo.title = hint
       demo.innerHTML =
         '<span>' +
         before +
         '</span> <b>' +
-        (list.includes(s) ? '<em>' + t.slice(0, 2) + '</em>' + t.slice(2) : t) +
+        (list.includes(s) ? '<em>' + e(mark) + '</em>' + e(s.text.slice(mark.length)) : t) +
         '</b>'
       demo.dataset.sound = s.id
       $('reference').textContent = data.clips[s.id]?.approved
@@ -398,6 +446,12 @@ export async function openPhonics() {
     const games = async (id) => {
       const game = await import('./phonics-games.js')
       if (demo.isConnected) game.games(context(), id)
+    }
+    for (const w of list.filter((w) => w.image)) {
+      const activity = document.createElement('button')
+      activity.textContent = 'تحدّي الاستماع · ' + w.text
+      activity.onclick = () => games(w.id)
+      root.querySelector('.worldPh').append(activity)
     }
     $('gamesPh').onclick = () => games()
     $('writePh').onclick = () => games(12)

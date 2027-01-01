@@ -42,7 +42,7 @@ jobs:
           cd desktop-stage
           npm ci --no-audit --no-fund
           npm run win
-      - name: Check install, launch, offline reload, V7 upgrade, native DOCX and uninstall
+      - name: Check install, launch, offline reload, V7 upgrade, native PDF and DOCX and uninstall
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |

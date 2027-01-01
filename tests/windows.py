@@ -53,6 +53,14 @@ def run_desktop(pw, folder, profile, expected=None):
         else:
             saved=page.evaluate('localStorage.eth5')
             assert expected==saved, 'Changed or missing V7 saved exam'
+            page.locator('[data-view="Library"]').first.click()
+            page.click("#launchPhonics")
+            page.wait_for_selector(".islet")
+            assert page.locator(".islet").count()==28
+            page.click('[data-world-ph="1"]')
+            assert page.locator(".cardsPh button").count()==7
+            page.click("#leavePh")
+            page.locator('[data-view="Exam Studio"]').first.click()
             page.fill('#count','6')
             page.click('#build')
             page.wait_for_selector('.exam-paper')

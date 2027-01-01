@@ -80,6 +80,19 @@ def run(browser, name):
     page.click('#commands')
     page.click('#pinTool')
     assert not page.evaluate("JSON.parse(localStorage['eth.favorites']).includes('Exam Studio')")
+    page.reload()
+    page.focus('#launchPhonics')
+    page.keyboard.press('Enter')
+    expect(page.locator('.islet')).to_have_count(28)
+    page.locator('[data-world-ph="1"]').tap()
+    expect(page.locator('.cardsPh button')).to_have_count(7)
+    assert page.locator('.cardsPh button b').first.text_content()=='بَ'
+    page.click('#gamesPh')
+    expect(page.locator('[data-game]')).to_have_count(20)
+    page.click('[data-game="12"]')
+    page.click('#stepPen')
+    page.click('#leavePh')
+    print(name,browser.version,'Arabic map, seven patterns, offline game and handwriting passed')
     print(name,browser.version,'demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed')
 
 with sync_playwright() as w:

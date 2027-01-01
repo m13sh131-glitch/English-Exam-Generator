@@ -193,16 +193,14 @@ export function teacher(ctx) {
   function roster() {
     const group = classes[+$('classPh').value - 1]
     eligible = group
-      ? groups
-          .get(group)
-          .map(
-            (k) =>
-              data.profiles.find((p) => p.code === k.toUpperCase()) || {
-                code: k.toUpperCase(),
-                letters: {},
-                log: [],
-              },
-          )
+      ? groups.get(group).map(
+          (k) =>
+            data.profiles.find((p) => p.code === k.toUpperCase()) || {
+              code: k.toUpperCase(),
+              letters: {},
+              log: [],
+            },
+        )
       : data.profiles
     $('learnerPh').innerHTML = select(['الجميع', ...eligible.map((p) => p.code)], 0)
     if (group) $('groupPh').value = group
@@ -349,7 +347,10 @@ export function teacher(ctx) {
     const audio = await encode(input)
     if (entry.id !== key) return
     const draft = { ...audio, ...tags, approved: false }
-    await validateSchool({ ...data, clips: { ...data.clips, [key]: draft } })
+    const cards = data.cards.map((c) => (c.id === key ? { ...c, approved: false } : c))
+    await validateSchool({ ...data, cards, clips: { ...data.clips, [key]: draft } })
+    if (entry.id !== key) return
+    if (entry.image) entry.approved = false
     data.clips[key] = draft
     reviewed = false
     await save()

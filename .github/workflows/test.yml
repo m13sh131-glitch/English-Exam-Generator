@@ -87,6 +87,7 @@ jobs:
           python tests/phonics_games.py
           python tests/phonics_print.py
           python tests/phonics_teacher.py
+          python tests/phonics_accessibility.py
           python tests/accessibility.py
           python tests/live.py
           python tests/offline.py

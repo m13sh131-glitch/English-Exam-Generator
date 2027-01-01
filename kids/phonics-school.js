@@ -102,6 +102,9 @@ export async function validateSchool(data) {
     if (
       !index(c.index) ||
       !short(c.text) ||
+      !/^[\u0621-\u0652 ]{1,30}$/.test(c.text) ||
+      typeof c.image !== 'string' ||
+      typeof c.id !== 'string' ||
       !c.text.startsWith(lessons[c.index].letter) ||
       !/^custom-[a-f0-9-]{36}$/.test(c.id) ||
       ids.has(c.id) ||
@@ -117,6 +120,7 @@ export async function validateSchool(data) {
     if (imageBounds(bytes).some((v) => v > 640)) invalid()
     ids.add(c.id)
   }
+  for (const card of data.cards) if (card.approved && !data.clips[card.id]?.approved) invalid()
   for (const [id, clip] of Object.entries(data.clips)) {
     if (
       !ids.has(id) ||
@@ -167,7 +171,9 @@ export async function validateSchool(data) {
   return data
 }
 export function reports(profiles) {
-  const scores = [['رمز', 'حرف', 'استماع', 'ألعاب', 'مفردات', 'كتابة', 'صحيح', 'محاولات أخرى', 'اقتراح']]
+  const scores = [
+    ['رمز', 'حرف', 'استماع', 'المقاطع', 'ألعاب', 'مفردات', 'كتابة', 'صحيح', 'محاولات أخرى', 'اقتراح'],
+  ]
   const history = [['التاريخ', 'رمز', 'حرف', 'المستوى', 'المطلوب', 'الاختيار', 'النتيجة']]
   const name = (v) => sounds.find((x) => x.id === v)?.text ?? v
   for (const child of profiles) {
@@ -177,6 +183,7 @@ export function reports(profiles) {
         child.code,
         lessons[i].letter,
         v.heard.length,
+        v.heard.map((id) => name(id)).join(' '),
         v.games.length,
         v.words.length,
         v.writing,

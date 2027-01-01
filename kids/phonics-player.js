@@ -27,6 +27,7 @@ export function player(root, settings, lookup) {
     finish?.(false)
     root.classList.remove('talking')
     root.querySelectorAll('.playing').forEach((el) => el.classList.remove('playing'))
+    root.querySelector('audio')?.pause()
     if (window.speechSynthesis?.speaking) speechSynthesis.cancel()
   }
   function clear() {
@@ -121,7 +122,7 @@ export function player(root, settings, lookup) {
         }
       }
     }
-    if (job === serial && guide) status('استمر يا بطل!')
+    if (job === serial) status(guide ? 'استمر يا بطل!' : '')
     return job === serial
   }
   function mic(container, receive = () => {}) {

@@ -888,3 +888,27 @@ body:has(#phonics) {
   background: #fff3cc;
   z-index: 4;
 }
+.region {
+  color: #154775;
+  background: #eafcffbf;
+  margin: 18px auto 8px;
+  border-radius: 40px;
+  padding: 3px 24px;
+  width: fit-content;
+  position: relative;
+}
+#phonics .stickers {
+  margin: 0 0 18px;
+}
+#phonics .stickers .pic {
+  width: 72px;
+}
+#phonics .islandRow::before {
+  bottom: -80%;
+}
+#phonics .islandRow:last-child::before {
+  bottom: auto;
+}
+#phonics .coach .owl {
+  flex-shrink: 0;
+}

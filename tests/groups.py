@@ -49,6 +49,7 @@ with sync_playwright() as pw:
     assert 'GREEN' in csv and 'Marine' not in csv
     p.select_option('#groupLearner','0')
     p.click('#forgetCode')
+    p.wait_for_function("JSON.parse(localStorage['eth.classes'])[0].rows.length===0")
     records=p.evaluate("JSON.parse(localStorage['eth.classes'])")
     assert len(records)==3
     assert records[-1]['rows'][0]['code']=='s1'
