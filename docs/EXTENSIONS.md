@@ -54,3 +54,7 @@ These interfaces are reviewed source changes. Data packages cannot execute them.
 | Local AI | scripts/inference.mjs requestFor accepts allowlisted task, local model name and a passage up to 4,000 characters. teacher/ai.js validates output. Retain loopback, limits, abort and explicit opt-in. | tests/v8.mjs, simulated stream in tests/studio.py |
 
 For each new browser module add the exact file path to student-sw.js and bump the cache version. Run npm test, npm run package and offline checks in [VERIFY](VERIFY.md). Keep domain calculations in shared modules with storage, audio, networking, printing, file and camera access at the boundary. A future native client needs platform permission prompts, cancellation, storage migrations, bidirectional text layout, VoiceOver, touch and physical-device checks. No native Apple target is shipped.
+
+## Independent examples
+
+Run `node --test tests/contracts.mjs` for six standalone examples of these contracts. They run locally without connecting to a model or loading plugins. See the full browser and parser tests for actual rendered output and interactions.

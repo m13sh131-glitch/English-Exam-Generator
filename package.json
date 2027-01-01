@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs tests/beta4.mjs tests/phonics.mjs tests/scanner.mjs tests/live.mjs",
+    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs tests/beta4.mjs tests/phonics.mjs tests/contracts.mjs tests/scanner.mjs tests/live.mjs",
     "start": "node server.mjs",
     "live": "node server.mjs --live",
     "ai": "node server.mjs --ai",

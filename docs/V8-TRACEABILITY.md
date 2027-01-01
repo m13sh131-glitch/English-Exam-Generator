@@ -166,3 +166,13 @@ Checks · Seven live tests, WITH_LIVE=1 mixed.py and two-browser live.py passed.
 Open · Trusted group only. Limit 60 files, 125 KB each, four MB total per inbox and two hours in memory. A shared PIN does not authenticate a learner. Keep original files.
 
 Next · Build explicit phonics data and a local audio inventory. Remaining beta.4 verification and packaging follow integration.
+
+### B14, B20 · Exercise six extension contracts independently
+
+Add executable examples for question, validator, snapshot exporter, activity, sealed resource and local AI boundaries.
+
+Checks · All six tests passed with node --test tests/contracts.mjs. Chromium renderer termination and cold offline recovery also passed.
+
+Open · No approved local AI model is present. Real inference remains unverified.
+
+Next · Verify Windows native installation and paired performance, then archive the regression evidence.
