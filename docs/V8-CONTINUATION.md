@@ -525,3 +525,15 @@ Tests · Before fix tests/restore_guard.py reproduced a changed gradebook. After
 Remaining work and limitations · The marker protects cooperating current writers. Web Storage has no atomic compare-and-swap with IndexedDB. Old clients, process failure and simultaneously issued operations need further checks.
 
 Next step · Repeat full regression and the Windows runner at this checkpoint, then publish verification to draft #2 and assemble archives locally.
+
+### Verify interleaved grades and cold offline restart after a real renderer crash
+
+Latest engineering commit `69ca01cdee9e` · 02, 25. Added deterministic injection at marker publication plus Chromium renderer termination during a pending IndexedDB transaction. Inspect partial data before restarting offline on a temporary persistent profile.
+
+Modified files · .github/workflows/test.yml docs/V8-TRACEABILITY.md tests/renderer_recovery.py tests/restore_guard.py and this log.
+
+Tests · tests/restore_guard.py retained a competing gradebook row and cleared the marker. tests/renderer_recovery.py observed the crash, verified partial legacy data and recovered the original planner and legacy state after cold restart.
+
+Remaining work and limitations · Initial probe requested unversioned CSS offline and timed out. Corrected to the exact cached URL. Renderer termination is real. The browser process closes normally before restart. Abrupt browser power loss remains untested.
+
+Next step · Check CI and Windows outcomes, commit documentation and reports, then verify release-free review archives and draft #2.
