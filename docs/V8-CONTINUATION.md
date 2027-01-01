@@ -501,3 +501,15 @@ Tests · 17 V8 tests, integration and tests/written.py passed including student 
 Remaining work and limitations · Written papers are separate from mobile tasks and choice-based blueprints. Physical review and remaining work in the matrix still apply.
 
 Next step · Run all regressions, verify native Windows Save, then assemble evidence and refresh review archives.
+
+### Compare OCR, classroom and backup performance and check visual and accessible output
+
+Latest engineering commit `dc5af21e32e6` · 07, 19–23, 25. Added paired service timings, independent print and visual PDF comparison and a bilingual keyboard and axe test. Recorded hosted Windows success and isolated test boundaries.
+
+Modified files · .github/workflows/test.yml docs/ACCESSIBILITY.md docs/PERFORMANCE.md docs/V8-TRACEABILITY.md tests/accessibility.py tests/compare_services.py tests/visual.py tests/written.py and this log.
+
+Tests · Full regression passed at 1cdcbe6 including 39 Node tests, both live transports, OCR, ASR, V7 recovery and all 100 configurations. Two additional visual checks passed with similarities 0.998 and 0.999. Ten axe states passed. Two runs of five paired service measurements. Windows 53124056718 and CI 53124064300 passed.
+
+Remaining work and limitations · Native Save fixture fixed on hosted Windows. No actual printer or device test. Installer download from GitHub is restricted in the shell. The local build is separately verified. Physical, educator and model validation remain.
+
+Next step · Write the final reports and Arabic help, check every local link and package the reviewed sources and evidence. Update draft #2.
