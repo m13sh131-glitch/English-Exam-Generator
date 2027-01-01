@@ -429,3 +429,15 @@ Tests · All scanner tests, real multipage UI fixture and integration passed. Ex
 Remaining work and limitations · No physical performance or camera capacity claim. Recheck matched timing after this optimization. Dedicated answer worksheet layouts remain.
 
 Next step · Add bounds-checked printable worksheet pages with a keyboard inspector, snapping, layer order and DOCX fallback.
+
+### Design printable writing pages with bounded objects and accessible layer controls
+
+Latest engineering commit `31f5018a1176` · 07, 08, 14, 19 · Free-position text, pictures, shapes, tables and answer areas on separate student writing pages. Guide grid, coordinates, sizing, layers, duplication, undo, project and template integration. Reset approval after designer content edits.
+
+Modified files · .github/workflows/test.yml docs/GUIDE.md docs/V8-TRACEABILITY.md student-sw.js teacher/arabic.js teacher/design.js teacher/exports.js teacher/folio.js teacher/sheets.js teacher/shell.css teacher/workspace.js tests/sheets.py tests/v8.mjs and this log.
+
+Tests · 15 V8 tests, including 321 coordinate trials and malformed objects. tests/sheets.py passed pointer drag, boundary failure, ordering, undo, project import, independent PyMuPDF and python-docx, HTML and key separation. Full Studio suite with OCR passed. Hosted run 53122495355 passed Firefox and WebKit offline.
+
+Remaining work and limitations · Free positioning is confined to additional writing pages. Overlap can be intentional. Word uses reading order and symbol shapes. Physical printing remains untested.
+
+Next step · Re-run Windows upgrade, DOCX, uninstall and Edge using the native handle identified in the prior failed log.
