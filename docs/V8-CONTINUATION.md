@@ -279,3 +279,15 @@ Tests · 12 V8 tests, integration, OCR Studio and tests/assessment.py passed. Ex
 Remaining work and limitations · Heuristics and grade suggestions need educator review. The repository does not establish 400 independently approved questions per grade. Native digital tasks still use four choices. No statistical form-equivalence claim.
 
 Next step · Extend paper assessment to three uniquely identified pages, keep old sheets readable, test out-of-order and mismatched submissions and run a synthetic scanner benchmark.
+
+### Bind multi-page sheets to forms and assemble 100 reviewed answers
+
+Latest engineering commit `10ec294ef9ad` · 06 · Weighted external keys, page identifiers and ordered submission with earlier sheet compatibility.
+
+Modified files · app.js docs/OMR-PHYSICAL.md docs/OMR-STUDY.md docs/V8-TRACEABILITY.md package.json scripts/omr-benchmark.mjs student-sw.js teacher/arabic.js teacher/backup.js teacher/omr.js tests/multipage.py tests/scanner.mjs and this log.
+
+Tests · Three scanner tests, integration, real browser page sequence 3/3/1/2, wrong student and duplicate rejection, 1,000 Grid 2 synthetic images with zero false accepts, zero sheet rejects and 3,000 deferrals.
+
+Remaining work and limitations · No physical validation. Incomplete page sets are in memory and must be finished before navigation. See the matrix for remaining areas.
+
+Next step · Add text search to direct PDF using only visible paginated words and verify bilingual output with PyMuPDF.
