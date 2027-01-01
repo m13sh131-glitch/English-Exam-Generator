@@ -188,6 +188,16 @@ Repeat|التكرار
 Speed|السرعة
 ▶ Play|▶ تشغيل
 Pronunciation practice|تدريب النطق
+Transcribe locally|تحويل التسجيل إلى نص محليًا
+Cancel transcription|إلغاء التفريغ
+Editable transcript|نص قابل للتحرير
+Transcribing locally…|جارٍ تحويل التسجيل محليًا…
+Transcription cancelled.|أُلغي تحويل التسجيل.
+Review the transcript before using it.|راجع النص قبل استخدامه.
+Local speech unavailable. Type a transcript below.|التعرّف المحلي على الكلام غير متاح. اكتب النص أدناه.
+No words recognized. Listen again or type below.|لم يتم التعرّف على كلمات. استمع مجددًا أو اكتب أدناه.
+Draft changed. Your edits were kept.|تغيّرت المسودة. احتفظنا بتعديلاتك.
+Optional local English practice with numbers one to ten and common colours. Recognition may be wrong. Type or correct the draft yourself.|تدريب محلي اختياري على الأعداد الإنجليزية من واحد إلى عشرة والألوان الشائعة. قد تكون النتيجة خاطئة. اكتب النص أو صححه بنفسك.
 Record locally|تسجيل محلي
 Stop recording|إيقاف التسجيل
 Discard|حذف التسجيل
@@ -503,6 +513,7 @@ const surfaces = [
   '#take',
   '#speaker option[value=""]',
   '#voiceState',
+  '#speechState',
   '#toast',
   '#teams option',
   '#connection',

@@ -30,6 +30,8 @@ http
       res.writeHead(status)
       res.end()
     }
+    if (process.argv.includes('--speech') && req.headers.host === host && req.url === '/speech')
+      return (await import('./scripts/speech.mjs')).speech(req, res)
     if (process.argv.includes('--ocr') && req.headers.host === host && req.method === 'POST')
       return (await import('./scripts/ocr.mjs')).recognize(req, res)
     if (req.headers.host !== host || req.method !== 'GET') return fail(403)

@@ -8,6 +8,7 @@
     "start": "node server.mjs",
     "live": "node server.mjs --live",
     "ai": "node server.mjs --ai",
+    "speech": "node server.mjs --speech",
     "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
     "assets": "node scripts/assets.mjs && node scripts/shelves.mjs",

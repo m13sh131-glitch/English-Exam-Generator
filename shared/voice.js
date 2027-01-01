@@ -8,7 +8,7 @@ export function microphone(app) {
   const panel = document.createElement('section')
   panel.className = 'panel'
   panel.innerHTML =
-    '<h2>Pronunciation practice</h2><p>Listen, record yourself, then compare by ear. Audio stays in memory until you leave. Recording stops after 60 seconds.</p><div class="toolbar"><button id="recordVoice">Record locally</button><button id="endVoice" disabled>Stop recording</button><button id="eraseVoice">Discard</button></div><audio controls hidden aria-label="Latest take"></audio><canvas height="76" width="580" aria-label="Audio waveform" hidden></canvas><button id="compare" disabled>Keep for comparison</button><div hidden id="prior">Previous take<audio controls aria-label="Previous take"></audio></div><p role="status"></p>'
+    '<h2>Pronunciation practice</h2><p>Listen, record yourself, then compare by ear. Audio stays in memory until you leave. Recording stops after 60 seconds.</p><div class="toolbar"><button id="recordVoice">Record locally</button><button id="endVoice" disabled>Stop recording</button><button id="eraseVoice">Discard</button></div><audio controls hidden aria-label="Latest take"></audio><canvas height="76" width="580" aria-label="Audio waveform" hidden></canvas><button id="compare" disabled>Keep for comparison</button><div hidden id="prior">Previous take<audio controls aria-label="Previous take"></audio></div><div class="toolbar"><button id="transcribe" disabled>Transcribe locally</button><button id="cancelSpeech" hidden>Cancel transcription</button></div><p data-safety>Optional local English practice with numbers one to ten and common colours. Recognition may be wrong. Type or correct the draft yourself.</p><label>Editable transcript<textarea rows="3" maxlength="4000" id="voiceText" dir="auto"></textarea></label><p id="speechState" role="status"></p>'
   app.append(panel)
   const $ = (s) => panel.querySelector(s)
   const audio = $('audio'),
@@ -19,6 +19,46 @@ export function microphone(app) {
     recorder,
     timeout,
     request = 0
+  const transcript = $('#voiceText'),
+    transcribe = $('#transcribe'),
+    cancel = $('#cancelSpeech')
+  let recording, controller
+  transcribe.onclick = async () => {
+    if (!recording || controller) return
+    const ar = document.documentElement.lang === 'ar'
+    if (
+      !confirm(
+        ar
+          ? 'هل تريد إرسال التسجيل إلى المحرك المحلي على هذا الحاسوب؟ سيحل النص الجديد محل المسودة.'
+          : 'Process this take on this computer and replace the draft transcript?',
+      )
+    )
+      return
+    const job = (controller = new AbortController())
+    const before = transcript.value
+    transcribe.disabled = true
+    cancel.hidden = false
+    status.textContent = 'Transcribing locally…'
+    try {
+      const { recognizeRecording } = await import('./transcript.js')
+      const text = await recognizeRecording(recording, job.signal)
+      if (controller !== job || !panel.isConnected) return
+      if (transcript.value !== before) throw Error('Draft changed. Your edits were kept.')
+      transcript.value = text
+      status.textContent = 'Review the transcript before using it.'
+      transcript.focus()
+    } catch (error) {
+      if (controller === job)
+        status.textContent = job.signal.aborted ? 'Transcription cancelled.' : error.message
+    } finally {
+      if (controller === job) {
+        transcribe.disabled = false
+        cancel.hidden = true
+        controller = null
+      }
+    }
+  }
+  cancel.onclick = () => controller?.abort()
   function release() {
     clearTimeout(timeout)
     if (recorder?.state === 'recording') recorder.stop()
@@ -27,6 +67,11 @@ export function microphone(app) {
     record.disabled = false
   }
   function reset() {
+    controller?.abort()
+    controller = null
+    transcribe.disabled = true
+    cancel.hidden = true
+    recording = null
     request++
     release()
     audio.pause()
@@ -42,6 +87,7 @@ export function microphone(app) {
     compare = $('#compare')
   let prior
   function discard() {
+    transcript.value = ''
     reset()
     if (prior) URL.revokeObjectURL(prior)
     previous.pause()
@@ -94,6 +140,8 @@ export function microphone(app) {
         if (request !== id) return
         const blob = new Blob(chunks, { type: recorder.mimeType })
         url = URL.createObjectURL(blob)
+        recording = blob
+        transcribe.disabled = false
         compare.disabled = false
         plot(blob, id)
         audio.src = url
