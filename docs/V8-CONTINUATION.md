@@ -822,3 +822,15 @@ Tests · npm run integration passed the additional conflict case plus scanning, 
 Remaining work and limitations · The simulated Node adapter supplements real Chromium fixtures. No runtime libraries changed.
 
 Next step · Finish cross-browser, installer, performance and regression verification and record results in both matrices.
+
+### Wait for completed classroom actions and verify keyboard access to mixed scripts
+
+Latest engineering commit `56842d046817` · B04, B07, B15, B20. The local offline test read an absent record while creation was pending. Hosted 53196306354 expected Tab to skip the new script field. Check durable activity state before scanning or importing and assert each relevant keyboard stop.
+
+Modified files · docs/V8-TRACEABILITY.md tests/accessibility.py tests/multipage.py tests/offline.py and this log.
+
+Tests · Chromium multipage, offline, archive and V7 upgrade passed. tests/accessibility.py passed five English and five Arabic axe states with keyboard assertions.
+
+Remaining work and limitations · Physical scanner, high contrast OS and assistive technology checks remain open.
+
+Next step · Watch the new PR checks and finish the phonics guide and verification package.
