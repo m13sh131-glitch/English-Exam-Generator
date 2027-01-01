@@ -642,3 +642,15 @@ Tests · Six live tests passed including two rooms, restart, expiry, 60 student 
 Remaining work and limitations · No managed school certificate or physical classroom. Snapshot is private plaintext and depends on tab capabilities.
 
 Next step · Connect fresh revision selection, reduce repeated validation and enable a local general speech decoder.
+
+### Select fresh revision prompts and support opt-in multilingual transcription
+
+Latest engineering commit `524e55046fda` · B10, B12, B13, B17, B19. Reviewed-first grade and skill matching, draft status, bounded WAV adapter for an owner-provided whisper.cpp model, grade index, cheaper token similarity and equivalent beta.3 benchmark inputs.
+
+Modified files · app.js docs/V8-BETA4-REPORT.md docs/V8-TRACEABILITY.md scripts/speech.mjs shared/transcript.js shared/voice.js student-sw.js teacher/arabic.js teacher/insights.js teacher/quality.js tests/beta4.mjs tests/compare.py tests/compare_services.py and this log.
+
+Tests · 44 Node tests, local FFmpeg speech, groups, assessment and live browser tests passed.
+
+Remaining work and limitations · Real general speech and AI inference require supplied models. Performance comparison follows final code.
+
+Next step · Enable online submission of mixed response files before starting the supplemental module.
