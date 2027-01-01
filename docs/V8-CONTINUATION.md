@@ -291,3 +291,15 @@ Tests · Three scanner tests, integration, real browser page sequence 3/3/1/2, w
 Remaining work and limitations · No physical validation. Incomplete page sets are in memory and must be finished before navigation. See the matrix for remaining areas.
 
 Next step · Add text search to direct PDF using only visible paginated words and verify bilingual output with PyMuPDF.
+
+### Make designed PDFs searchable and add keyboard preview zoom
+
+Latest engineering commit `ae27bc80c161` · 07–08 · Measure word positions on rendered pages. Emit a Unicode search layer without changing the image, page breaks or Word export. Fit and six zoom levels.
+
+Modified files · docs/V8-TRACEABILITY.md student-sw.js teacher/arabic.js teacher/design.js teacher/folio.js tests/studio.py and this log.
+
+Tests · WITH_OCR=1 python tests/studio.py passed, including PyMuPDF English search, Arabic text extraction, teacher versus student content, valid page sizes, page count at 150% zoom and independent DOCX parsing.
+
+Remaining work and limitations · Search cells approximate words spanning lines. Viewer bidi selection may vary. Native Word can reflow. Free-position shapes and layers remain.
+
+Next step · Add local bilingual Tesseract recognition with confidence and progressive previews to selected source pages.
