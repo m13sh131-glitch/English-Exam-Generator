@@ -18,6 +18,7 @@ function external(url) {
 }
 function create() {
   const win = new BrowserWindow({
+    icon: path.join(__dirname, 'icon512.png'),
     width: 1280,
     height: 850,
     minWidth: 760,
@@ -57,12 +58,16 @@ function start() {
   session.defaultSession.on('will-download', (event, item, wc) => {
     const options = trusted(wc) && saveDialog(item, app.getPath('downloads'))
     if (!options) return event.preventDefault()
+    options.title = label('Save Teacher Hub export', 'حفظ الملف المصدّر')
     item.setSaveDialogOptions(options)
     item.once('done', (_event, state) => {
       if (state === 'interrupted' && trusted(wc))
         dialog.showErrorBox(
-          'Export interrupted',
-          'Check the destination and available space, then try again.',
+          label('Export interrupted', 'توقّف التصدير'),
+          label(
+            'Check the destination and available space, then try again.',
+            'تحقق من الموقع والمساحة المتاحة ثم حاول مجددًا.',
+          ),
         )
     })
   })
@@ -88,59 +93,95 @@ function start() {
     try {
       const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(wc), {
         type: 'question',
-        buttons: ['Deny', 'Allow once'],
+        buttons: [label('Deny', 'رفض'), label('Allow once', 'السماح مرة واحدة')],
         defaultId: 0,
         cancelId: 0,
-        message:
-          'Allow local ' +
-          types.map((t) => (t === 'audio' ? 'microphone' : 'camera')).join(' and ') +
-          ' capture?',
+        message: ar
+          ? 'هل تسمح باستخدام ' +
+            types.map((t) => (t === 'audio' ? 'الميكروفون' : 'الكاميرا')).join(' و') +
+            ' محليًا؟'
+          : 'Allow local ' +
+            types.map((t) => (t === 'audio' ? 'microphone' : 'camera')).join(' and ') +
+            ' capture?',
       })
       callback(response === 1 && trusted(wc))
     } catch {
       callback(false)
     }
   })
-  Menu.setApplicationMenu(
-    Menu.buildFromTemplate([
-      {
-        label: 'File',
-        submenu: [
-          {
-            label: 'Print…',
-            accelerator: 'CmdOrCtrl+P',
-            click: (_, win) => {
-              if (trusted(win?.webContents)) win.webContents.send('print-document')
+  let ar = app.getLocale().startsWith('ar')
+  const label = (english, arabic) => (ar ? arabic : english)
+  function menu() {
+    const item = (role, en, arabic) => ({ role, label: label(en, arabic) })
+    const route = (id, en, arabic, accelerator) => ({
+      label: label(en, arabic),
+      accelerator,
+      click: (_, win) => {
+        if (trusted(win?.webContents)) win.webContents.send('workspace-view', id)
+      },
+    })
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate([
+        {
+          label: label('File', 'ملف'),
+          submenu: [
+            {
+              label: label('Print…', 'طباعة…'),
+              accelerator: 'CmdOrCtrl+P',
+              click: (_, win) => {
+                if (trusted(win?.webContents)) win.webContents.send('print-document')
+              },
             },
-          },
-          { label: 'Open downloads folder', click: () => shell.openPath(app.getPath('downloads')) },
-          { type: 'separator' },
-          { role: 'quit' },
-        ],
-      },
-      {
-        label: 'Edit',
-        submenu: [
-          { role: 'undo' },
-          { role: 'redo' },
-          { role: 'cut' },
-          { role: 'copy' },
-          { role: 'paste' },
-          { role: 'selectAll' },
-        ],
-      },
-      {
-        label: 'View',
-        submenu: [
-          { role: 'reload' },
-          { role: 'resetZoom' },
-          { role: 'zoomIn' },
-          { role: 'zoomOut' },
-          { role: 'togglefullscreen' },
-        ],
-      },
-    ]),
-  )
+            {
+              label: label('Open downloads folder', 'فتح مجلد التنزيلات'),
+              click: () => shell.openPath(app.getPath('downloads')),
+            },
+            { type: 'separator' },
+            item('quit', 'Quit', 'إنهاء'),
+          ],
+        },
+        {
+          label: label('Workspace', 'مساحة العمل'),
+          submenu: [
+            route('Exam Studio', 'Exam Studio', 'استوديو الاختبارات', 'CmdOrCtrl+Shift+1'),
+            route('Backups', 'Backups', 'النسخ الاحتياطية', 'CmdOrCtrl+Shift+2'),
+            route('Resources', 'Resources', 'الموارد', 'CmdOrCtrl+Shift+3'),
+            route('About', 'About', 'حول التطبيق'),
+          ],
+        },
+        {
+          label: label('Edit', 'تحرير'),
+          submenu: [
+            item('undo', 'Undo', 'تراجع'),
+            item('redo', 'Redo', 'إعادة'),
+            item('cut', 'Cut', 'قص'),
+            item('copy', 'Copy', 'نسخ'),
+            item('paste', 'Paste', 'لصق'),
+            item('selectAll', 'Select all', 'تحديد الكل'),
+          ],
+        },
+        {
+          label: label('View', 'عرض'),
+          submenu: [
+            item('reload', 'Reload', 'إعادة التحميل'),
+            item('resetZoom', 'Actual size', 'الحجم الفعلي'),
+            item('zoomIn', 'Zoom in', 'تكبير'),
+            item('zoomOut', 'Zoom out', 'تصغير'),
+            item('togglefullscreen', 'Full screen', 'ملء الشاشة'),
+            { type: 'separator' },
+            {
+              label: ar ? 'English menus' : 'القوائم بالعربية',
+              click: () => {
+                ar = !ar
+                menu()
+              },
+            },
+          ],
+        },
+      ]),
+    )
+  }
+  menu()
   create()
   app.on('activate', () => {
     if (!BrowserWindow.getAllWindows().length) create()

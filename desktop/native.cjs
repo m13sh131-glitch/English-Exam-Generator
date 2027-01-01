@@ -5,7 +5,9 @@ function saveDialog(item, downloads) {
   if (!item.getURL().startsWith('blob:')) return null
   const name = path.win32.basename(item.getFilename()).replace(/[\x00-\x1f<>:"/\\|?*]/g, '_')
   const ext = path.extname(name).slice(1).toLowerCase()
-  if (!['json', 'pdf', 'docx', 'xlsx', 'html', 'txt', 'csv', 'png', 'jpg', 'jpeg', 'webm'].includes(ext))
+  if (
+    !['json', 'pdf', 'docx', 'pptx', 'xlsx', 'html', 'txt', 'csv', 'png', 'jpg', 'jpeg', 'webm'].includes(ext)
+  )
     return null
   if (/^(con|prn|aux|nul|com\d|lpt\d)\s*\./i.test(name)) return null
   return {

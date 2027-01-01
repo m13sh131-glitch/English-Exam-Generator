@@ -15,7 +15,7 @@ for subdir in ('assets', 'teacher', 'shared', 'student', 'kids'):
             raise ValueError(f'Missing offline entry for {path}')
 out = Path('artifacts')
 out.mkdir(exist_ok=True)
-for target, extra in [('web',set()),('desktop-source',{'main.cjs','preload.cjs','native.cjs','package.json','package-lock.json'})]:
+for target, extra in [('web',set()),('desktop-source',{'app.ico','main.cjs','preload.cjs','native.cjs','package.json','package-lock.json'})]:
     archive = out / f'English-Teacher-Hub-{version}-{target}.zip'
     with ZipFile(archive,'w') as z:
         for name in sorted(assets | common | extra):

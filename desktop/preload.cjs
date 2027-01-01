@@ -5,3 +5,7 @@ ipcRenderer.on('print-document', () => {
   if (action) action.click()
   else window.print()
 })
+ipcRenderer.on('workspace-view', (_, view) => {
+  if (!['Exam Studio', 'Backups', 'Resources', 'About'].includes(view)) return
+  document.querySelector('nav [data-view="' + view + '"]')?.click()
+})

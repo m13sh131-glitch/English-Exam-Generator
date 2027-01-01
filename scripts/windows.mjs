@@ -56,6 +56,18 @@ for (const name of new Set(required)) {
   const source = readFileSync(name.endsWith('.cjs') ? join('desktop', name) : name)
   assert.ok(source.equals(extractFile(archive, name)), 'Missing or stale ' + name)
 }
+// Validate the embedded icons in the actual Windows executable, not just the source ICO.
+const ico = readFileSync('desktop/app.ico')
+const exe = readFileSync(join(unpacked, 'English Teacher Hub.exe'))
+for (let i = 0; i < ico.readUInt16LE(4); i++) {
+  const pos = 6 + i * 16
+  const start = ico.readUInt32LE(pos + 12)
+  assert.ok(
+    exe.includes(ico.subarray(start, start + ico.readUInt32LE(pos + 8))),
+    'Missing embedded icon ' + i,
+  )
+}
+assert.ok(exe.includes(Buffer.from('English Teacher Hub', 'utf16le')), 'Missing product metadata')
 const hash = createHash('sha256')
 for await (const bytes of createReadStream(setup)) hash.update(bytes)
 const line = hash.digest('hex') + '  ' + filename + '\n'

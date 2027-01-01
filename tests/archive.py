@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as folder:
         with ZipFile(file) as archive:
             assert 'student-sw.js' in archive.namelist()
             if kind == 'desktop-source':
-                for name in ['main.cjs', 'native.cjs', 'preload.cjs']:
+                for name in ['app.ico','main.cjs', 'native.cjs', 'preload.cjs']:
                     assert archive.read(name) == (Path('desktop') / name).read_bytes()
             assert archive.testzip() is None
             if kind == 'web':

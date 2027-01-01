@@ -1,0 +1,95 @@
+"""Disposable public Windows runner only. Never install over a teacher's profile."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+from tempfile import TemporaryDirectory
+import time
+from playwright.sync_api import sync_playwright
+
+def install(setup, destination):
+    subprocess.run([str(setup.resolve()), '/S', '/D='+str(destination)], timeout=130, check=True)
+    assert (destination / 'resources/app.asar').is_file()
+
+def run_desktop(pw, folder, profile, expected=None):
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+    exe = folder/'English Teacher Hub.exe'
+    # Debugging is confined to the isolated test process on an ephemeral runner.
+    process = subprocess.Popen([str(exe), '--user-data-dir='+str(profile),
+                                '--remote-debugging-address=127.0.0.1',
+                                '--remote-debugging-port='+str(port),
+                                '--host-resolver-rules=MAP * ~NOTFOUND'])
+    try:
+        until=time.monotonic()+40
+        while True:
+            assert process.poll() is None, 'Application exited on launch'
+            try:
+                with socket.create_connection(('127.0.0.1',port), timeout=1):
+                    break
+            except OSError:
+                if time.monotonic()>=until:
+                    raise
+                time.sleep(.3)
+        browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port))
+        context=browser.contexts[0]
+        page=context.pages[0] if context.pages else context.wait_for_event('page')
+        page.on('dialog',lambda d:d.accept())
+        context.set_offline(True)
+        page.wait_for_selector('.grades')
+        assert page.url.startswith('file:///')
+        page.reload()
+        page.locator('[data-view="Exam Studio"]').first.click()
+        if expected is None:
+            page.fill('#count','4')
+            page.click('#build')
+            page.click('#save')
+            saved=page.evaluate('localStorage.eth5')
+            assert len(json.loads(saved)[0]['items'])==4
+        else:
+            saved=page.evaluate('localStorage.eth5')
+            assert expected==saved, 'Changed or missing V7 saved exam'
+            page.fill('#count','6')
+            page.click('#build')
+            page.wait_for_selector('.exam-paper')
+            target=profile.parent/'paper.pdf'
+            page.pdf(path=target, prefer_css_page_size=True)
+            assert target.read_bytes().startswith(b'%PDF') and target.stat().st_size>1500
+        page.close()
+        process.wait(timeout=25)
+        assert process.returncode==0
+        return saved
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=20)
+
+def main():
+    if os.name!='nt' or os.environ.get('GITHUB_ACTIONS')!='true' or os.getenv('RUNNER_ENVIRONMENT')!='github-hosted':
+        raise RuntimeError('Requires a disposable GitHub-hosted Windows runner.')
+    with TemporaryDirectory(dir=os.environ['RUNNER_TEMP'],ignore_cleanup_errors=True) as temp, sync_playwright() as pw:
+        directory=Path(temp)/'Hub'
+        profile=Path(temp)/'review'
+        old=next(Path('baseline/desktop-stage/dist').glob('*Setup-7*.exe'))
+        new=next(Path('desktop-stage/dist').glob('*Setup-8*.exe'))
+        install(old,directory)
+        saved=run_desktop(pw,directory,profile)
+        print('V7 installed and saved four questions')
+        install(new,directory)
+        assert (directory/'resources/app.asar').read_bytes()==Path('desktop-stage/dist/win-unpacked/resources/app.asar').read_bytes()
+        run_desktop(pw,directory,profile,saved)
+        print('Upgraded, started offline, retained V7 record and printed PDF via Chromium')
+        uninstaller=next(directory.glob('Uninstall*.exe'))
+        subprocess.run([str(uninstaller),'/S'],timeout=120,check=True)
+        for _ in range(60):
+            if not (directory/'English Teacher Hub.exe').exists():
+                break
+            time.sleep(1)
+        assert not (directory/'English Teacher Hub.exe').exists()
+        assert (profile/'Local Storage').exists()
+        print('Uninstalled without removing isolated profile')
+
+if __name__=='__main__':
+    main()
