@@ -203,3 +203,15 @@ Tests · GitHub run 53058901307 passed. Local CLI, 27 Node tests, integration, w
 Remaining work and limitations · Unsigned Windows build with a default icon. Only package contents were verified. PDF.js font and legacy warnings persist. Physical Windows, camera, LAN, voice, model, Arabic OCR and language review remain open.
 
 Next step · Build a disposable same-origin Playwright fixture from e63f151 and the beta.2 web ZIP. Check all four populated legacy stores across worker upgrade, backup and restore.
+
+### Rehearse an offline upgrade from the original V7 web application
+
+Latest engineering commit `d39ae8e45fdf` · Added a temporary same-origin upgrade fixture. The original V7 application creates a saved illustrated exam, game, graded student submission and practice record. The beta.2 worker replaces the old cache before a complete offline backup restore.
+
+Modified files · docs/INSTALL.md docs/ROADMAP.md docs/V8-BETA2-REPORT.md docs/V8-PROGRESS.md tests/upgrade.py and this log.
+
+Tests · Two clean Chromium runs of python tests/upgrade.py passed. All four stores were byte-identical at launch and after restore. Task JSON, images and the 100% score matched. The test server now selects the active release on each request to handle connections opened in advance.
+
+Remaining work and limitations · Synthetic Chromium profile only. The test requires local history containing e63f151 and a freshly packaged web ZIP. Existing stale saves or deletes in other tabs can still overwrite exams and games.
+
+Next step · Protect exam and game saves and deletions against stale or unreadable storage, then reproduce conflicts with two offline tabs.
