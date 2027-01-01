@@ -594,3 +594,15 @@ Tests · npm test, integration, mixed, assessment, written and portability passe
 Remaining work and limitations · Online typed work, educator review and psychometric equivalence remain open.
 
 Next step · Attach free-position layers to ordinary exam pages and verify native text PDF.
+
+### Render tagged native PDFs and reserve ordinary exam space for movable objects
+
+Latest engineering commit `7f80af7cd5e6` · B05, B06, B18. Selectable print path with font readiness, offline tagged Chromium conversion of exported HTML, explicit image fallback, docked boards with overlap warnings and ordered editable Word paragraphs. Added Windows PDF save regression.
+
+Modified files · docs/V8-TRACEABILITY.md scripts/text_pdf.py student-sw.js teacher/arabic.js teacher/design.js teacher/exports.js teacher/folio.js teacher/sheets.js tests/sheets.py tests/windows.py and this log.
+
+Tests · sheets, written, portability and studio passed. PyMuPDF verified visible text operators, vector lines, font use, in-page word bounds and tag tree. Windows test compiles.
+
+Remaining work and limitations · Word reflows drawings. Ordinary pages reserve the lower 35 percent. Windows verification pending.
+
+Next step · Run multi-page batch recovery with the Grid 3 synthetic corpus.
