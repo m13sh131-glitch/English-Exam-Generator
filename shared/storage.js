@@ -69,7 +69,7 @@ export function savedList(key, validRow, storage) {
       if (!Array.isArray(next) || !next.every(validRow)) throw Error('Check your draft before saving.')
       const raw = JSON.stringify(next)
       const expected = baseline
-      return workspaceLock(() => {
+      return workspaceLock(async () => {
         if (baseline !== expected)
           throw Error('Saved work changed in another tab. Export your draft, then reload.')
         let current
@@ -82,8 +82,12 @@ export function savedList(key, validRow, storage) {
         if (current !== baseline)
           throw Error('Saved work changed in another tab. Export your draft, then reload.')
         try {
-          storage.setItem(key, raw)
-        } catch {
+          if (storage === globalThis.localStorage) {
+            const { commitLegacy } = await import('./vault.js')
+            await commitLegacy(key, expected, raw)
+          } else storage.setItem(key, raw)
+        } catch (err) {
+          if (err?.name !== 'QuotaExceededError' && storage === globalThis.localStorage) throw err
           throw Error(unavailable)
         }
         baseline = raw

@@ -744,9 +744,9 @@ try {
 let active = classes[0]
 const uid = () => crypto.randomUUID()
 const changed = 'Gradebook changed in another tab. Keep your draft and reload before replacing data.'
-function commitGradebook(raw) {
-  requireStableWorkspace()
-  localStorage.setItem('eth.classes', raw)
+async function commitGradebook(expected, raw) {
+  const {commitLegacy} = await import('./shared/vault.js')
+  await commitLegacy('eth.classes', expected, raw)
   lastClasses = raw
 }
 function writeClasses(list) {
@@ -754,7 +754,7 @@ function writeClasses(list) {
     raw = JSON.stringify(list)
   return workspaceLock(() => {
     if (expected === undefined || localStorage.getItem('eth.classes') !== expected) throw Error(changed)
-    commitGradebook(raw)
+    return commitGradebook(expected, raw)
   })
 }
 // Rebase only append-only submissions. Activity changes, roster changes,
@@ -762,7 +762,8 @@ function writeClasses(list) {
 function appendResult(activity, row) {
   return workspaceLock(async () => {
     requireStableWorkspace()
-    const raw = localStorage.getItem('eth.classes')
+    const {currentLegacy} = await import('./shared/vault.js')
+    const raw = await currentLegacy('eth.classes')
     let latest = classes,
       target = activity
     if (lastClasses === undefined || !classes.includes(activity)) throw Error(changed)
@@ -788,7 +789,7 @@ function appendResult(activity, row) {
     const rows = [...target.rows, row]
     const next = JSON.stringify(latest.map((a) => (a === target ? { ...a, rows } : a)))
     if (localStorage.getItem('eth.classes') !== raw) throw Error(changed)
-    commitGradebook(next)
+    await commitGradebook(raw, next)
     activity.rows = rows
   })
 }

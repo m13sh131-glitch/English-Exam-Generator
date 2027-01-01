@@ -1,4 +1,4 @@
-import { load, store, download, workspaceLock } from '../shared/storage.js'
+import { load, download, workspaceLock } from '../shared/storage.js'
 import { activities } from './activities.js'
 import { escape as e } from '../engine.js'
 const key = 'eth.v7.progress'
@@ -15,19 +15,25 @@ export function result(prev = {}, right, total, level) {
   }
 }
 export const mastery = (p) => (p?.total ? Math.round((100 * p.right) / p.total) : 0)
-export const record = (id, good, n, level) => {
-  return workspaceLock(() => {
-    let data
+function updateProgress(edit) {
+  return workspaceLock(async () => {
     try {
-      data = JSON.parse(localStorage.getItem(key) ?? '{}')
+      const { currentLegacy, commitLegacy } = await import('../shared/vault.js')
+      const raw = await currentLegacy(key)
+      const data = JSON.parse(raw ?? '{}')
       if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+      await commitLegacy(key, raw, JSON.stringify(edit(data)))
+      return true
     } catch {
       return false
     }
-    data[id] = result(data[id], good, n, level)
-    return store(key, data)
   })
 }
+export const record = (id, good, n, level) =>
+  updateProgress((data) => {
+    data[id] = result(data[id], good, n, level)
+    return data
+  })
 export function report() {
   const data = progress()
   return activities
@@ -55,15 +61,16 @@ export function parents(app) {
         2,
       ),
     )
-  const clear = (id) =>
-    workspaceLock(() => {
-      if (!confirm(id ? 'Reset this skill?' : 'Delete all Kids Zone progress on this device?')) return
-      const data = load(key, null)
-      if (!data || typeof data !== 'object' || Array.isArray(data)) return alert('Storage unavailable.')
-      if (id) delete data[id]
-      if (!store(key, id ? data : {})) return alert('Storage unavailable.')
-      parents(app)
+  const clear = async (id) => {
+    if (!confirm(id ? 'Reset this skill?' : 'Delete all Kids Zone progress on this device?')) return
+    const ok = await updateProgress((data) => {
+      if (!id) return {}
+      delete data[id]
+      return data
     })
+    if (!ok) return alert('Storage unavailable.')
+    parents(app)
+  }
   app.querySelector('#resetProgress').onclick = () => clear()
   app.querySelectorAll('[data-forget]').forEach((b) => (b.onclick = () => clear(b.dataset.forget)))
 }

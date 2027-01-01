@@ -136,6 +136,59 @@ export function editor(key) {
 }
 export const keys = ['planner', 'design', 'template', 'deck', 'resources']
 export const legacy = ['eth5', 'eth.classes', 'eth.games', 'eth.v7.progress']
+// Web Locks serialize the writers, but another renderer can still be
+// reading a stale localStorage cache when its lock request is granted.
+// Keep only a fingerprint in IDB, never a second copy of the gradebook.
+const stamp = (key) => 'legacy.revision.' + key
+const mismatch = 'Saved work changed in another tab. Keep your draft. Reload and check Backups.'
+async function fingerprint(raw) {
+  if (raw === null) return 'missing'
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))
+  return Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('')
+}
+// Caller owns the workspace lock. Wait for propagation before rebasing
+// appends. A divergent profile must be inspected instead of overwritten.
+export async function currentLegacy(key) {
+  if (!legacy.includes(key)) throw Error('Unknown record.')
+  const saved = await read(stamp(key))
+  for (let attempt = 0; attempt < 6; attempt++) {
+    requireStableWorkspace()
+    const value = localStorage.getItem(key)
+    if (saved === undefined || saved === (await fingerprint(value))) return value
+    if (attempt < 5) await new Promise((resolve) => setTimeout(resolve, 20 * (attempt + 1)))
+  }
+  throw Error(mismatch)
+}
+export async function commitLegacy(key, expected, next) {
+  if (!legacy.includes(key) || typeof next !== 'string') throw Error('Unknown record.')
+  const [before, after] = await Promise.all([fingerprint(expected), fingerprint(next)])
+  let failure,
+    wrote = false
+  try {
+    await transaction('readwrite', (store) => {
+      const req = store.get(stamp(key))
+      req.onsuccess = () => {
+        try {
+          requireStableWorkspace()
+          if ((req.result !== undefined && req.result !== before) || localStorage.getItem(key) !== expected)
+            throw Error(mismatch)
+          store.put(after, stamp(key))
+          localStorage.setItem(key, next)
+          wrote = true
+        } catch (err) {
+          failure = err
+          store.transaction.abort()
+        }
+      }
+    })
+  } catch (err) {
+    if (wrote && localStorage.getItem(key) === next) {
+      if (expected === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, expected)
+    }
+    throw failure || err
+  }
+}
 const localValues = () => Object.fromEntries(legacy.map((k) => [k, localStorage.getItem(k)]))
 const versions = new WeakMap()
 export async function workspaceSnapshot() {
@@ -227,6 +280,7 @@ export function replaceWorkspace(before, after) {
       const baseline = versions.get(before)
       if (!baseline) throw Error('Inspect this backup again.')
       const id = crypto.randomUUID()
+      const stamps = await Promise.all(legacy.map((k) => fingerprint(after.local[k])))
       const check = () => {
         if (legacy.some((k) => localStorage.getItem(k) !== before.local[k]))
           throw Error('Workspace changed. Reopen the backup.')
@@ -259,6 +313,7 @@ export function replaceWorkspace(before, after) {
                     throw error
                   }
                   writeLocal(after.local)
+                  legacy.forEach((key, i) => store.put(stamps[i], stamp(key)))
                   store.delete(journal)
                 }
               } catch (err) {

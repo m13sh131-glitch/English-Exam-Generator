@@ -196,3 +196,13 @@ Checks · Three Chromium passes of tests/mixed.py, twice WITH_LIVE=1 and once wi
 Open · Hosted Chrome rerun pending. Score entry still requires teacher confirmation.
 
 Next · Exercise a disposable full browser termination and finish the final regression and evidence records.
+
+### B02, B16, B20 · Guard legacy updates against stale renderer caches after a lock handoff
+
+Run 53195343348 and a local reproduction showed two success messages for one case-insensitive code. Keep the four legacy storage keys, compare fingerprints inside an IndexedDB write transaction, wait for prior appends to become visible and refresh fingerprints with workspace restores. Added deterministic stale reads to the offline writer race.
+
+Checks · All 54 Node checks, writers with real and injected lag, restore_guard, recovery including the segmented archive, mixed file and live responses passed.
+
+Open · Older clients do not participate. A mismatch after manual editing, abrupt storage loss or legacy app use can require exporting the profile and an explicit reviewed restore. Web storage and IDB cannot be committed as a single transaction.
+
+Next · Repeat the disposable process crash test, high zoom checks, paired benchmarks, full browser suites and both installer builds.
