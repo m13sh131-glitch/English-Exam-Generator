@@ -64,17 +64,31 @@ def run_desktop(pw, folder, profile, expected=None):
             page.on('pageerror',lambda error:print('Browser error',error))
             page.on('download',lambda d:print('Browser download event',d.suggested_filename))
             page.click('#docx')
-            dialog=Desktop(backend='uia').window(process=process.pid,class_name='#32770')
-            try:
-                dialog.wait('visible enabled',timeout=30)
-            except Exception:
-                print('Owned windows',[(win.class_name(),win.window_text()[:100]) for win in Desktop(backend='win32').windows(process=process.pid)])
-                print('Application message',page.locator('#toast').text_content(timeout=2000))
-                raise
-            name=dialog.child_window(auto_id='1001',control_type='Edit')
-            name.wait('visible enabled',timeout=15)
-            name.set_edit_text(str(target))
-            dialog.child_window(auto_id='1',control_type='Button').invoke()
+            # The classic common-dialog HWND is present even when the
+            # UI Automation tree is unavailable on a hosted desktop.
+            import win32con, win32gui
+            desktop=Desktop(backend='win32')
+            dialog=desktop.window(process=process.pid,class_name='#32770',
+                                  title='Save Teacher Hub export')
+            dialog.wait('visible enabled',timeout=25)
+            hwnd=dialog.handle
+            controls=[]
+            def collect(child,_):
+                if win32gui.IsWindowVisible(child):
+                    controls.append((child,win32gui.GetClassName(child),win32gui.GetDlgCtrlID(child)))
+                return True
+            for _ in range(50):
+                controls.clear()
+                win32gui.EnumChildWindows(hwnd,collect,None)
+                edits=[h for h,kind,i in controls if kind=='Edit' and i in (1001,1152)]
+                if len(edits)==1:
+                    break
+                time.sleep(.1)
+            assert len(edits)==1,[(kind,i) for _,kind,i in controls]
+            win32gui.SendMessage(edits[0],win32con.WM_SETTEXT,0,str(target))
+            # GetWindowText cannot reliably read another process’s edit control.
+            # Verify the resulting file instead.
+            win32gui.PostMessage(hwnd,win32con.WM_COMMAND,win32con.IDOK,0)
             for _ in range(100):
                 if target.exists() and target.stat().st_size>0:
                     break
