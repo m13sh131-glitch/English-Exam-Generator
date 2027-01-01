@@ -513,3 +513,15 @@ Tests · Full regression passed at 1cdcbe6 including 39 Node tests, both live tr
 Remaining work and limitations · Native Save fixture fixed on hosted Windows. No actual printer or device test. Installer download from GitHub is restricted in the shell. The local build is separately verified. Physical, educator and model validation remain.
 
 Next step · Write the final reports and Arabic help, check every local link and package the reviewed sources and evidence. Update draft #2.
+
+### Protect open editors from writing through an interrupted workspace restore
+
+Latest engineering commit `09218bf06a98` · 02a, 02b, 20, 25. Reproduced a gradebook write in a second offline tab while rollback was interrupted. Check pending recovery in four legacy writers and before and after workspace reads. Revalidate the baseline after setting the marker.
+
+Modified files · .github/workflows/test.yml app.js docs/V8-TRACEABILITY.md shared/storage.js shared/vault.js student-sw.js teacher/arabic.js tests/restore_guard.py tests/v8.mjs and this log.
+
+Tests · Before fix tests/restore_guard.py reproduced a changed gradebook. After fix the two-tab test passed including draft retry. 17 targeted Node tests, integration and tests/recovery.py including 12,643,084 bytes passed.
+
+Remaining work and limitations · The marker protects cooperating current writers. Web Storage has no atomic compare-and-swap with IndexedDB. Old clients, process failure and simultaneously issued operations need further checks.
+
+Next step · Repeat full regression and the Windows runner at this checkpoint, then publish verification to draft #2 and assemble archives locally.
