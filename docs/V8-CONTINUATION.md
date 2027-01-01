@@ -630,3 +630,15 @@ Tests · 17 V8 tests, studio.py with local OCR and PNG-bearing Word and PDF fixt
 Remaining work and limitations · Complex nested tables, vectors, unusual color spaces and ambiguous page layouts need manual review.
 
 Next step · Restore live sessions after host restart behind their teacher capabilities.
+
+### Lock restored classrooms to returning teachers and support managed TLS
+
+Latest engineering commit `ce797ce073c4` · B09, B16. Optional private atomic room snapshots, expiry and deletion, original seat recovery and server-side duplicate protection, optional HTTPS and WSS.
+
+Modified files · docs/SECURITY.md docs/V8-TRACEABILITY.md live/host.mjs live/student.js tests/live.mjs and this log.
+
+Tests · Six live tests passed including two rooms, restart, expiry, 60 student readers and invalid messages.
+
+Remaining work and limitations · No managed school certificate or physical classroom. Snapshot is private plaintext and depends on tab capabilities.
+
+Next step · Connect fresh revision selection, reduce repeated validation and enable a local general speech decoder.
