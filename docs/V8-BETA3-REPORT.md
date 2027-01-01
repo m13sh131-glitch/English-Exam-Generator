@@ -1,0 +1,69 @@
+# English Teacher Hub 8.0.0-beta.3 review
+
+**Decision · Keep [PR #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2) in draft.** This is a working review build. Several requirements are incomplete. Do not use it for high-stakes assessments or treat the sample results as field validation.
+
+The [requirement matrix](V8-TRACEABILITY.md) is the itemized part of this report. It maps all 30 sections and the inherited V8 scope to source files, checks, limitations and remaining work. The [continuation log](V8-CONTINUATION.md) lists tested commits and modified files. See the [remaining roadmap](ROADMAP.md) for the next engineering and external checks.
+
+## Recovery and scope
+
+Development continued on `feature/v8-intelligent-education` from the verified beta.2 head `49b1c1f`. At the later interruption the recoverable local and GitHub checkpoint was `d15e237`. There was no independent copy of unsaved session changes. The attached 30-section brief, existing reports, Git history and continuation log supplied the working context. The earlier beta.2 PR description was superseded. No outstanding discussion or review comments were visible at inspection.
+
+The last product change is [09218bf](https://github.com/m13sh131-glitch/English-Exam-Generator/commit/09218bf06a98), recorded at `ee3ad2c`. [69ca01c](https://github.com/m13sh131-glitch/English-Exam-Generator/commit/69ca01cdee9e) adds a renderer-termination fixture and another storage interleaving test. Later changes are verification and documentation. Main was `e63f151` at review. No merge, release, Pages change, billing, additional purchase, paid service, large model download or native Apple project was initiated.
+
+## Review downloads
+
+The following files are in `/workspace/English-Exam-Generator/artifacts/` in the active review workspace. These are private workspace outputs, excluded from Git. No release has been published.
+
+| File | Purpose |
+|---|---|
+| `English-Teacher-Hub-Setup-8.0.0-beta.3.exe` | Unsigned x64 NSIS installer, local Linux cross-build |
+| `English-Teacher-Hub-8.0.0-beta.3-web.zip` | Static offline-capable app, 78 files. Serve on loopback before taking offline |
+| `English-Teacher-Hub-8.0.0-beta.3-desktop-source.zip` | Staged Electron project and build locks, 84 files |
+| `English-Teacher-Hub-8.0.0-beta.3-source.zip` | Full tracked tree at the final checkpoint, excluding Git metadata and generated binaries |
+| `English-Teacher-Hub-8.0.0-beta.3-evidence.zip` | Test logs, hosted evidence, reports, performance data, bank review queue, npm audits and CycloneDX inventories |
+| `SHA256SUMS-beta.3.txt` | SHA-256 digests of those five files. Run `sha256sum -c SHA256SUMS-beta.3.txt` in that folder |
+
+The [web and staged desktop Actions bundle](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53125684415/artifacts/18395757694) and the Windows bundle below are temporary PR review artifacts. Both workflows use three-day retention.
+
+The [native Windows Actions archive](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53125216731/artifacts/18396670248) contains the **actual runner-tested executable**. It has three-day retention and may require GitHub sign-in. The native EXE digest recorded by the runner is `cf0f5231a3ff86c94a4796c037245e207ec54d9984b53d5b855051ac3b149275`. The ZIP digest from the Actions API is `fcac91b1b6faac01155cc636b4bf7256bf5ba0be20e5f5ecb7e2de88dd888bdc`. Direct artifact download into this shell was restricted. The local EXE digest is `9aedc8c5ee043590065607d7f4ac8653005c56f208a6e37cebee564b7feafd72`. The builds have different packaging environments and bytes. Both are unsigned. SmartScreen may warn or block installation. Check the hash for the correct build and follow [installation guidance](INSTALL.md). A hash alone cannot authenticate the publisher.
+
+## Results by workflow
+
+| IDs | Available for review | Important boundary |
+|---|---|---|
+| 02 | Five retained document states, revision-checked IndexedDB writes and deletes, recovery journal, backup inspection and compatible segmented archives. Default aggregate limit 96 MB, adjustable from 16 to 128 MB | Legacy Web Storage and IndexedDB have no shared transaction. Individual record and device quotas remain. Keep an external backup |
+| 03–05 | Rule-based exam reports, skills and objectives, teacher review, specification totals, marks, seeded A–D permutations and half credit. Separate guided composition, matching, short answer and true/false papers with private marking guides | Same items shuffled. No psychometric equivalence, independent quota optimization or automatic writing grades. The [bank audit](BANK-AUDIT.md) flags 1,661 of 8,090 assignments for inspection. Zero formal approvals recorded. The 400 meaningful reviewed items per grade goal is unmet |
+| 06 | Up to 100 responses on one to three identified sheets, external keys with two to five choices, capture, import, registration, correction, teacher confirmation and weighted gradebook export | Incomplete page sets stay in memory. No field accuracy claim. Follow the [paper trial procedure](OMR-PHYSICAL.md) |
+| 07–08 | Measured student and teacher editions, HTML, print, visual PDF with search text, editable Word, columns, bilingual content, saved projects, zoom, reusable templates and free-position writing pages | The PDF uses shaped page images with an invisible word layer. Selection order varies and semantic tags are absent. Word can reflow. Free-position objects are confined to extra pages. Check overlaps |
+| 09 | Local PDF, DOCX, text, Markdown, image and scanned PDF selection, previews, bilingual OCR, confidence flags and source-linked editable drafts | Complex reading order, embedded image extraction and irregular tables remain incomplete. Human source verification required |
+| 10–11 | Eight in-memory rooms, teacher capabilities, timers, teams, authenticated seats, QR joining, socket updates and HTTP fallback. Class codes, reusable rosters, history, missing submissions, reports and CSV/XLSX | Trusted private LAN only. Restarting Node loses rooms. File codes do not prove identity. Roster copies are snapshots. Remediation reuses weak choice items |
+| 12–15 | 100 activity configurations, teacher-created games, local practice progress, uppercase and lowercase tracing, five connected Arabic examples, replay and undo. 31 local resource sets, editable transcripts, local speech practice and expanded Arabic help | Mode names overstate independent mechanics. Speech vocabulary covers 20 English words. No pronunciation or handwriting recognition claim. English remains in some messages and reports. See [Arabic guide](GUIDE-AR.md) |
+| 16–18 | Opt-in model adapter with bounded streams, cancellation and deterministic alternatives. Six documented extension interfaces, keyboard search, favorites and a fictional 14-code sample class | Real Ollama inference was unavailable. Extensions use trusted source or validated data. Broader onboarding and independent conformance fixtures remain |
+| 19–25 | Bilingual layout and accessibility checks, native Windows automation, icon and menu changes, offline upgrade tests, performance comparison and security review | Hosted and headless checks exclude real printers, classroom hardware, assistive technology, voice packs and independent educational review |
+| 01, 26–30 | Incremental commits and paired checkpoints, regression logs, review artifacts, dependency inventory and owner-controlled draft | Further work is recorded explicitly. No production rollout |
+
+## Verification evidence
+
+**Local full regression.** Linux, Node 24.22.3, Python 3.12.14, Chromium 156.0.8078.79. See the [captured output](evidence/beta.3/regression.txt) and [reproduction steps](INSTALL.md). The Python CLI produced 12 balanced answers. All 39 Node tests passed. Integration included file exchange, 40 JPEG marks, duplicate rejection, parsed PDF text and a reopened two-sheet workbook. Asset and catalog regeneration produced no tracked drift. PDF.js printed legacy-build and standard-font warnings. The extraction checks passed.
+
+- A same-origin V7 upgrade preserved an illustrated exam, game, graded task and practice history byte for byte through offline restore. A 12,643,084-byte archive restored 150 plans and 30 resources. Tests rejected damage, interrupted rollback and stale edits. A previously reproducible competing gradebook save now pauses while recovery is pending and allows retry with the original draft.
+- A real [Chromium renderer termination](evidence/beta.3/renderer.txt) occurred between legacy writes and the IndexedDB commit. The fixture inspected the partial data before restarting the browser offline with the same isolated profile. The prior planner and legacy state returned. Browser shutdown for restart was orderly. Loss of power, device failure and older concurrently running clients are separate risks.
+- PyMuPDF and python-docx checked page geometry, content, searchable terms, pictures, tables and separation of marking guides. The written paper fixture compared the spatial distribution of ink between printed HTML and direct PDF. Student and teacher cosine similarities were 0.998 and 0.999. Blank and shifted controls were rejected. This coarse comparison cannot establish native Word fidelity.
+- All 1,166 pictures decoded and 100 activity configurations completed and restarted. The offline ZIP worked below a project subpath. Both classroom transports passed two-browser join, answer, reload, reveal, CSV and close. Additional checks covered roster isolation, camera cleanup, denied permissions, tracing and template restore.
+
+**Synthetic tests and actual engines.** The [scanner study](OMR-STUDY.md) generated 1,000 Grid 2 sheets at 540 × 760. It recorded 37,000 correct singles, 3,000 deliberately ambiguous or blank rows deferred, zero false accepts, zero rejected sheets and zero uncertain clear singles. Grid 3 separately passed 100 answers, shuffled page order, duplicates and code mismatch. Camera inputs were simulated. Tesseract 5.5 read English and Arabic in a generated image. FFmpeg 7.1.5 with PocketSphinx recognized four English color words from synthesized speech. The microphone was simulated. AI tests exercised controlled model responses, refusal and unavailable service behavior. No installed compatible Ollama model was available.
+
+**Hosted and native checks.** [Windows 53125216731](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53125216731) installed V7, saved an exam, upgraded, reopened offline, compared data and the installed application archive, exported and parsed a DOCX through the actual Save dialog, uninstalled and retained the isolated profile. Edge 159 passed selected offline, keyboard and RTL flows. Earlier failures involved dialog automation and the test destination. The fixture now uses the owned Save dialog and the actual default download directory. The Linux cross-build passed PE, icon, checksum, nested archive and byte-level ASAR checks. No physical Windows computer or printer was tested by a person.
+
+[Linux PR checks](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53125221044) passed at the product checkpoint. [The expanded CI suite](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53125684415) also passed at 57b6208, including the crash, cold restart and competing gradebook write. [Firefox 153 and WebKit 26.5](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53122495355) passed selected offline, demo, keyboard and RTL checks on an earlier beta.3 revision with the origin stopped. These were Playwright builds. The complete suite ran in Chromium. See [selected runner output](evidence/beta.3/hosted.txt).
+
+## Security, privacy, access and performance
+
+- [Security review and reporting](../SECURITY.md) covers text rendering, document and archive handling, local services, desktop boundaries and classroom exposure. [License and SBOM scope](LICENSES.md) records two clean npm advisory reports, 21 and 266 CycloneDX components and four deprecated desktop dependencies. Vendored and external software are outside the npm results.
+- [Privacy and deletion](PRIVACY.md) covers keys, journal data, retained revisions, class codes, optional speech and OCR, downloads, retention and local models. Use private profiles, pseudonyms and trusted isolated networks. There is no mandatory telemetry. Exports and live traffic are unencrypted.
+- [Accessibility review](ACCESSIBILITY.md) records zero reported axe violations in ten sampled bilingual states and keyboard, focus and width checks. WCAG conformance, screen-reader operation and physical device usability are unverified.
+- [Performance comparison](PERFORMANCE.md) gives both Git revisions, five alternating pairs, quartiles and budgets for each series. Filtering changed from 39.7 to 18.3 ms and full-size scanner processing from 146.9 to 87.4 ms. Library load was 715.9 vs 730.7 ms, generation 46.4 vs 75.9 ms and designed PDF 257.3 vs 339.9 ms. All paired medians stayed within local thresholds. The final separate 60-reader loopback socket test measured median 10.62 ms, p95 11.03 ms, 19,800 JSON bytes and 87,420,928 bytes process RSS. These observations do not establish physical classroom capacity.
+
+## Next engineering checkpoint
+
+Add a simultaneous two-writer gradebook test in `tests/restore_guard.py` that starts with the same baseline in two tabs and submits distinct codes. Require either two retained submissions or one explicit conflict with retriable draft data. Serialize cooperating writers in `app.js` and `shared/storage.js`, retaining the legacy keys and the current recovery tests. Continue the open items in [the roadmap](ROADMAP.md). No educator, physical device or real model sign-off has been obtained.

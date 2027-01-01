@@ -1,5 +1,16 @@
 # Changes
 
+## 8.0.0-beta.3 · Draft for owner review
+
+- Added IndexedDB revision checks, recovery history, a restore journal, current-tab save guards and segmented backups. The same-origin V7 migration, quota rollback, interleaved gradebook edit and offline renderer recovery have automated coverage.
+- Added exam validation reports, editable specifications, weighted marks and half credit. Written papers now support guided composition, matching, short answers and statements with a separate teacher guide.
+- Extended the paper scanner to 100 questions across numbered pages. Reviewed results feed class-scoped histories, roster copies and exports. Paper accuracy needs field trials.
+- Added searchable designed PDFs, preview zoom and movable objects on extra writing pages. Accessible editable alternatives remain important.
+- Added bilingual OCR with confidence warnings, eight separate live rooms with authenticated control keys and WebSocket fallback, local speech transcription for a small English vocabulary, more tracing practice and 31 sample resources.
+- Added Arabic interface and help coverage, a fictional sample class, tool favorites, an indexed bank, an original Windows icon and bilingual native menus. Native installer testing runs on isolated public Windows runners.
+
+See [the verification report](docs/V8-BETA3-REPORT.md), [the open work](docs/ROADMAP.md) and [the requirement matrix](docs/V8-TRACEABILITY.md). This is an unsigned review build. Nothing has been published or deployed.
+
 ## 8.0.0-beta.2 · Draft for owner review
 
 - Applied designs share measured pages across Studio, HTML, print, visual PDF and editable DOCX. Word may repaginate.

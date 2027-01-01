@@ -14,3 +14,11 @@ Use private vulnerability reporting on GitHub if available. Otherwise ask the ow
 | Offline cache and build pipeline | Versioned, scope-specific, allowlisted cache. No POST or student content caching. Pull requests receive read-only repository permissions. Manual unsigned packaging uses pinned npm locks and no publish target. | Static hosts see requests. An unrelated project on the same origin can share storage. Inspect permissions, dependency changes, third-party notices and artifacts before release. |
 
 See [privacy and deletion](docs/PRIVACY.md), [local hosting](docs/CLASSROOM.md) and [optional models](docs/LOCAL-AI.md). No independent penetration test, formal security certification or validated child identity boundary is claimed.
+
+## Beta.3 review outcome
+
+Separate controller and seat secrets scope live actions to a room. WebSocket subscriptions expose student state only. Keep loopback creation on a trusted teacher account. Other users of that account can create rooms. Neither the local LAN nor exported grades are encrypted by this app. Use isolated networks, short-lived sessions and private storage. The written-paper rubric, local transcript and scoring files are teacher material.
+
+Host services are disabled by default. OCR and speech invoke fixed local programs with size and time bounds. Do not run an untrusted executable, install unaudited model packages or supply personal material to a local model. Review all derived questions. A backup digest detects damage but cannot prove the identity of the sender. Retain separate copies and never open an unfamiliar HTML export in a privileged context.
+
+The [audit](docs/LICENSES.md) lists deprecated build dependencies and inventory scope. Both npm advisory checks were clean for the tested locks. Outstanding risks include platform decoder exposure, resource pressure before cancellation, cleartext LAN communication, shared-origin access, simultaneous legacy writes, unsigned installer provenance and limited device testing. See [the review report](docs/V8-BETA3-REPORT.md) for evidence and exclusions.

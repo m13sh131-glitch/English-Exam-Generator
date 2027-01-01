@@ -1,0 +1,158 @@
+Exam and answer key generated successfully.
+Python CLI and balanced answer check passed
+
+added 11 packages in 10s
+
+> english-teacher-hub@8.0.0-beta.3 test
+> node --test tests.mjs tests/core.mjs tests/v8.mjs tests/scanner.mjs tests/live.mjs
+
+✔ all grades have at least 400 valid items (13.997997ms)
+✔ unique IDs (1.853104ms)
+✔ ordered answers (27.002971ms)
+✔ balanced answers (29.601969ms)
+✔ invalid counts rejected (0.624319ms)
+✔ manifest gives every picture a unique label, geometry, source and license (20.119222ms)
+✔ illustrated items and shuffling retain the pictured answer or missing letter (175.276289ms)
+✔ distinct game objectives, bilingual instructions, valid levels and solutions (9.741358ms)
+✔ progress unlocks, adapts and keeps cumulative evidence (0.278217ms)
+✔ packages reject unsafe inputs and duplicate keys (12.412383ms)
+✔ Windows workflow stages all local resources and disables privileged desktop access (29.701732ms)
+✔ register the entire tracing alphabet and check computed arithmetic and time keys (1.501075ms)
+✔ desktop save dialog accepts local exports and focuses the existing profile (2.304281ms)
+✔ Windows installer uses the original icon with a full resolution set (3.860126ms)
+✔ lobby, team grading, answers, expiry and reconnect (38.214124ms)
+✔ local transport requires same origin, bounded requests and limits bursts (158.367418ms)
+✔ 60 waiting seats receive a round, immediate answers and close without leaking keys (44.4308ms)
+✔ separate teacher capabilities, student scopes, weighted results and expiry (85.18605ms)
+{"medianMs":10.616544999999974,"p95Ms":11.027016000000003,"jsonBytes":19800,"rssBytes":87420928}
+✔ 60 loopback WebSocket readers, no early keys, bad actions closed and HTTP fallback (139.371664ms)
+✔ synthetic registration, mark rejection and ID mismatch (1303.865374ms)
+✔ external paper grids bind the number of choices, rows and second ID band (1024.17153ms)
+✔ Grid 3 encodes page, activity, form, choice count and total for long exams (614.155369ms)
+✔ snapshots keep independent revisions and reject damage and prototype fields (15.953771ms)
+✔ 100 blueprint sizes produce reproducible aligned keys, exposure and balance (100.728804ms)
+✔ source ranges, quality flags and traceability (3.51321ms)
+✔ analytics handles blanks, variability and small samples (1.323562ms)
+✔ loopback prompt contract limits and model response validation (1.568725ms)
+✔ gradebook round-trip preserves frozen items and rejects bad submissions (23.901978ms)
+✔ private rosters match case-insensitively and survive a gradebook restore (3.486591ms)
+✔ vocabulary model contracts and grapheme-safe tiles (17.523726ms)
+✔ each bundled resource validates, round-trips and carries reuse information (33.391455ms)
+✔ stale, malformed and quota-blocked libraries keep the last good data (1.30018ms)
+✔ review flags similar stems, ambiguous alternatives, spelling, age and inconsistent answers (3.623308ms)
+✔ weighted forms, manual half marks, limits and corrected discrimination (4.292169ms)
+✔ OCR separates lines, flags uncertain words and rejects unsafe raster sizes (0.70981ms)
+✔ fixed Arabic control inventory and volatile demonstration records (5.005229ms)
+✔ worksheet geometry and content are validated before drawing (2.451053ms)
+✔ group reports pool submitted marks and keep unrelated students separate (0.884945ms)
+✔ teacher marked responses require a key, distinct pairs and all credits (3.089391ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5364.681567
+
+> english-teacher-hub@8.0.0-beta.3 integration
+> node integration.mjs
+
+Warning: Please use the `legacy` build in Node.js environments.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Task round trip, 40 JPEG marks, duplicate rejection, workbook export, PDF extraction passed
+Workbook reopened, 3 and 41 rows
+
+> english-teacher-hub@8.0.0-beta.3 package
+> npm run desktop && python scripts/package.py
+
+
+> english-teacher-hub@8.0.0-beta.3 desktop
+> node scripts/desktop.mjs
+
+Desktop resources staged
+artifacts/English-Teacher-Hub-8.0.0-beta.3-web.zip 78 files 1571358 bytes
+artifacts/English-Teacher-Hub-8.0.0-beta.3-desktop-source.zip 84 files 1637718 bytes
+
+> english-teacher-hub@8.0.0-beta.3 assets
+> node scripts/assets.mjs && node scripts/shelves.mjs
+
+1166 illustrations 1166 labels
+
+> english-teacher-hub@8.0.0-beta.3 catalog
+> node scripts/catalog.mjs
+
+Build and catalog complete
+found 0 vulnerabilities
+found 0 vulnerabilities
+
+> english-teacher-hub@8.0.0-beta.3 e2e
+> python tests/browser.py
+
+1166 local pictures decoded
+Browser exports, media, classroom, creator and source review passed
+100 activity completions and restarts passed
+RTL, axe checks, touch tracing, report and reset passed
+Screen-width sweep, offline modes, persistence and network boundaries passed
+DOCX, PDF, Markdown, versions and paginated print passed
+Planner, review pack, restore and optional engine failure passed
+Simulated vocabulary review, answer tiles, undo and local dictation fallback passed
+Catalog, duplicate rejection, HTML reveal, PPTX and deck reinstall passed
+Two-browser live join, submit, reload, reveal, CSV and closure passed
+Two-browser live join, submit, reload, reveal, CSV and closure passed
+External Grid 2, synthetic camera, capture and navigation cleanup, permission refusal and late grant passed
+Offline tabs blocked stale exam and game saves and deletes without losing the editable draft
+Private workspace restore, tamper rejection, quota rollback and unrelated-key retention passed
+Teacher RTL switching, offline persistence, mixed content, search, child return and 15 layouts passed
+Scoped migration, offline scanner worker, review gate, filters, CSV, targeted revision and responsive routes passed
+Web ZIP passed offline routes and designer recovery entry under a Pages subpath
+Created a V7 illustrated exam, saved game, graded task and practice history
+Same-origin upgrade retained four legacy stores and the student task
+Offline workspace recovery retained all four original values byte for byte
+Library []
+Exam Studio []
+Backups []
+Resources []
+156.0.8078.79 [[689.2000000029802, 128640, 2820798], [624.2999999970198, 128640, 2820798], [450.8999999985099, 128640, 2820798], [412.59999999403954, 128640, 2820814], [1396.6000000014901, 128640, 2820798], [1660, 128640, 2820754], [592.6999999955297, 128640, 2820798]] [624.2999999970198, 128640, 2820798]
+Running assessment
+Exam validation, specification mismatch, weighted forms, teacher-only credit and CSV passed
+Running multipage
+100 answers, weighted form B, out-of-order pages, duplicate and code mismatch rejection passed
+Running recovery
+Independent offline Planner tabs preserved the newer week and unsaved text
+Revision guards, previous version and startup rollback after simulated interruption passed
+Large segmented backup bytes, save ms, restore ms and record counts [12643084, 637.7999999970198, 634.6000000014901, 150, 30]
+Running restore_guard
+Interrupted restore blocked four legacy writers and a partial snapshot. Recovery and draft retry passed.
+Interleaved gradebook change at marker publication preserved the competing row and cleared the marker.
+Running bilingual
+Welcome to school
+مرحبا بكم في المدرسة Image · OCR 95 / 100 · Review before use
+Running speech
+Browser PCM and local ASR, milliseconds [['red blue green yellow', 822.1000000014901], ['red blue green yellow', 431.1000000014901], ['red blue green yellow', 310.29999999701977]]
+Mock capture, actual ASR red blue green yellow
+Running groups
+Two classes, three activities, scoped histories, private roster reuse, missing work, CSV, deletion and backup passed
+Running sheets
+Grid drag, bounds, layers, page copies, undo, templates, restore and 3 independent student exports passed
+Running tracing
+26 lowercase, 5 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed
+Running portability
+chromium 156.0.8078.79 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
+Running written
+student page 1 · print versus PDF layout 0.998, ink ratio 1.031
+teacher page 1 · print versus PDF layout 0.999, ink ratio 1.028
+Written responses, two editions across HTML, DOCX, PDF, half marks, restore and analytics passed
+Running accessibility
+en Library []
+en Exam Studio []
+en Backups []
+en Resources []
+en Classroom []
+ar Library []
+ar Exam Studio []
+ar Backups []
+ar Resources []
+ar Classroom []
+FULL-REGRESSION-PASSED

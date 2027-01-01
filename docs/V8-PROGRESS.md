@@ -1,5 +1,7 @@
 # V8 beta implementation log
 
+For the current review see [beta.3 results](V8-BETA3-REPORT.md), [requirement status](V8-TRACEABILITY.md) and the latest [checkpoint](V8-CONTINUATION.md). Earlier entries below describe the environment available at the time.
+
 ## 1 · Baseline and data layer
 
 The public repository's default branch and local origin/main were e63f151, the merge of #1 (V7). No open PRs at inspection. The GitHub API reported Pages built from main at / with HTTPS enforcement and one published release v5.1.0-beta.1. The V7 push workflow checked only Python. The other workflow is a manual Windows installer. This branch does not deploy.
@@ -66,3 +68,20 @@ All 28 Node tests, integration, Python CLI, independent workbook reading, browse
 ### Recovery and write ordering
 
 The V7 fixture, stale exam and game protections and Planner ordering fixes are on the feature branch. The final suite reran the V7 upgrade with the newly packaged web archive. The new unsigned installer and both ZIP digests are in the [beta.2 report](V8-BETA2-REPORT.md). Draft #2 links the evidence. The next work is tracked in the [continuation log](V8-CONTINUATION.md).
+
+
+## Beta.3 review
+
+Resumed on the existing draft from the verified beta.2 head 49b1c1f. Beta.3 work was recovered again at d15e237. The original feature branch and app identity remain in use. See the paired checkpoints for all files and tests.
+
+| Area | Tested implementation commits |
+|---|---|
+| Workspace history, segmented restore and concurrent writes | 2bb34ec, 09218bf, 69ca01c |
+| Blueprint, written assessments and class-scoped progress | b68c70e, bb15ae5, 0fafc58 |
+| Paged OMR, lower-resolution registration maps and full-resolution grading | 10ec294, ccee871 |
+| PDF text, keyboard zoom and writing objects | ae27bc8, 31f5018 |
+| OCR, activities, resources, speech, sample data and room isolation | 79a9cef, b2598fb, 9aefc56, d43a713, f033e10, 08ce483 |
+| Windows icon, hosted verification and offline browser checks | f39eddd, 97777a2, 89a8c22, 3f1f74f, 8d01f43, fc92322 |
+| Visual comparison, accessibility and service timings | dc5af21 |
+
+The bank audit counts assignments and flags candidates for inspection. It does not certify learning quality. Physical testing, independent review and further product changes are listed in the [roadmap](ROADMAP.md).

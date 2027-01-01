@@ -1,0 +1,131 @@
+{
+  "head": "4f9d0b4762a354f8082b240f78c2170807fb38b4",
+  "baseline": "49b1c1f18105bf3e9a2c705ebf14965dea6e8293",
+  "engine": "156.0.8078.79",
+  "rows": {
+    "beta.2": [
+      {
+        "Library": 1107.2,
+        "Subresources (KiB)": 112.39,
+        "Heap (MiB)": 2.7,
+        "Offline reload": 253.5,
+        "20 bank filters": 56,
+        "Generate 100": 81.9,
+        "Designed PDF": 401.9,
+        "Editable DOCX": 61.68,
+        "OMR sheet": 146.9,
+        "Open game": 36.1
+      },
+      {
+        "Library": 582.4,
+        "Subresources (KiB)": 112.39,
+        "Heap (MiB)": 2.69,
+        "Offline reload": 222.9,
+        "20 bank filters": 37.8,
+        "Generate 100": 66.7,
+        "Designed PDF": 257.3,
+        "Editable DOCX": 57.59,
+        "OMR sheet": 168,
+        "Open game": 34.5
+      },
+      {
+        "Library": 527.2,
+        "Subresources (KiB)": 112.39,
+        "Heap (MiB)": 2.69,
+        "Offline reload": 259.7,
+        "20 bank filters": 39.7,
+        "Generate 100": 43.8,
+        "Designed PDF": 309.22,
+        "Editable DOCX": 71.05,
+        "OMR sheet": 182.6,
+        "Open game": 21.4
+      },
+      {
+        "Library": 789.5,
+        "Subresources (KiB)": 112.39,
+        "Heap (MiB)": 2.69,
+        "Offline reload": 310.7,
+        "20 bank filters": 36.5,
+        "Generate 100": 45.8,
+        "Designed PDF": 227.06,
+        "Editable DOCX": 48.89,
+        "OMR sheet": 142.6,
+        "Open game": 27.9
+      },
+      {
+        "Library": 715.9,
+        "Subresources (KiB)": 112.39,
+        "Heap (MiB)": 2.69,
+        "Offline reload": 311.4,
+        "20 bank filters": 40.4,
+        "Generate 100": 46.4,
+        "Designed PDF": 201.27,
+        "Editable DOCX": 59.9,
+        "OMR sheet": 109,
+        "Open game": 42.3
+      }
+    ],
+    "beta.3": [
+      {
+        "Library": 669,
+        "Subresources (KiB)": 125.62,
+        "Heap (MiB)": 2.7,
+        "Offline reload": 217.1,
+        "20 bank filters": 18.9,
+        "Generate 100": 64.4,
+        "Designed PDF": 363.15,
+        "Editable DOCX": 58.5,
+        "OMR sheet": 75.9,
+        "Open game": 24.4
+      },
+      {
+        "Library": 730.7,
+        "Subresources (KiB)": 125.62,
+        "Heap (MiB)": 2.7,
+        "Offline reload": 281.7,
+        "20 bank filters": 14.6,
+        "Generate 100": 70.1,
+        "Designed PDF": 300.06,
+        "Editable DOCX": 51.08,
+        "OMR sheet": 71.8,
+        "Open game": 23.2
+      },
+      {
+        "Library": 929.2,
+        "Subresources (KiB)": 125.62,
+        "Heap (MiB)": 2.7,
+        "Offline reload": 215.3,
+        "20 bank filters": 18.3,
+        "Generate 100": 89,
+        "Designed PDF": 339.9,
+        "Editable DOCX": 59.0,
+        "OMR sheet": 120.2,
+        "Open game": 38.8
+      },
+      {
+        "Library": 752.6,
+        "Subresources (KiB)": 125.62,
+        "Heap (MiB)": 2.7,
+        "Offline reload": 184,
+        "20 bank filters": 22.8,
+        "Generate 100": 75.9,
+        "Designed PDF": 223.2,
+        "Editable DOCX": 61.29,
+        "OMR sheet": 87.4,
+        "Open game": 26.7
+      },
+      {
+        "Library": 582.7,
+        "Subresources (KiB)": 125.62,
+        "Heap (MiB)": 2.7,
+        "Offline reload": 319.5,
+        "20 bank filters": 16.2,
+        "Generate 100": 100.7,
+        "Designed PDF": 357.19,
+        "Editable DOCX": 50.13,
+        "OMR sheet": 89.1,
+        "Open game": 23.8
+      }
+    ]
+  }
+}

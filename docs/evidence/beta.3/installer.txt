@@ -1,0 +1,9 @@
+Verified x64 executable and packaged files. Installer checksum 9aedc8c5ee043590065607d7f4ac8653005c56f208a6e37cebee564b7feafd72  English-Teacher-Hub-Setup-8.0.0-beta.3.exe
+Everything is Ok
+Everything is Ok
+Installer ASAR matches source-verified ASAR.
+desktop-stage/dist/win-unpacked/English Teacher Hub.exe: PE32+ executable for MS Windows 10.00 (GUI), x86-64, 15 sections
+English-Teacher-Hub-Setup-8.0.0-beta.3.exe: OK
+English-Teacher-Hub-8.0.0-beta.3-desktop-source.zip: OK
+English-Teacher-Hub-8.0.0-beta.3-web.zip: OK
+English-Teacher-Hub-Setup-8.0.0-beta.3.exe: OK
