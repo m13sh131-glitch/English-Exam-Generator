@@ -618,3 +618,15 @@ Tests · node --test tests/scanner.mjs and multipage.py including reload passed.
 Remaining work and limitations · Tab close can remove drafts. Physical paper, camera and erased-ink accuracy unverified.
 
 Next step · Extract bounded PDF and DOCX image previews and preserve source references.
+
+### Extract bounded Word and PDF media with local attribution
+
+Latest engineering commit `78d7376ddd66` · B08. Limit internal raster previews to eight per import, validate expanded Word data and CRC, retain filenames, page or media identifiers and export small PNGs. Detect clear two-column reading order.
+
+Modified files · docs/V8-TRACEABILITY.md student-sw.js teacher/source.js tests/studio.py and this log.
+
+Tests · 17 V8 tests, studio.py with local OCR and PNG-bearing Word and PDF fixtures passed.
+
+Remaining work and limitations · Complex nested tables, vectors, unusual color spaces and ambiguous page layouts need manual review.
+
+Next step · Restore live sessions after host restart behind their teacher capabilities.
