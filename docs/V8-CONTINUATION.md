@@ -251,3 +251,19 @@ Tests · GitHub 53094867843 passed on 579dec2. Local full regression passed with
 Remaining work and limitations · Windows execution and upgrade, physical paper and cameras, classroom networking, real model and device voices, Arabic OCR and complete translation review remain open. Visual PDFs are rasterized, Word may reflow, private HTTP is unencrypted and workspace restoration cannot be crash-atomic across the two storage APIs. PDF.js still prints Node font and legacy build warnings. See docs/V8-BETA2-REPORT.md and docs/ROADMAP.md.
 
 Next step · Open two independent Planner tabs on the same origin. Save a synthetic week in both, reproduce a stale overwrite and add a revision comparison inside the shared/vault.js IndexedDB write transaction. Exercise save, delete, import and recovery in tests/offline.py before applying the pattern to other editors. Rebuild archives after changing app code.
+
+## 8.0.0-beta.3
+
+Resumed at 49b1c1f on the existing feature branch and draft #2. See [requirement status](V8-TRACEABILITY.md). Each paired checkpoint names the preceding tested commit. Only standard public repository runners and free local tools are in scope. Do not merge, change Pages or publish. Reproduce on Node 24 with a fresh browser profile.
+
+### Guard editor revisions and recover interrupted segmented workspace restores
+
+Latest engineering commit `2bb34ecc29c4` · 02 and 28. Reproduced a lost lesson on beta.2. Added revision-checked writes and deletes across five IndexedDB editors, five-entry history, a durable restore journal and segmented checksummed archives. Kept the version 8 reader. Added the baseline requirement matrix.
+
+Modified files · README.md desktop/package-lock.json desktop/package.json docs/INSTALL.md docs/V8-TRACEABILITY.md package-lock.json package.json shared/archive.js shared/vault.js student-sw.js teacher/arabic.js teacher/deck.js teacher/design.js teacher/planner.js teacher/resources.js teacher/start.js teacher/workspace.js tests/recovery.py and this log.
+
+Tests · 10 V8 tests, offline.py and recovery.py passed. The latter covered competing editors, delete and re-create, interrupted rollback on reload, tampered segments and restoring a 12,643,084-byte workspace containing 150 lessons and 30 resources.
+
+Remaining work and limitations · The interruption was simulated. No physical power-loss guarantee. Per-document limits and separate legacy storage remain. Current-only portable backup. See the matrix for outstanding work.
+
+Next step · Add evidence-backed exam quality diagnostics, a specification table and deterministic bank audit. Run the assessment and Studio tests.
