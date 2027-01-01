@@ -59,4 +59,25 @@ with sync_playwright() as w:
     expect(other.locator('#writtenEdition')).to_be_visible()
     expect(other.locator('#work')).to_contain_text('Retain my work')
     print('Interrupted restore blocked four legacy writers and a partial snapshot. Recovery and draft retry passed.')
+    # Inject a legacy client's update between the first baseline check and
+    # publication of the marker. The competing value must never be reverted.
+    assert owner.evaluate("""async()=>{
+      const v=await import('./shared/vault.js')
+      const before=await v.workspaceSnapshot(), after=structuredClone(before)
+      const newer=JSON.parse(before.local['eth.classes'])
+      newer[0].title='Competition draft'
+      const raw=JSON.stringify(newer)
+      after.local['eth.classes']=null
+      const set=Storage.prototype.setItem
+      Storage.prototype.setItem=function(k,value){
+        if(k===v.marker)set.call(this,'eth.classes',raw)
+        return set.call(this,k,value)
+      }
+      try{await v.replaceWorkspace(before,after);return false}
+      catch(error){
+        if(!error.message.includes('Workspace changed'))throw error
+        return !localStorage.getItem(v.marker) && localStorage['eth.classes']===raw
+      }finally{Storage.prototype.setItem=set}
+    }""")
+    print('Interleaved gradebook change at marker publication preserved the competing row and cleared the marker.')
     browser.close()
