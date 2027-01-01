@@ -54,9 +54,25 @@ def run_desktop(pw, folder, profile, expected=None):
             page.fill('#count','6')
             page.click('#build')
             page.wait_for_selector('.exam-paper')
-            target=profile.parent/'paper.pdf'
-            page.pdf(path=target, prefer_css_page_size=True)
-            assert target.read_bytes().startswith(b'%PDF') and target.stat().st_size>1500
+            # Electron does not expose Chrome's Page.printToPDF. Exercise the
+            # app exporter and the real Save dialog in this process instead.
+            from pywinauto import Desktop
+            from zipfile import ZipFile
+            target=profile.parent/'paper.docx'
+            page.click('#docx')
+            dialog=Desktop(backend='uia').window(process=process.pid,class_name='#32770')
+            dialog.wait('visible enabled',timeout=30)
+            name=dialog.child_window(auto_id='1001',control_type='Edit')
+            name.wait('visible enabled',timeout=15)
+            name.set_edit_text(str(target))
+            dialog.child_window(auto_id='1',control_type='Button').invoke()
+            for _ in range(100):
+                if target.exists() and target.stat().st_size>0:
+                    break
+                time.sleep(.2)
+            with ZipFile(target) as word:
+                assert word.testzip() is None
+                assert b'<w:document' in word.read('word/document.xml')
         page.close()
         process.wait(timeout=25)
         assert process.returncode==0
@@ -80,7 +96,7 @@ def main():
         install(new,directory)
         assert (directory/'resources/app.asar').read_bytes()==Path('desktop-stage/dist/win-unpacked/resources/app.asar').read_bytes()
         run_desktop(pw,directory,profile,saved)
-        print('Upgraded, started offline, retained V7 record and printed PDF via Chromium')
+        print('Upgraded, started offline, retained V7 record and saved and verified DOCX using the native dialog')
         uninstaller=next(directory.glob('Uninstall*.exe'))
         subprocess.run([str(uninstaller),'/S'],timeout=120,check=True)
         for _ in range(60):

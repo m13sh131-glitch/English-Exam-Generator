@@ -17,7 +17,9 @@ with sync_playwright() as w:
     p.click('#assessmentReview summary')
     assert len(json.loads(download('#qualityFile'))['byItem'])==4
     p.click('#blueprint')
+    expect(p.locator('#weight0')).to_be_visible()
     for el in p.locator('input[id^=weight]').all():el.fill('2')
+    expect(p.locator('#runningTotal')).to_have_text('4 questions · 8 marks')
     p.click('#prepare')
     expect(p.locator('#models')).to_contain_text('does not match')
     p.fill('#targetMarks','8')
