@@ -315,3 +315,15 @@ Tests · 13 V8 tests, browser bilingual fixture with a real local engine and 95 
 Remaining work and limitations · No OCR language data bundled. Scores cannot detect omissions. Complex columns, source media extraction and physical scans need more work.
 
 Next step · Expand original resource sets and round-trip validation across all twelve grades.
+
+### Add original grade 1–12 materials and document extension contracts
+
+Latest engineering commit `9aefc56ce46d` · 15, 17, 23 · 24 additional packages, now 30 collection entries plus The garden, with illustrated activities, two teacher guides, revision exercises, metadata and sharing guide.
+
+Modified files · assets/collection.js docs/EXTENSIONS.md docs/V8-TRACEABILITY.md student-sw.js tests/v8.mjs and this log.
+
+Tests · 13 V8 tests including every collection entry round-trip, grades, distinct titles and prompts, tampering and invalid licenses. Offline suite passed with filtered install, opening a game, RTL and recovery.
+
+Remaining work and limitations · Suggested grades require educator review. The open format supports data only. Other extension points require trusted, reviewed source changes.
+
+Next step · Brand the native Windows executable and installer, then validate using the standard public workflow and local archive checks.
