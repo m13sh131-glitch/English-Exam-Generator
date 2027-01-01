@@ -216,3 +216,13 @@ Checks · Both crash modes passed with an interrupted legacy value and marker on
 Open · The browser may flush the marker before other keys. Early crash runs observed both states. Hardware power loss and assistive technology trials remain open.
 
 Next · Build the new Windows installer, run the final suite and compare the new storage guard with beta.3.
+
+### B02, B16, B20 · Cover IndexedDB revision conflicts in the Node integration harness
+
+The data-URL Node harness failed to resolve relative dynamic imports in run 53196107775. Resolve local imports against the checkout and use a pinned, test-only IndexedDB implementation. Check rejection even with Web Locks absent and the stale value presented twice.
+
+Checks · npm run integration passed the additional conflict case plus scanning, workbook, duplicate and PDF checks. npm audit found zero known vulnerabilities.
+
+Open · The simulated Node adapter supplements real Chromium fixtures. No runtime libraries changed.
+
+Next · Finish cross-browser, installer, performance and regression verification and record results in both matrices.
