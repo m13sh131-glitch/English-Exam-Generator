@@ -690,3 +690,15 @@ Tests · Three phonics tests passed including all 140 dictionary renders and 28 
 Remaining work and limitations · Some words use symbolic illustrations and environments share components.
 
 Next step · Connect the map, responsive cards, guided sound player, microphone and progress store.
+
+### Launch a responsive Arabic adventure map with guided listening and local tracking
+
+Latest engineering commit `28cf3a75eafc` · P02, P05, P07–P13, P17, P23, P25. Both launch points, Noura owl, interactive pictures, seven shaped cards, per-code progress, configurable sequences, local guidance, comparison recordings and display preferences.
+
+Modified files · .github/workflows/test.yml docs/ARABIC-PHONICS-TRACEABILITY.md docs/screens/phonics-map.png docs/screens/phonics-phone.png docs/screens/phonics-pond.png kids/phonics-player.js kids/phonics.css kids/phonics.js kids/zone.js student-sw.js teacher/shell.js teacher/start.js tests/phonics.py and this log.
+
+Tests · Chromium phonics.py visited all worlds, decoded 418 clips, compared 84 durations, tested missing audio, denial, mock recording, deletion, offline playback and widths 320–1366. Inspected the map, pond and phone captures.
+
+Remaining work and limitations · Activity and teacher launchers await the two following modules. Audio is unverified and device checks are simulated.
+
+Next step · Implement twenty activities in kids/phonics-games.js then teacher tools in kids/phonics-teacher.js.
