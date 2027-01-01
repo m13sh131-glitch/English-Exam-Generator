@@ -76,6 +76,7 @@ jobs:
           python tests/multipage.py
           python tests/portability.py
           python tests/sheets.py
+          python tests/groups.py
           python tests/live.py
           python tests/offline.py
           python tests/archive.py

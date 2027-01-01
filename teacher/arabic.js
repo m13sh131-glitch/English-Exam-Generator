@@ -493,6 +493,13 @@ Rectangle|مستطيل
 Ellipse|شكل بيضاوي
 Table|جدول
 Picture|صورة
+Private class code|رمز الصف الخاص
+Reuse a class roster|استخدام قائمة صف سابقة
+Copy roster|نسخ القائمة
+Use the same class code on related activities. Leave it empty for legacy history. Save after copying.|استخدم رمز الصف نفسه للأنشطة المرتبطة. اتركه فارغًا للسجل السابق. احفظ بعد النسخ.
+Percentages use marks on submitted work. Missing activities are listed separately.|تُحسب النسب من درجات الأعمال المسلّمة فقط. تُعرض الأنشطة غير المسلّمة منفصلة.
+Download class progress|تنزيل تقدم الصف
+Delete code from this class|حذف الرمز من هذا الصف
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),

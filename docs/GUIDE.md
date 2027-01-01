@@ -80,3 +80,9 @@ The supplied practice vocabulary is limited to one through ten and black, blue, 
 Open Designer with an exam and expand **Extra writing pages** at the end of the inspector. Add a writing page, then choose an object type. Select a layer to edit its text or percentages, resize it or change its stacking order. The origin is the top left of the printable content between the header and footer. Drag to move with a 5% guide grid or use the numeric controls. The inspector rejects out-of-bounds coordinates. Check for intentional overlaps and shorten text if it cannot fit. Tables use a vertical bar between cells and a new line between rows. The limit is 12 pages with 20 objects each, subject to project size.
 
 Duplicate a page for another exercise. Undo and redo apply to the entire design. Save an editable project or template before distributing. Student HTML, browser print and designed PDF preserve object placement. The editable Word version follows reading order, represents shapes as symbols and can reflow. The answer key omits the writing pages.
+
+### Class progress and code privacy
+
+In Classroom open **Activity roster**. Enter a private class code and short student codes. Save the roster on each assignment. For later assignments copy the most recent roster for that class, inspect changes and save. Copies preserve enrollment as of that assignment. Class codes are case insensitive. Student task files exclude both the class code and the roster.
+
+Select a student for marks earned, marks possible, skills and missing assignments. Missing work is separate from submitted marks. The class CSV includes all codes. Activity history groups unassigned older activities together, so assign explicit class codes before comparing reused student identifiers. Deleting a code affects all activities in the named class, including earlier submissions. It leaves other classes, downloaded files and older backups alone.

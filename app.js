@@ -1,3 +1,4 @@
+import { groupCode, related } from './shared/progress.js'
 import { validationReport } from './teacher/quality.js'
 import { weight, totalMarks, result as scoreRow } from './shared/assessment.js'
 import { savedList } from './shared/storage.js'
@@ -1020,11 +1021,28 @@ function classroom() {
         '</p>'
       : button('send', 'Download student task') +
         '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p data-safety>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div>') +
-    '<details><summary>Activity roster</summary><p data-safety>Use private student codes only. Separate with spaces, commas or new lines. Students outside this list can still submit.</p><label>Expected codes<textarea id="roster" rows="5">' +
+    '<details><summary>Activity roster</summary><label>Private class code<input id="groupCode" maxlength="32" value="' +
+    e(c.group || '') +
+    '"></label><label>Reuse a class roster<select id="knownClasses"></select></label><button id="copyClass" disabled>Copy roster</button>' +
+    '<p data-safety>Use the same class code on related activities. Leave it empty for legacy history. Save after copying.</p><p data-safety>Use private student codes only. Separate with spaces, commas or new lines. Students outside this list can still submit.</p><label>Expected codes<textarea id="roster" rows="5">' +
     e((c.roster || []).join('\n')) +
-    '</textarea></label><button id="saveRoster">Save roster</button><div role="status" id="attendance"></div></details>' +
+    '</textarea></label><button id="saveRoster">Save roster</button><div role="status" id="attendance"></div><section id="groupProgress"></section></details>' +
     '<details><summary>Manage activity</summary><button id="deleteClass">Delete activity and results</button></details>'
   const report = $('attendance')
+  async function directory() {
+    if (!report.isConnected) return
+    const { groups } = await import('./teacher/groups.js')
+    if (!report.isConnected) return
+    groups($('work'), classes, c, (list) => {
+      writeClasses(list)
+      classes = list
+      active = classes.find((a) => a.id === c.id)
+      classroom()
+    })
+  }
+  directory().catch((error) => {
+    if (report.isConnected) report.textContent = error.message
+  })
   if (report.isConnected)
     import('./teacher/insights.js').then(({ rosterReport }) => (report.innerHTML = rosterReport(c)))
   run('saveRoster', async () => {
@@ -1036,9 +1054,13 @@ function classroom() {
         .value.split(/[\s,]+/)
         .filter(Boolean),
     )
-    writeClasses(classes.map((a) => (a === c ? { ...a, roster } : a)))
+    const group = groupCode($('groupCode').value.trim())
+    writeClasses(classes.map((a) => (a === c ? { ...a, roster, group } : a)))
+    c.group = group
+    $('groupCode').value = group
     c.roster = roster
     report.innerHTML = rosterReport(c) || 'Roster cleared.'
+    await directory()
   })
   if (!c.paperChoices) {
     $('link').value =
@@ -1062,6 +1084,7 @@ function classroom() {
       $('report').textContent = reports.join(' · ')
       const { rosterReport } = await import('./teacher/insights.js')
       report.innerHTML = rosterReport(c)
+      await directory()
     }
   }
   run('deleteClass', () => {
@@ -1327,7 +1350,7 @@ function analytics() {
     import('./teacher/insights.js')
       .then(({ insights }) => {
         if (!work.isConnected) return
-        insights(work, classes, c, (qs) => {
+        insights(work, related(classes, c), c, (qs) => {
           if (!confirm('Replace the current paper with these revision questions?')) return
           grade = qs[0].grade ?? grade
           items = qs

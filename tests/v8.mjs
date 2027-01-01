@@ -304,3 +304,40 @@ test('worksheet geometry and content are validated before drawing', () => {
   assert.throws(() => validateSheets({ sheets: [[]] }))
   assert.throws(() => validateSheets({ sheets: Array(13).fill([obj]) }))
 })
+
+import { progress, directory, removeStudent, groupCode } from '../shared/progress.js'
+test('group reports pool submitted marks and keep unrelated students separate', () => {
+  const item = {
+    question: 'Pick one',
+    skill: 'Counting',
+    options: ['1', '2', '3', '4'],
+    correct: '1',
+    marks: 3,
+  }
+  const activity = {
+    group: 'red',
+    roster: ['A', 'B'],
+    rows: [{ code: 'a', answers: [0] }],
+    title: 'Numbers',
+    items: [item],
+  }
+  const other = { ...activity, group: 'BLUE' }
+  const previous = {
+    ...activity,
+    group: 'RED',
+    items: [{ ...item, marks: 1 }],
+    title: 'Counting',
+    rows: [{ code: 'A', answers: [3], credit: [0.5] }],
+  }
+  const all = [activity, previous, other]
+  const [a, b] = progress(all, activity)
+  assert.deepEqual([a.earned, a.possible, a.submitted], [3.5, 4, 2])
+  assert.deepEqual(a.skills.get('Counting'), [3.5, 4])
+  assert.equal(b.possible, 0)
+  assert.deepEqual(b.missing, ['Numbers', 'Counting'])
+  assert.deepEqual([...directory(all).keys()], ['RED', 'BLUE'])
+  assert.equal(removeStudent(all, activity, 'a')[2], other)
+  assert.equal(activity.rows.length, 1)
+  assert.throws(() => groupCode('<script>'))
+  assert.throws(() => removeStudent(all, { group: '' }, 'a'))
+})

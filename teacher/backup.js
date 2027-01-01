@@ -1,3 +1,4 @@
+import { groupCode } from '../shared/progress.js'
 import { result as scoreRow } from '../shared/assessment.js'
 import { paperItems } from './omr.js'
 import { review, decodeImages, validText } from '../shared/packages.js'
@@ -25,7 +26,7 @@ export async function gradebook(record) {
     throw Error('Invalid gradebook.')
   const ids = new Set()
   const result = []
-  for (const { id, title, items, audio, rows, model, created, paperChoices, roster } of data.classes) {
+  for (const { id, title, items, audio, rows, model, created, paperChoices, roster, group } of data.classes) {
     if (
       typeof id !== 'string' ||
       !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ||
@@ -86,6 +87,7 @@ export async function gradebook(record) {
       audio,
       rows,
       paperChoices,
+      ...(group === undefined ? {} : { group: groupCode(group) }),
       roster: roster === undefined ? undefined : rosterCodes(roster),
       model: ['A', 'B', 'C', 'D'].includes(model) ? model : 'A',
       created: typeof created === 'string' ? created.slice(0, 24) : undefined,
