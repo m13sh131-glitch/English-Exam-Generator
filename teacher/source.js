@@ -1,5 +1,5 @@
-// Read only the main Word part, never resolve relationships or write archive paths.
-export async function wordXML(buffer, signal) {
+// Read only the main part and bounded internal raster media. Never resolve external links.
+export async function wordXML(buffer, signal, media) {
   const view = new DataView(buffer),
     bytes = new Uint8Array(buffer),
     u16 = (i) => view.getUint16(i, true),
@@ -8,6 +8,7 @@ export async function wordXML(buffer, signal) {
   while (end >= 0 && end >= bytes.length - 65557 && u32(end) !== 0x06054b50) end--
   if (end < 0 || end < bytes.length - 65557 || u16(end + 10) > 2048 || u32(end + 16) + u32(end + 12) !== end)
     throw Error('Invalid or oversized Word archive.')
+  const pictures = []
   let pos = u32(end + 16),
     part
   for (let i = 0; i < u16(end + 10); i++) {
@@ -16,48 +17,73 @@ export async function wordXML(buffer, signal) {
     if (name === 'word/document.xml') {
       if (part) throw Error('Ambiguous Word file.')
       part = pos
+    } else if (media && pictures.length < 8 && /^word\/media\/[\w.-]{1,100}\.(?:jpe?g|png)$/i.test(name)) {
+      pictures.push({ name, pos })
     }
     pos += 46 + u16(pos + 28) + u16(pos + 30) + u16(pos + 32)
   }
   if (part == null || pos !== end) throw Error('Missing Word document.')
-  const p = u32(part + 42),
-    packed = u32(part + 20),
-    size = u32(part + 24),
-    method = u16(part + 10)
-  const start = p + 30 + u16(p + 26) + u16(p + 28)
-  if (
-    u32(p) !== 0x04034b50 ||
-    start + packed > u32(end + 16) ||
-    size > 4_000_000 ||
-    u16(part + 8) & 1 ||
-    ![0, 8].includes(method)
-  )
-    throw Error('Unsupported or oversized Word document.')
-  let stream = new Blob([bytes.subarray(start, start + packed)]).stream()
-  if (method === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'))
-  const reader = stream.getReader(),
-    out = new Uint8Array(size)
-  let n = 0,
-    crc = -1
-  try {
-    while (true) {
-      signal?.throwIfAborted()
-      const { value, done } = await reader.read()
-      if (done) break
-      if (n + value.length > size) throw Error('Invalid expanded size.')
-      out.set(value, n)
-      n += value.length
-      for (const b of value) {
-        crc ^= b
-        for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0)
+  async function unpack(part) {
+    const p = u32(part + 42),
+      packed = u32(part + 20),
+      size = u32(part + 24),
+      method = u16(part + 10)
+    const start = p + 30 + u16(p + 26) + u16(p + 28)
+    if (
+      u32(p) !== 0x04034b50 ||
+      start + packed > u32(end + 16) ||
+      size > 4_000_000 ||
+      u16(part + 8) & 1 ||
+      ![0, 8].includes(method)
+    )
+      throw Error('Unsupported or oversized Word document.')
+    let stream = new Blob([bytes.subarray(start, start + packed)]).stream()
+    if (method === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'))
+    const reader = stream.getReader(),
+      out = new Uint8Array(size)
+    let n = 0,
+      crc = -1
+    try {
+      while (true) {
+        signal?.throwIfAborted()
+        const { value, done } = await reader.read()
+        if (done) break
+        if (n + value.length > size) throw Error('Invalid expanded size.')
+        out.set(value, n)
+        n += value.length
+        for (const b of value) {
+          crc ^= b
+          for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0)
+        }
       }
+    } finally {
+      await reader.cancel()
     }
-  } finally {
-    await reader.cancel()
+    if (n !== size || ~crc >>> 0 !== u32(part + 16)) throw Error('Damaged Word content.')
+    return out
   }
-  if (n !== size || ~crc >>> 0 !== u32(part + 16)) throw Error('Damaged Word content.')
-  const xml = new TextDecoder('utf-8', { fatal: true }).decode(out)
+  const xml = new TextDecoder('utf-8', { fatal: true }).decode(await unpack(part))
   if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw Error('Unsafe XML.')
+  let budget = 8000000
+  for (const { name, pos } of pictures) {
+    const size = u32(pos + 24)
+    if (size > budget || size > 4000000) continue
+    budget -= size
+    try {
+      const bytes = await unpack(pos)
+      const [w, h] = imageBounds(bytes)
+      if (w * h > 4000000) continue
+      const bitmap = await createImageBitmap(new Blob([bytes]))
+      try {
+        signal?.throwIfAborted()
+        media(bitmap, name)
+      } finally {
+        bitmap.close()
+      }
+    } catch {
+      signal?.throwIfAborted()
+    }
+  }
   return xml
 }
 function docxText(xml) {
@@ -139,7 +165,7 @@ export function imageBounds(bytes) {
   return [w, h]
 }
 
-function preview(panel, canvas, label) {
+function preview(panel, canvas, label, limit = 6) {
   const thumb = document.createElement('canvas')
   const ratio = Math.min(1, 320 / Math.max(canvas.width, canvas.height))
   thumb.width = Math.max(1, Math.round(canvas.width * ratio))
@@ -153,7 +179,7 @@ function preview(panel, canvas, label) {
   figure.append(thumb, caption)
   panel.append(figure)
   // Keep just the latest six previews, never all decoded full-size pages.
-  if (panel.childElementCount > 6) panel.firstElementChild.remove()
+  if (panel.childElementCount > limit) panel.firstElementChild.remove()
   return caption
 }
 async function recognize(canvas, language, signal, caption) {
@@ -190,10 +216,46 @@ async function scannedPage(page, language, signal, panel) {
     canvas.width = canvas.height = 0
   }
 }
-async function extract(file, pages, language, signal, progress, mode, missing, panel) {
+// Keep original order unless two non-overlapping, full-height text columns are evident.
+export function readingOrder(items, width) {
+  const runs = items.filter((r) => r.str?.trim())
+  if (runs.length < 6 || runs.length > 5000 || runs.some((r) => r.transform[1] || r.transform[2]))
+    return items
+  const left = runs.filter((r) => r.transform[4] + r.width <= width * 0.48)
+  const right = runs.filter((r) => r.transform[4] >= width * 0.52)
+  if (Math.min(left.length, right.length) < 3 || left.length + right.length !== runs.length) return items
+  const ys = (a) => a.map((r) => r.transform[5])
+  if (
+    Math.min(Math.max(...ys(left)), Math.max(...ys(right))) <=
+    Math.max(Math.min(...ys(left)), Math.min(...ys(right)))
+  )
+    return items
+  const columns = runs.filter((r) => r.dir === 'rtl').length > runs.length / 2 ? [right, left] : [left, right]
+  return columns.flatMap((a) =>
+    a
+      .sort((x, y) => y.transform[5] - x.transform[5])
+      .map((r, i) => ({ ...r, hasEOL: i === a.length - 1 || r.hasEOL })),
+  )
+}
+async function extract(file, pages, language, signal, progress, mode, missing, panel, gallery) {
+  const media = (bitmap, label) => {
+    if (gallery.childElementCount >= 8 || !bitmap?.width || bitmap.width * bitmap.height > 4000000) return
+    const caption = preview(
+      gallery,
+      bitmap,
+      file.name.slice(0, 120) + ' · ' + label + ' · Review rights before reuse',
+      8,
+    )
+    const canvas = caption.previousElementSibling
+    const link = document.createElement('a')
+    link.download = 'Source-' + gallery.childElementCount + '.png'
+    link.textContent = ' PNG'
+    link.href = canvas.toDataURL()
+    caption.append(link)
+  }
   if (!file || !file.size || file.size > 16_000_000) throw Error('Choose a file under 16 MB.')
   if (/\.(txt|md|markdown)$/i.test(file.name)) return file.slice(0, 260000).text()
-  if (/\.docx$/i.test(file.name)) return docxText(await wordXML(await file.arrayBuffer(), signal))
+  if (/\.docx$/i.test(file.name)) return docxText(await wordXML(await file.arrayBuffer(), signal, media))
   if (/\.(png|jpe?g)$/i.test(file.name)) {
     if (!approveOCR('Read this image with Tesseract on this computer?')) throw Error('OCR cancelled.')
     imageBounds(new Uint8Array(await file.slice(0, 1048576).arrayBuffer()))
@@ -230,7 +292,7 @@ async function extract(file, pages, language, signal, progress, mode, missing, p
         let content =
           mode === 'force'
             ? ''
-            : (await page.getTextContent()).items
+            : readingOrder((await page.getTextContent()).items, page.getViewport({ scale: 1 }).width)
                 .map((item) => (item.str || '') + (item.hasEOL ? '\n' : ' '))
                 .join('')
                 .trim()
@@ -258,6 +320,37 @@ async function extract(file, pages, language, signal, progress, mode, missing, p
             signal.throwIfAborted()
           }
         }
+        if (gallery.childElementCount < 8) {
+          try {
+            const { fnArray, argsArray } = await page.getOperatorList()
+            for (let k = 0; k < Math.min(50000, fnArray.length) && gallery.childElementCount < 8; k++) {
+              if (fnArray[k] !== pdf.OPS.paintImageXObject) continue
+              const id = argsArray[k][0]
+              const store = id.startsWith('g_') ? page.commonObjs : page.objs
+              if (!store.has(id)) continue
+              const img = store.get(id)
+              if (!img || img.width * img.height > 4000000) continue
+              const label = 'Page ' + i + ' · ' + id
+              if (img.bitmap) media(img.bitmap, label)
+              else if (img.data && [2, 3].includes(img.kind)) {
+                const canvas = document.createElement('canvas')
+                canvas.width = img.width
+                canvas.height = img.height
+                const ctx = canvas.getContext('2d')
+                const rgba = ctx.createImageData(img.width, img.height)
+                for (let j = 0, z = 0; j < rgba.data.length; j += 4) {
+                  for (let c = 0; c < 3; c++) rgba.data[j + c] = img.data[z++]
+                  rgba.data[j + 3] = img.kind === 3 ? img.data[z++] : 255
+                }
+                ctx.putImageData(rgba, 0, 0)
+                media(canvas, label)
+                canvas.width = 0
+              }
+            }
+          } catch {
+            signal.throwIfAborted()
+          }
+        }
         if (content) text += '# Page ' + i + label + '\n' + content + '\n\n'
         else missing.push(i)
       } finally {
@@ -280,6 +373,10 @@ export async function ingest(f, signal) {
     const missing = [],
       panel = $('sourcePreviews')
     panel.replaceChildren()
+    $('sourceMedia')?.remove()
+    const gallery = document.createElement('section')
+    gallery.id = 'sourceMedia'
+    panel.after(gallery)
     const text = await extract(
       f,
       $('pages').value,
@@ -289,6 +386,7 @@ export async function ingest(f, signal) {
       $('ocrMode').value,
       missing,
       panel,
+      gallery,
     )
     if (signal.aborted || !status.isConnected) return
     if (!text.trim()) throw Error('No readable text. Try local PDF OCR or paste the passage.')

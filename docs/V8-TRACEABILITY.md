@@ -126,3 +126,13 @@ Checks · node --test tests/scanner.mjs and multipage.py including reload passed
 Open · Tab close can remove drafts. Physical paper, camera and erased-ink accuracy unverified.
 
 Next · Extract bounded PDF and DOCX image previews and preserve source references.
+
+### B08 · Extract bounded Word and PDF media with local attribution
+
+Limit internal raster previews to eight per import, validate expanded Word data and CRC, retain filenames, page or media identifiers and export small PNGs. Detect clear two-column reading order.
+
+Checks · 17 V8 tests, studio.py with local OCR and PNG-bearing Word and PDF fixtures passed.
+
+Open · Complex nested tables, vectors, unusual color spaces and ambiguous page layouts need manual review.
+
+Next · Restore live sessions after host restart behind their teacher capabilities.

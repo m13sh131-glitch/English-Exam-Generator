@@ -39,17 +39,23 @@ with sync_playwright() as w:
  table=doc.add_table(rows=1,cols=2)
  table.cell(0,0).text='Word'
  table.cell(0,1).text='Meaning'
+ png=Path('icon192.png').read_bytes()
+ doc.add_picture(io.BytesIO(png))
  buf=io.BytesIO();doc.save(buf)
  upload('#doc','test.docx',buf.getvalue())
  wait("document.querySelector('#source').value.includes('Word | Meaning')")
+ assert 'word/media/' in p.inner_text('#sourceMedia')
+ assert p.locator('#sourceMedia a').get_attribute('href').startswith('data:image/png;')
  pdf=pymupdf.open()
  for text in ['First text','Flowers bring bees into gardens.','Students discover new plants near school.']:
   page=pdf.new_page();page.insert_text((30,55),text,fontsize=18)
+ pdf[1].insert_image(pymupdf.Rect(25,90,135,200),stream=png)
  p.fill('#pages','2-3')
  upload('#doc','lesson.pdf',pdf.tobytes())
  wait("document.querySelector('#source').value.includes('Page 3')")
  assert 'First text' not in p.input_value('#source')
  assert p.locator('#sourcePreviews canvas').count()==2
+ assert 'lesson.pdf · Page 2' in p.inner_text('#sourceMedia')
  if os.getenv('WITH_OCR'):
   pix=pdf[1].get_pixmap(matrix=pymupdf.Matrix(2,2))
   upload('#doc','page.png',pix.tobytes('png'))
