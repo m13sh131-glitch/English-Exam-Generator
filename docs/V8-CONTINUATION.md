@@ -327,3 +327,15 @@ Tests · 13 V8 tests including every collection entry round-trip, grades, distin
 Remaining work and limitations · Suggested grades require educator review. The open format supports data only. Other extension points require trusted, reviewed source changes.
 
 Next step · Brand the native Windows executable and installer, then validate using the standard public workflow and local archive checks.
+
+### Brand x64 Windows packages and localize native workspace menus
+
+Latest engineering commit `f39eddd1dad1` · 14, 22 · Original vector geometry rendered to PNG and seven ICO sizes, native metadata and menu language switch, workspace shortcuts, PowerPoint save, isolated Windows test harness.
+
+Modified files · desktop/app.ico desktop/main.cjs desktop/native.cjs desktop/package.json desktop/preload.cjs docs/V8-TRACEABILITY.md icon192.png icon512.png scripts/desktop.mjs scripts/icon.mjs scripts/package.py scripts/windows.mjs student-sw.js tests/archive.py tests/core.mjs tests/windows.py and this log.
+
+Tests · Nine core tests and package checks passed. Local unsigned NSIS cross-build succeeded. PE x64, icon bytes, version, product metadata, ASAR source, 7-Zip outer and inner integrity, ASAR equality and SHA-256 passed. Windows fixture syntax compiled.
+
+Remaining work and limitations · No native or physical execution yet. Installer is unsigned and SmartScreen can block it. Rebuild after subsequent web changes.
+
+Next step · Attempt native public Windows workflow with test profile, then isolate classroom sessions and protect controller requests.
