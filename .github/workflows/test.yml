@@ -105,10 +105,6 @@ jobs:
       - run: python -m playwright install --with-deps firefox webkit
       - name: Check Firefox and WebKit offline routes and bilingual controls
         run: |
-          node server.mjs &
-          pid=$!
-          trap 'kill "$pid"' EXIT
-          curl -fsS --retry-connrefused --retry 5 http://127.0.0.1:8137/ > /dev/null
           status=0
           for engine in firefox webkit; do
             BROWSERS="$engine" python tests/portability.py || status=1

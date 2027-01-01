@@ -51,15 +51,7 @@ jobs:
       - name: Exercise Microsoft Edge with the same offline fixtures
         env:
           BROWSERS: edge
-        run: |
-          $server = Start-Process node -ArgumentList 'server.mjs' -PassThru
-          try {
-            curl.exe --retry-connrefused --retry 5 -fsS http://127.0.0.1:8137/ -o NUL
-            python tests/portability.py
-            if ($LASTEXITCODE -ne 0) { throw 'Edge regression failed' }
-          } finally {
-            Stop-Process -Id $server.Id
-          }
+        run: python tests/portability.py
       - uses: actions/upload-artifact@v4
         with:
           name: English-Teacher-Hub-Windows-x64

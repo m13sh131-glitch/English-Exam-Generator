@@ -1,16 +1,31 @@
 """Run with BROWSERS=chromium,firefox,webkit after installing Playwright browsers."""
 from playwright.sync_api import sync_playwright, expect
 import os,shutil
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+
 
 def run(browser, name):
     page=browser.new_page(viewport=dict(width=1440,height=1000),reduced_motion='reduce',has_touch=True)
     page.set_default_timeout(16000)
     page.on("pageerror",lambda error:print("Page error",error))
     page.on("requestfailed",lambda r:print("Request error",r.url[:100],r.failure))
-    page.goto('http://127.0.0.1:8137/')
-    page.get_by_text('Offline ready',exact=True).wait_for()
-    assert page.evaluate("!!navigator.serviceWorker.controller")
-    page.context.set_offline(True)
+    # On WebKit, Playwright's offline switch can reject a module import
+    # before dispatching a service-worker fetch. Remove the origin instead.
+    with ThreadingHTTPServer(('127.0.0.1',0),Quiet) as server:
+        Thread(target=server.serve_forever,daemon=True).start()
+        try:
+            page.goto('http://127.0.0.1:'+str(server.server_port)+'/')
+            page.get_by_text('Offline ready',exact=True).wait_for()
+            assert page.evaluate("!!navigator.serviceWorker.controller")
+            assert page.evaluate("async()=>!!(await caches.match('./teacher/demo.js'))")
+        finally:
+            server.shutdown()
+    if name!='webkit':
+        page.context.set_offline(True)
     page.focus('#tryDemo')
     page.keyboard.press('Enter')
     page.wait_for_selector('dialog #learner')
