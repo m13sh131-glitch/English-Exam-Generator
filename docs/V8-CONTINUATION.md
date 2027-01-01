@@ -345,3 +345,15 @@ Next step · Attempt native public Windows workflow with test profile, then isol
 Latest engineering commit `97777a223bd9` · 22, 25. Modified .github/workflows/windows-desktop.yml, .github/workflows/test.yml and this log. Both workflow definitions parsed locally with read-only permissions. Added browser recovery, weighted grading and multipage checks. Dispatched manual standard Windows job 53109889896 on the public feature branch for native V7 comparison. No deployment.
 
 Remaining work and limitations · Native results pending. No physical machine or printer evidence. Next step · protect teacher controls with separate per-room secrets and test multiple isolated rooms.
+
+### Separate classroom rooms and authorize live controls with per-room keys
+
+Latest engineering commit `08ce4832167c` · 10, 11, 20 · Read-only WebSocket watches, HTTP fallback, bearer-bound teacher actions, weighted answers, eight isolated rooms, expiration and tab reload recovery.
+
+Modified files · docs/CLASSROOM.md docs/V8-TRACEABILITY.md live/host.mjs live/student.js package-lock.json package.json student-sw.js teacher/arabic.js teacher/live.js tests/live.mjs tests/live.py and this log.
+
+Tests · Five protocol tests passed, including 60 simultaneous loopback sockets, early answer protection, wrong capabilities, cleanup and weighted results. Two-browser sessions passed with WebSocket traffic and again with sockets disabled. npm audit found zero issues.
+
+Remaining work and limitations · Private trusted networks only. Student links are plaintext. A server restart loses active scores. No physical classroom trial. See traceability matrix for additional gaps.
+
+Next step · Use a bounded opt-in local English speech adapter for recorded takes with editable, review-only results and a manual fallback.
