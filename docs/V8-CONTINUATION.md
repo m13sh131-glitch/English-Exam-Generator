@@ -489,3 +489,15 @@ Tests · All ten local median budgets met. Full-size scanner 87.4 versus 146.9 m
 Remaining work and limitations · Native Windows default file export and uninstall still need execution. Local timings do not imply device or classroom performance.
 
 Next step · Complete the written assessment grading and export path. Dispatch the updated Windows job on that app checkpoint.
+
+### Add private written papers, marking guides and teacher-assigned scores
+
+Latest engineering commit `bb15ae5ad746` · 03d, 07, 11, 14. Four written formats, key separation, half marks, gradebook import, exports, scanner guard and Arabic controls.
+
+Modified files · .github/workflows/test.yml app.js docs/GUIDE.md docs/V8-TRACEABILITY.md shared/written.js student-sw.js teacher/arabic.js teacher/backup.js teacher/design.js teacher/exports.js teacher/insights.js teacher/written.js tests/v8.mjs tests/written.py and this log.
+
+Tests · 17 V8 tests, integration and tests/written.py passed including student and teacher PDF, HTML, DOCX, gradebook restore and analytics CSV.
+
+Remaining work and limitations · Written papers are separate from mobile tasks and choice-based blueprints. Physical review and remaining work in the matrix still apply.
+
+Next step · Run all regressions, verify native Windows Save, then assemble evidence and refresh review archives.
