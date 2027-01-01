@@ -186,3 +186,13 @@ Checks · groups, phonics, phonics_games and offline passed in Chromium. Node TL
 Open · Hosted Chrome rerun pending. Native artifact redirect forbidden from shell. Local unsigned installer was cross-built and verified separately.
 
 Next · Collect CI and full regression outputs. Compare beta.3 and beta.4 and deliver the remaining reports.
+
+### B04, B20 · Verify the imported student before entering partial credit
+
+Hosted run 53194879923 exposed a test race. Use different codes for the inbox and subsequent file, wait for the imported identity and check the saved student alongside the score.
+
+Checks · Three Chromium passes of tests/mixed.py, twice WITH_LIVE=1 and once with file only. This includes a five-choice item and forged credit fields.
+
+Open · Hosted Chrome rerun pending. Score entry still requires teacher confirmation.
+
+Next · Exercise a disposable full browser termination and finish the final regression and evidence records.

@@ -47,12 +47,17 @@ with sync_playwright() as w:
         t.click('#incoming button')
         expect(t.locator('#mixedReview')).to_contain_text('apple <b>safe</b>')
         t.click('#closeInbox')
+    # An inbox response may already display the same text. Wait for the
+    # asynchronous file import to replace it before entering a manual mark.
+    data['code']='B2'
     t.set_input_files('#mixedImport',dict(name='review.json',mimeType='application/json',buffer=json.dumps(data).encode()))
     expect(t.locator('#mixedReview')).to_contain_text('apple <b>safe</b>')
+    expect(t.locator('#writtenCode')).to_have_value('B2')
     expect(t.locator('.scoreWritten').last).to_have_value('1')
     t.locator('.scoreWritten').first.fill('0.5')
     t.click('#submitWritten')
     expect(t.locator('#writtenStatus')).to_contain_text('1.5 / 2')
+    assert t.evaluate("JSON.parse(localStorage['eth.classes'])[0].rows[0].code")=='B2'
     assert t.evaluate("JSON.parse(localStorage['eth.classes'])[0].rows[0].responses[0]")=='apple <b>safe</b>'
     print('Mixed task privacy, 5 choices, safe written response, manual scores and ignored forged credits passed')
     b.close()
