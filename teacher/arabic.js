@@ -320,7 +320,11 @@ Discard pages|تجاهل الصفحات
 Finish the current student first.|أكمل صفحات الطالب الحالي أولًا.
 This page is already confirmed.|تم تأكيد هذه الصفحة من قبل.
 Enter 1–100 letters within the selected choice range.|أدخل من حرف واحد إلى ١٠٠ حرف ضمن نطاق الخيارات المحدد.
-Print every page. Confirm one student at a time before leaving this view. Partial sets are kept in memory only.|اطبع كل الصفحات وأكمل مراجعة صفحات طالب واحد قبل المغادرة. تُحفظ الصفحات غير المكتملة مؤقتًا فقط.
+Reviewed pages can resume in this tab. Discard before changing students.|استأنف الصفحات المراجعة في علامة التبويب هذه أو احذفها قبل تغيير الطالب.
+Resume reviewed pages|استئناف الصفحات المراجعة
+Tab storage unavailable.|التخزين في علامة التبويب غير متاح.
+Invalid batch. Discard and rescan.|المجموعة غير صالحة. احذفها وأعد المسح.
+Resume or discard the saved pages first.|استأنف الصفحات المحفوظة أو احذفها أولًا.
 Create paper activity|إنشاء نشاط ورقي
 Paper scanner|ماسح أوراق الإجابة
 Scan a paper response|مسح ورقة إجابة

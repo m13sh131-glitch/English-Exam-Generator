@@ -1781,17 +1781,74 @@ function scanner() {
           { length: pages },
           (_, i) => '<option value="' + i + '">' + (i + 1) + ' / ' + pages + '</option>',
         ).join('') +
-        '</select></label><p data-safety>Print every page. Confirm one student at a time before leaving this view. Partial sets are kept in memory only.</p><p id="pageProgress" role="status"></p><button id="clearSet">Discard partial set</button>'
+        '</select></label><p data-safety>Reviewed pages can resume in this tab. Discard before changing students.</p><p id="pageProgress" role="status"></p><button hidden id="resumeSet">Resume reviewed pages</button><button id="clearSet">Discard partial set</button>'
       : '') +
     button('blank', 'Download blank sheet') +
     '<label>Take or choose a photo<input type="file" accept="image/png,image/jpeg" multiple id="photo"></label><label>Phone camera<input type="file" accept="image/*" capture="environment" id="camera"></label><button hidden id="skipPhoto">Skip photo</button><p id="guide" role="status"></p><canvas hidden id="scan"></canvas><button hidden id="reset">Reset corners</button><div id="marks"></div>'
-  if (pages > 1)
-    $('clearSet').onclick = () => {
-      if (student && !confirm('Discard the reviewed pages for this code?')) return
-      pending = []
-      student = ''
-      $('pageProgress').textContent = ''
+  const batch = 'eth.scan.' + c.id
+  const identity = [c.items.length, c.model || 'A', c.paperChoices ?? 4].join(':')
+  let waiting = false
+  function clearBatch() {
+    try {
+      sessionStorage.removeItem(batch)
+    } catch {
+      toast('Tab storage unavailable.')
     }
+    waiting = false
+    $('resumeSet').hidden = true
+    pending = []
+    student = ''
+    $('pageProgress').textContent = ''
+  }
+  function progress() {
+    $('pageProgress').textContent =
+      student +
+      ' · Confirmed pages ' +
+      pending
+        .map((x, i) => (x ? i + 1 : null))
+        .filter(Boolean)
+        .join(', ')
+  }
+  if (pages > 1) {
+    try {
+      const raw = sessionStorage.getItem(batch)
+      if (raw) {
+        waiting = true
+        $('resumeSet').hidden = false
+        run('resumeSet', () => {
+          const saved = JSON.parse(raw)
+          if (
+            saved.identity !== identity ||
+            !validCode(saved.code) ||
+            !Array.isArray(saved.rows) ||
+            saved.rows.length > pages ||
+            !saved.rows.some(Boolean) ||
+            saved.rows.filter(Boolean).length >= pages ||
+            c.rows.some((r) => r.code.toLowerCase() === saved.code.toLowerCase()) ||
+            saved.rows.some(
+              (row, i) =>
+                row !== null &&
+                (!Array.isArray(row) ||
+                  row.length !== Math.min(40, c.items.length - 40 * i) ||
+                  row.some((a) => !Number.isInteger(a) || a < -1 || a >= (c.paperChoices ?? 4))),
+            )
+          )
+            throw Error('Invalid batch. Discard and rescan.')
+          pending = saved.rows
+          student = saved.code
+          waiting = false
+          $('resumeSet').hidden = true
+          progress()
+        })
+      }
+    } catch {
+      toast('Tab storage unavailable.')
+    }
+    $('clearSet').onclick = () => {
+      if ((student || waiting) && !confirm('Discard the reviewed pages for this code?')) return
+      clearBatch()
+    }
+  }
   run('blank', () => {
     const page = pages > 1 ? +$('sheetPage').value : 0
     sheet(c, page).toBlob((b) =>
@@ -1984,19 +2041,19 @@ function scanner() {
         throw Error('Duplicate student code')
       if (student && code.toLowerCase() !== student.toLowerCase())
         throw Error('Finish the current student first.')
+      if (waiting) throw Error('Resume or discard the saved pages first.')
       if (pending[page]) throw Error('This page is already confirmed.')
       const candidate = pending.slice()
       candidate[page] = result
       if (candidate.filter(Boolean).length < pages) {
         pending = candidate
         student = student || code
-        $('pageProgress').textContent =
-          student +
-          ' · Confirmed pages ' +
-          pending
-            .map((x, i) => (x ? i + 1 : null))
-            .filter(Boolean)
-            .join(', ')
+        progress()
+        try {
+          sessionStorage.setItem(batch, JSON.stringify({ identity, code: student, rows: pending }))
+        } catch {
+          toast('Tab storage unavailable.')
+        }
         next()
         return
       }
@@ -2004,7 +2061,7 @@ function scanner() {
       await record(c, student || code, combined, 'Paper')
       pending = []
       student = ''
-      if (pages > 1) $('pageProgress').textContent = ''
+      if (pages > 1) clearBatch()
       const score = scoreRow(c.items, { answers: combined }).score
       next()
       toast('Saved · ' + score + ' / ' + totalMarks(c.items))

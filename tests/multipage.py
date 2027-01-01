@@ -18,7 +18,7 @@ with sync_playwright() as w:
     nav('Scanner')
     p.wait_for_selector('#sheetPage')
     assert p.locator('#sheetPage option').count()==3
-    p.evaluate("""async()=>{
+    def upload():p.evaluate("""async()=>{
       const {sheet,bubble}=await import('./teacher/omr.js')
       const activity=JSON.parse(localStorage['eth.classes'])[0],data=new DataTransfer()
       if(activity.model!=='B')throw Error('Wrong model')
@@ -32,6 +32,7 @@ with sync_playwright() as w:
       const input=document.querySelector('#photo')
       input.files=data.files;input.dispatchEvent(new Event('change'))
     }""")
+    upload()
     def confirm(page,code):
         expect(p.locator('#marks h3')).to_contain_text('Page '+str(page))
         p.fill('#paperCode',code)
@@ -39,8 +40,15 @@ with sync_playwright() as w:
         p.click('#gradePaper')
     confirm(3,'S1')
     expect(p.locator('#pageProgress')).to_contain_text('Confirmed pages 3')
+    p.reload()
+    nav('Scanner')
+    p.click('#resumeSet')
+    expect(p.locator('#pageProgress')).to_contain_text('S1 · Confirmed pages 3')
+    upload()
     confirm(3,'S1')
     expect(p.locator('#toast')).to_contain_text('already confirmed')
+    p.click('#skipPhoto')
+    expect(p.locator('#marks h3')).to_contain_text('Page 3')
     p.click('#skipPhoto')
     confirm(1,'S2')
     expect(p.locator('#toast')).to_contain_text('current student')
@@ -48,6 +56,7 @@ with sync_playwright() as w:
     assert p.evaluate("JSON.parse(localStorage['eth.classes'])[0].rows.length===0")
     confirm(2,'S1')
     expect(p.locator('#toast')).to_contain_text('200 / 200')
+    assert not p.evaluate("Object.keys(sessionStorage).some(k=>k.startsWith('eth.scan.'))")
     nav('Analytics')
     expect(p.locator('#work')).to_contain_text('200 / 200')
     nav('Classroom')

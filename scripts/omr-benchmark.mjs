@@ -17,12 +17,21 @@ const stats = Object.fromEntries(
 const times = []
 const dst = createCanvas(540, 760),
   ctx = dst.getContext('2d')
-const source = sheet({ id, title: 'Benchmark', paperChoices: 5, items: Array(40).fill({}) })
-const pen = source.getContext('2d')
-const pristine = pen.getImageData(0, 0, 1000, 1414)
+const multi = process.argv[3] === 'grid3'
+const count = multi ? 100 : 40,
+  model = multi ? 'B' : 'A'
+const fixtures = Array.from({ length: multi ? 3 : 1 }, (_, page) => {
+  const source = sheet({ id, title: 'Benchmark', paperChoices: 5, model, items: Array(count).fill({}) }, page)
+  const pen = source.getContext('2d')
+  const pristine = pen.getImageData(0, 0, 1000, 1414)
+  return { source, pen, pristine }
+})
 for (let i = 0; i < n; i++) {
+  const page = i % fixtures.length,
+    { source, pen, pristine } = fixtures[page],
+    length = Math.min(40, count - page * 40)
   pen.putImageData(pristine, 0, 0)
-  const truth = Array.from({ length: 40 }, (_, k) => {
+  const truth = Array.from({ length }, (_, k) => {
     const j = Math.floor(random() * 5)
     function fill(choice, color = '#102030') {
       pen.fillStyle = color
@@ -31,9 +40,9 @@ for (let i = 0; i < n; i++) {
       pen.arc(x + random() * 3 - 1.5, y + random() * 3 - 1.5, 11 + 3 * random(), 0, 7)
       pen.fill()
     }
-    if (k !== 39) fill(j, k === 38 ? '#a4a4a4' : '#102030')
-    if (k === 37) fill((j + 1) % 5)
-    return k >= 37 ? -1 : j
+    if (k !== length - 1) fill(j, k === length - 2 ? '#a4a4a4' : '#102030')
+    if (k === length - 3) fill((j + 1) % 5)
+    return k >= length - 3 ? -1 : j
   })
   const name = names[i % names.length],
     group = stats[name],
@@ -73,7 +82,8 @@ for (let i = 0; i < n; i++) {
   const t = performance.now()
   let scan
   try {
-    scan = analyze(pixels, id, 40, undefined, 5)
+    scan = analyze(pixels, id, count, undefined, 5, model)
+    if (scan.page !== page || scan.rows.length !== length) throw Error('Wrong identity or row count')
   } catch (e) {
     if (!/markers|sheet/i.test(e.message)) throw e
     group.rejected++
@@ -120,4 +130,12 @@ rows.push(
   '',
 )
 console.log(rows.slice(-5).join('\n'))
-if (n === 1000) writeFileSync('docs/OMR-STUDY.md', rows.join('\n'))
+if (multi) {
+  rows[0] += ' · Grid 3'
+  rows[2] = rows[2].replace(
+    'Grid 2 sheet contains 37',
+    'Grid 3 page (form B, cycling 40/40/20 rows) contains 37 or 17',
+  )
+  rows[rows.length - 2] = rows.at(-2).replace('bench:omr', 'bench:omr -- 1000 grid3')
+}
+if (n === 1000) writeFileSync(multi ? 'docs/OMR-GRID3.md' : 'docs/OMR-STUDY.md', rows.join('\n'))
