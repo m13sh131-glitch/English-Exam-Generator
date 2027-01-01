@@ -91,7 +91,7 @@ export function zone(app, leave, custom) {
       shell(`<div class="welcome"><img src="assets/fox.svg" alt=""><div><h1>${t('Where shall we go?|إلى أين نذهب؟')}</h1><p>${t('Explore ten worlds with Pip the fox.|استكشف عشرة عوالم مع الثعلب بيب.')}</p></div>
  <label>${t('Age|العمر')}<select id="age">${['3–5', '6–8', '9–12'].map((v, i) => `<option value="${i + 1}" ${i + 1 === config.age ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
  <strong>⭐ ${stars}</strong></div>
- <div class="trail"><div><h2>${t('Pip’s lost postcards|بطاقات بيب المفقودة')} · ${step}/10</h2>
+ <button id="launchPhonics" lang="ar">عالم الحروف العربية · Arabic Phonics World</button><div class="trail"><div><h2>${t('Pip’s lost postcards|بطاقات بيب المفقودة')} · ${step}/10</h2>
  ${mission ? t('Collect two stars on each mission to return a postcard to its world.|احصل على نجمتين في كل مهمة لإعادة بطاقة إلى عالمها.') : '🏆 ' + t('All postcards delivered!|تم تسليم جميع البطاقات!')}</div>
  ${mission ? '<button id="mission">' + t('Next mission|المهمة التالية') + ' · ' + e(t(mission.title)) + '</button>' : ''}</div>
  <div class="toolbar"><button id="contrast" aria-pressed="${!!config.contrast}">${t('High contrast|تباين عالٍ')}</button><label>${t('Effects volume|صوت المؤثرات')}<input type="range" id="volume" min="1" max="20" value="${Math.round((config.volume ?? 0.08) * 100)}"></label></div>

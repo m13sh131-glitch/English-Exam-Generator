@@ -83,6 +83,7 @@ jobs:
           python tests/tracing.py
           python tests/written.py
           python tests/mixed.py
+          python tests/phonics.py
           python tests/accessibility.py
           python tests/live.py
           python tests/offline.py

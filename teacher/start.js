@@ -249,3 +249,17 @@ if (window.isSecureContext && location.protocol !== 'file:' && 'serviceWorker' i
       badge.textContent = 'Offline setup unavailable'
     })
 }
+
+async function launchPhonics() {
+  try {
+    const { openPhonics } = await import('../kids/phonics.js')
+    await openPhonics()
+  } catch (err) {
+    $('toast').textContent = err.message
+    $('toast').style.display = 'block'
+  }
+}
+document.addEventListener('click', (event) => {
+  if (event.target.closest('#launchPhonics')) launchPhonics()
+})
+if (route.has('phonics')) launchPhonics()
