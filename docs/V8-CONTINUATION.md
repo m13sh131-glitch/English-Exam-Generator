@@ -726,3 +726,15 @@ Tests · Integration and written browser regressions passed. phonics_print.py re
 Remaining work and limitations · Native Word may repaginate. Other fonts and physical printers require manual checking.
 
 Next step · Attach materials to the teacher console with scheduling, class reports and replaceable audio.
+
+### Plan daily lessons, publish local cards and report learner practice
+
+Latest engineering commit `0a9a55960ddd` · P19–P22, P25–P26. Local anonymous roster selection and skill reports with CSV, XLSX and print. Editable eight-week schedule links to Planner. Review-gated recordings, custom pictures, private backup and separate educational packs. Wait for async storage before reading game saves in CI.
+
+Modified files · .github/workflows/test.yml docs/ARABIC-PHONICS-TRACEABILITY.md kids/phonics-school.js kids/phonics-teacher.js kids/phonics.css student-sw.js tests/browser.py tests/phonics_teacher.py and this log.
+
+Tests · phonics_teacher.py passed duplicate schedule import prevention, 40 daily plans, audio review gate, mock recording, custom art, reports, recovery and damaged checksum. npm run e2e passed all 100 older activities.
+
+Remaining work and limitations · The console is for supervised devices. Content packages require local reapproval. Dedicated backup uses the Hub vault separately from older whole-workspace formats.
+
+Next step · Verify recovery, accessibility, browser matrix, Windows and full regression. Improve remaining phonics edge cases discovered by testing.
