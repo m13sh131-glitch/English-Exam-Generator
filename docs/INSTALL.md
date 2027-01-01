@@ -43,9 +43,9 @@ python tests/live.py
 python tests/perf.py
 ```
 
-Use `WITH_OCR=1 python tests/studio.py` with Tesseract and English data for the additional image test. On PowerShell set `$env:WITH_OCR='1'` before starting Python. The model-unavailable test expects no active model endpoint. The performance script measures seven clean contexts with service workers blocked. See [results](V8-REPORT.md).
+Use `WITH_OCR=1 python tests/studio.py` with Tesseract and English data for image and mixed scanned-PDF tests. On PowerShell set `$env:WITH_OCR='1'` before starting Python. The model-unavailable test expects no active model endpoint. The performance script measures seven clean contexts with service workers blocked. See [results](V8-BETA2-REPORT.md).
 
-For OCR alone install Tesseract via the operating system with eng and optionally ara language data. Verify with `tesseract --list-langs`, run `npm run ocr` and choose JPEG or PNG in Source Lab. A confirmation sends the re-rendered image to the local executable. See [local AI](LOCAL-AI.md) and [classroom hosting](CLASSROOM.md).
+For OCR alone install Tesseract via the operating system with eng and optionally ara language data. Verify with `tesseract --list-langs`, run `npm run ocr` and choose an image or selected PDF pages in Source Lab. Select the installed language before opening a document. PDF OCR is off by default. After confirmation, the app sends each rendered page image to the local executable. Short page ranges are easier to verify. See [local AI](LOCAL-AI.md) and [classroom hosting](CLASSROOM.md).
 
 ## Unsigned Windows x64 installer
 

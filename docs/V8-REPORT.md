@@ -4,6 +4,8 @@
 
 **Status** · A working beta for evaluation. Several parts of the full V8 specification remain experimental or partial. No merge, production deployment, release, native app publication or code signing was performed. The base is the verified V7 merge e63f151 on main. Feature work is isolated on feature/v8-intelligent-education. The previous public release found in the repository was v5.1.0-beta.1. Pages was serving main from the root with HTTPS.
 
+This historical report covers beta.1. The [beta.2 review](V8-BETA2-REPORT.md) and [continuation log](V8-CONTINUATION.md) track subsequent work.
+
 ## 1 · Implemented workflows
 
 | Area | Where to try it |

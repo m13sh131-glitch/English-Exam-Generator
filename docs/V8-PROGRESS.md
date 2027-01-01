@@ -54,3 +54,11 @@ All 21 Node tests, integration, the four browser scripts, actual English OCR and
 ### Package verification
 
 Testing the ZIP independently exposed an omitted student-sw.js. The cache inventory does not list its own worker. Included the worker explicitly in both archives, then added tests/archive.py to CI. Local verification passed the extracted web app under a nested deployment path and reopened all four original routes offline. Use archives produced after this correction.
+
+## 10 · 8.0.0-beta.2 recovery and review
+
+Recovered the draft branch at `de1f78f` and continued work in place. Previous uncommitted files were unavailable. See [the continuation log](V8-CONTINUATION.md) for the tested commits and modified files, [the beta.2 report](V8-BETA2-REPORT.md) for the evidence and [the roadmap](ROADMAP.md) for field work.
+
+The measured layout now reaches visual PDF, editable Word and applied Studio exports. Additional workflows include external answer keys and camera review, OCR on selected PDF pages, live phase updates, code rosters, private workspace restoration, two creator modes, vocabulary drafts, six resource sets and Arabic teacher and student controls. A local unsigned Windows x64 build passed package inspection. No native Windows execution, publication, merge or production change took place.
+
+All 27 Node tests, integration, Python CLI, independent workbook reading, browser, OCR-enabled Studio, live, offline and archive tests passed. Both audits found zero known vulnerabilities. [PR validation](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53058901307) passed at `05161c5`. Preserve the original offline keys and recheck recovery with an actual V7-generated profile next.

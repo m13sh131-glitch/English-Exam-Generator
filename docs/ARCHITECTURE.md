@@ -7,14 +7,22 @@ The app remains a static ES module graph without a bundler or mandatory backend.
 | Module | Contract and reason |
 |---|---|
 | teacher/source.js and scripts/ocr.mjs | Selection and extraction stay separate from question generation. Word extraction uses browser DecompressionStream and a fixed XML part. Opt-in Tesseract avoids browser language downloads. |
-| teacher/quality.js and design.js | JSDoc item shape, runtime review, heuristic advice, explicit quotas, deterministic position permutations, measured DOM pagination and HTML print output. Standard downloads retain V7 renderers. |
-| teacher/omr.js and scan-worker.js | Shared geometry for generation and registration. Typed arrays, local luminance, connected components, projected bit checks and row densities run off the UI thread where available. |
+| teacher/quality.js and design.js | JSDoc item shape, runtime review, heuristic advice, explicit quotas, deterministic position permutations, measured DOM pagination and HTML print output. Unstyled exams retain V7 renderers. |
+| teacher/omr.js and scan-worker.js | Shared geometry for generation and registration. Original four-choice and Grid 2 forms share registration. Typed arrays, local luminance, connected components, projected bit checks and row densities run off the UI thread where available. |
 | teacher/insights.js and backup.js | Frozen class results stay under the V7 key. Group comparisons and revision are derived on demand. File replacement validates IDs and answers before a single storage write. |
-| shared/vault.js | A schema-8 envelope carries data and SHA-256. IndexedDB stores current and previous revisions per record. Each replacement is a single transaction. No cross-tab merge or multi-store transaction. |
+| shared/vault.js | A schema-8 envelope carries data and SHA-256. IndexedDB stores current and previous revisions per record. Each replacement is a single transaction. Gradebook writes check the old value for conflicts. Workspace recovery spans two browser storage APIs. |
 | teacher/planner.js, deck.js and resources.js | Weekly lessons, editable slides and versioned manifests. Legacy packages are wrapped on import. HTML playback shares the same player. Python conversion runs independently. |
-| live/host.mjs, live/student.js and teacher/live.js | Two HTTP listeners separate host controls and student actions. Polling simplifies reconnects. The only additional runtime dependency is a QR encoder. |
+| live/host.mjs, live/student.js and teacher/live.js | Two HTTP listeners separate host controls and student actions. Authenticated student long polls wake on revision changes. The teacher polls separately. The only additional runtime dependency is a QR encoder. |
 | teacher/ai.js and scripts/inference.mjs | A fixed-origin Node adapter avoids arbitrary URLs, renderer privileges and CORS exceptions. Tasks require explicit input. Model text cannot execute actions. |
 | scripts/desktop.mjs and scripts/package.py | Stage allowlisted files, check offline inventory and write reproducible ZIPs with relative paths and license files. |
+
+## Beta.2 additions
+
+- **teacher/folio.js** takes a snapshot of the measured pages for each paper or key. The visual PDF embeds one raster image per page. Native DOCX paragraphs, tables and pictures preserve the measured groupings. Print relies on the browser. The formats have different accessibility and reflow behavior.
+- **teacher/camera.js** releases tracks on capture, interruption and navigation. The scanner checks a sheet against the selected activity before accepting rows. An external paper stores its option count and key separately from regular four-choice digital tasks.
+- **teacher/workspace.js** validates the nine current records and obtains a pre-restore copy. The IndexedDB transaction checks the baseline and coordinates the legacy writes. A reported failure triggers compensating writes. A process crash between stores can leave partial results.
+- **teacher/arabic.js** maps interface labels on demand. Task options, editable material and printed questions are excluded. The separate live student port serves its own labels. Machine-readable option values and API phases stay stable.
+- **desktop/main.cjs**, **native.cjs** and **preload.cjs** handle single-instance focus, local export dialogs and print requests. The renderer stays sandboxed. The Linux cross-build pins its NSIS adapter to the installed builder version. **scripts/windows.mjs** verifies the unpacked architecture, archive contents and installer checksum.
 
 ## Inherited browser modules
 
