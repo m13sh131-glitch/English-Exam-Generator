@@ -369,3 +369,15 @@ Tests · tests/speech.py recognized red blue green yellow in three WAV trials pl
 Remaining work and limitations · No general speech or Arabic model. Synthetic voice only. No automatic downloads. Initial native V7 upgrade preserved data but Chromium print protocol was unavailable. CI assessment selector raced the async blueprint import.
 
 Next step · Wait for the first blueprint field and verify totals. Replace unsupported CDP printing on Windows with application DOCX and native file-dialog checks.
+
+### Wait for loaded blueprint rows and exercise native DOCX save on Windows
+
+Latest engineering commit `564e901488ee` · 22, 25 · Correct asynchronous fixture timing and exercise actual application Save dialog via UI Automation on the disposable Windows runner.
+
+Modified files · .github/workflows/windows-desktop.yml docs/V8-TRACEABILITY.md tests/assessment.py tests/windows.py and this log.
+
+Tests · Assessment test passed twice consecutively with explicit eight-mark assertion. Windows fixture compiles and workflow parsed. Run 53109889896 confirms V7 install, upgrade, offline reload and retained exam up to unavailable CDP print call.
+
+Remaining work and limitations · Native DOCX save and uninstall require the next workflow run. No physical verification. Earlier failing runs remain visible.
+
+Next step · Dispatch the revised Windows test, compare equivalent beta.2 and beta.3 browser workloads, then complete the remaining verification matrix.
