@@ -80,14 +80,14 @@ export async function word(items, meta, zip, key = false) {
   )
 }
 
-function finish(files, rels, content, page, zip, key) {
+function finish(files, rels, content, page, zip, key, filename) {
   files['[Content_Types].xml'] =
     `<Types xmlns="${schema}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`
   files['_rels/.rels'] = links([[1, 'officeDocument', 'word/document.xml']])
   files['word/_rels/document.xml.rels'] = links(rels)
   files['word/document.xml'] =
     `<w:document xmlns:w="${schema}wordprocessingml/2006/main" xmlns:r="${rel}" xmlns:wp="${drawing}wordprocessingDrawing" xmlns:a="${drawing}main" xmlns:pic="${drawing}picture"><w:body>${content}<w:sectPr>${page}</w:sectPr></w:body></w:document>`
-  download(key ? 'Answer-Key.docx' : 'English-Exam.docx', zip(files))
+  download(filename || (key ? 'Answer-Key.docx' : 'English-Exam.docx'), zip(files))
 }
 
 // Follow the measured page and column membership. Native paragraphs stay editable in Word.
@@ -219,5 +219,40 @@ export async function designedWord(p, { pages, size }, zip, key) {
     `<w:pgSz w:w="${width}" w:h="${height}" w:orient="${layout.landscape ? 'landscape' : 'portrait'}"/><w:pgMar w:top="${margin}" w:right="${margin}" w:bottom="${margin}" w:left="${margin}" w:header="0" w:footer="0" w:gutter="0"/>`,
     zip,
     key,
+  )
+}
+
+// Arabic materials use the same image packing and relationships as the exam writer.
+export async function arabicWord(title, rows, mono, zip) {
+  const files = {},
+    rels = []
+  const paragraph = (text, size = 34) =>
+    '<w:p><w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:cs="Arial"/><w:rtl/><w:szCs w:val="' +
+    size +
+    '"/><w:sz w:val="' +
+    size +
+    '"/></w:rPr><w:t xml:space="preserve">' +
+    e(text) +
+    '</w:t></w:r></w:p>'
+  let content = paragraph(title, 46)
+  for (const row of rows) {
+    if (row.image) {
+      const i = rels.length + 1,
+        path = 'media/picture' + i + '.jpg'
+      const [img] = await raster([{ image: { data: row.image, alt: row.alt, size: 68 } }], mono)
+      files['word/' + path] = img.bytes
+      rels.push([i, 'image', path])
+      content += inline(img, i)
+    }
+    content += paragraph(row.text)
+  }
+  finish(
+    files,
+    rels,
+    content,
+    '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="750" w:right="750" w:bottom="750" w:left="750"/>',
+    zip,
+    false,
+    'Arabic-Phonics.docx',
   )
 }

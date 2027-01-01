@@ -85,6 +85,7 @@ jobs:
           python tests/mixed.py
           python tests/phonics.py
           python tests/phonics_games.py
+          python tests/phonics_print.py
           python tests/accessibility.py
           python tests/live.py
           python tests/offline.py
