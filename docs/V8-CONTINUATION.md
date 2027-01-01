@@ -654,3 +654,15 @@ Tests · 44 Node tests, local FFmpeg speech, groups, assessment and live browser
 Remaining work and limitations · Real general speech and AI inference require supplied models. Performance comparison follows final code.
 
 Next step · Enable online submission of mixed response files before starting the supplemental module.
+
+### Accept local written submissions through a teacher-controlled inbox
+
+Latest engineering commit `7e8d34e9bebe` · B04, B09. On the loopback Live host open a written inbox. Students submit the saved response8 file with a separate inbox code on the student link. Teacher refreshes, reviews and confirms. Drop forged scores and reject duplicates.
+
+Modified files · docs/V8-TRACEABILITY.md live/host.mjs live/student.html live/student.js student-sw.js teacher/arabic.js teacher/written.js tests/live.mjs tests/mixed.py and this log.
+
+Tests · Seven live tests, WITH_LIVE=1 mixed.py and two-browser live.py passed.
+
+Remaining work and limitations · Trusted group only. Limit 60 files, 125 KB each, four MB total per inbox and two hours in memory. A shared PIN does not authenticate a learner. Keep original files.
+
+Next step · Build explicit phonics data and a local audio inventory. Remaining beta.4 verification and packaging follow integration.
