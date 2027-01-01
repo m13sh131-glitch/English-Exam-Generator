@@ -477,3 +477,15 @@ Tests · Nine core tests and tests/tracing.py passed. Measured every new SVG pat
 Remaining work and limitations · Not handwriting recognition. Requires educator and real stylus review. Connected examples are limited to five words.
 
 Next step · Recheck paired timing on the new scanner and search paths. Add missing paper question formats before packaging and full regression.
+
+### Recheck performance budgets and exercise the default Windows Save destination
+
+Latest engineering commit `fc9232243ea6` · 21, 22 · Completed second five-pair benchmark after scanner optimization. Windows runner found the dialog but no redirected file in the test directory. Exercise its own Save button and default downloads folder.
+
+Modified files · docs/PERFORMANCE.md docs/V8-TRACEABILITY.md tests/windows.py and this log.
+
+Tests · All ten local median budgets met. Full-size scanner 87.4 versus 146.9 ms, bank filters 18.3 versus 39.7 ms. Cold load, PDF and 100-question generation slower. Windows fixture compiled.
+
+Remaining work and limitations · Native Windows default file export and uninstall still need execution. Local timings do not imply device or classroom performance.
+
+Next step · Complete the written assessment grading and export path. Dispatch the updated Windows job on that app checkpoint.
