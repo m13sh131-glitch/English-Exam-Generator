@@ -453,3 +453,15 @@ Tests · Python fixture compiles. Run 53122274512 confirmed V7 install, upgrade 
 Remaining work and limitations · No physical device evidence. Do not infer native save or uninstall until the remote runner reports success.
 
 Next step · Dispatch Windows and inspect its results while implementing activity roster reuse and isolated class histories.
+
+### Scope learner history, roster reuse and deletion to a private class
+
+Latest engineering commit `0fafc5847616` · 11, 14, 20, 23 · Class-scoped code directory, enrollment snapshots, separate missing assignments, pooled marks, skill reports, CSV and class-specific erasure. No student task changes.
+
+Modified files · .github/workflows/test.yml app.js docs/GUIDE.md docs/V8-TRACEABILITY.md shared/progress.js student-sw.js teacher/arabic.js teacher/backup.js teacher/groups.js tests/groups.py tests/v8.mjs and this log.
+
+Tests · 16 V8 tests, integration and weighted classroom grading passed. tests/groups.py tested 2 classes, 3 assignments, one reused identifier, refreshed totals after submission, missing work, roster copy, private exports and scoped deletion.
+
+Remaining work and limitations · Legacy activities without a group retain their older history behavior. Progress uses marks on submitted assignments only. Exports and older backups require separate deletion.
+
+Next step · Extend handwriting with lowercase and connected word guides plus stroke undo and redo before running the full suite.
