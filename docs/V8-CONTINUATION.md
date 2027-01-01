@@ -357,3 +357,15 @@ Tests · Five protocol tests passed, including 60 simultaneous loopback sockets,
 Remaining work and limitations · Private trusted networks only. Student links are plaintext. A server restart loses active scores. No physical classroom trial. See traceability matrix for additional gaps.
 
 Next step · Use a bounded opt-in local English speech adapter for recorded takes with editable, review-only results and a manual fallback.
+
+### Transcribe short English practice takes with opt-in local PocketSphinx
+
+Latest engineering commit `d43a7131cef9` · 13, 14, 20 · Bounded in-memory audio adaptation and separate editable transcript. Supplied 20-word English vocabulary. Explicit confirmation, manual fallback and cancellation.
+
+Modified files · docs/GUIDE.md docs/V8-TRACEABILITY.md package.json scripts/speech.mjs scripts/speech/practice.arpa scripts/speech/words.dict server.mjs shared/transcript.js shared/voice.js student-sw.js teacher/arabic.js tests/speech.py and this log.
+
+Tests · tests/speech.py recognized red blue green yellow in three WAV trials plus a simulated microphone recording using actual local FFmpeg ASR. Unavailable-engine edits preserved, discard and HTTP origin and size checks passed.
+
+Remaining work and limitations · No general speech or Arabic model. Synthetic voice only. No automatic downloads. Initial native V7 upgrade preserved data but Chromium print protocol was unavailable. CI assessment selector raced the async blueprint import.
+
+Next step · Wait for the first blueprint field and verify totals. Replace unsupported CDP printing on Windows with application DOCX and native file-dialog checks.
