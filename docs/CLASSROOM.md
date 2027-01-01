@@ -1,6 +1,6 @@
 # Hosting a private classroom round
 
-Use only a trusted, isolated network with school approval. The student protocol is HTTP. Anyone able to observe traffic can read or modify it. Use a pseudonym and original practice content. Keep grades, student names, IDs and confidential material out of this mode. The regular **Classroom** file workflow remains independent.
+Use only a trusted, isolated network with school approval. The default student protocol is HTTP. See [managed HTTPS and optional recovery](SECURITY.md) for deployment on a private LAN. Anyone able to observe traffic can read or modify it. Use a pseudonym and original practice content. Keep grades, student names, IDs and confidential material out of this mode. The regular **Classroom** file workflow remains independent.
 
 1. On the teacher computer, install Node 24. From a trusted checkout run `npm ci --ignore-scripts --no-audit --no-fund` once for the QR library and development tools. Close the regular Hub server.
 2. Run `npm run live -- --list`. Pick the private IPv4 address for the classroom Wi-Fi or Ethernet adapter. Do not select a VPN or bridge. Running `npm run live` alone uses loopback and is suitable for two browser profiles on this computer.
@@ -13,4 +13,10 @@ Open each additional teacher dashboard by entering the loopback address in a fre
 
 After joining, each student watches for changes using a read-only WebSocket. The same protocol falls back to same-origin HTTP long polls if the socket closes. A watch waits up to 3.2 seconds. The host wakes it on phase changes or answers. Unchanged replies omit questions and images. Answers use HTTP and never retry automatically. The host checks the deadline. The local countdown is approximate. Student access lasts only for the same room and seat token. Never put real names or private material on a shared network. HTTP and WS are unencrypted.
 
-Restarting Node loses all in-memory scores. Save CSV before ending a round. The hosted Pages and desktop versions have no network listener. Run `node --test tests/live.mjs`, `python tests/live.py` and `NO_WS=1 python tests/live.py` against the loopback server for the protocol and browser fixtures.
+With default settings, restarting Node loses all scores. A private ETH_LIVE_STATE snapshot supports return to the same room from the same teacher tab before expiry. Save CSV before ending a round. The hosted Pages and desktop versions have no network listener. Run `node --test tests/live.mjs`, `python tests/live.py` and `NO_WS=1 python tests/live.py` against the loopback server for the protocol and browser fixtures.
+
+## Local mixed papers
+
+On the teacher loopback server with live mode enabled, create a mixed paper in Classroom. Download the student task and keep the marking guide private. The student opens the file in Student, answers and saves a response JSON. For an online hand-in open the local inbox under written marks. Give the temporary PIN and student address only to the intended group. At the student listener, open the submission section, enter the PIN and send the response file. The teacher refreshes the inbox, opens a response, reviews each mark and confirms. Paper codes are case-insensitive. Keep files until the teacher confirms receipt. Delete the inbox after marking.
+
+The inbox is separate from game recovery. It is memory-only for up to two hours, even when game recovery is enabled. If a connection or host fails, transfer the response file privately and use manual import. A PIN cannot authenticate a pupil. Use synthetic practice responses on cleartext networks. Keep reusable control keys private.

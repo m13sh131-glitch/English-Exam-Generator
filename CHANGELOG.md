@@ -1,5 +1,14 @@
 # Changes
 
+## 8.0.0-beta.4 · Draft for owner review
+
+- Added revision checks across four existing stores, safer concurrent grading and restart fixtures for renderer and browser interruption. Keep independent backups.
+- Corrected 1,661 flagged assignments and prepared a teacher decision queue. Added exact multi-axis blueprints, mixed digital tasks, private written marking and voluntary local submission.
+- Added native text PDF workflows, reserved drawing areas, resumable scanner pages, Grid 3 tests, embedded media previews, opt-in classroom recovery and managed TLS.
+- Added fresh revision selection, an optional multilingual transcription adapter and independent extension checks.
+- Added [Arabic Phonics World](docs/ARABIC-PHONICS-REPORT.md) with 28 letter lessons, 140 illustrated words, recording and review, games, planning, reports and printing. All bundled audio needs qualified review.
+- Rebuilt the unsigned Windows x64 installer. See [verification and open work](docs/V8-BETA4-REPORT.md).
+
 ## 8.0.0-beta.3 · Draft for owner review
 
 - Added IndexedDB revision checks, recovery history, a restore journal, current-tab save guards and segmented backups. The same-origin V7 migration, quota rollback, interleaved gradebook edit and offline renderer recovery have automated coverage.

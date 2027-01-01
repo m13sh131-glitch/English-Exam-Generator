@@ -34,3 +34,11 @@ The evidence archive contains package-lock-only CycloneDX inventories with 21 an
 - ws 8.23.4 (MIT) is used by the optional Node host. The static client uses browser WebSocket support.
 - Local speech uses a separately installed FFmpeg with PocketSphinx support. Check the exact FFmpeg build and model terms, including any enabled codecs. The practice vocabulary and recognition grammar are original project files. No acoustic model or FFmpeg binary is distributed here.
 - The app icon and teaching collection are original project assets. Reused graphics within the activities retain the notices above. Review third-party package licenses and author permissions before exchange.
+
+## Beta.4 assets and dependencies
+
+The owl, scenery, symbolic pictures and learning inventory are original project work. Noto Naskh Arabic 700 comes from @fontsource/noto-naskh-arabic 6.0.1 under [SIL OFL 1.1](../assets/Naskh.txt). Preserve its bundled notice. The reference MP3s are [synthetic outputs](ARABIC-PHONICS-AUDIO-AUDIT.md) produced with a separately installed eSpeak NG Arabic voice and FFmpeg. The app contains no speech engine binary or model. The generator identifies the engine as GPL-3.0-or-later. Check the terms of any separately installed FFmpeg, voice, ASR executable or model. The optional whisper.cpp integration supplies no weights. Imported media needs permission and a source and license record.
+
+At review time the root and desktop lock-only CycloneDX files had 22 and 266 components. These describe npm identities, excluding separately installed system programs and model weights. The three [audit snapshots](evidence/beta.4/) cover web tools, all desktop tools and the production-only desktop tree. No known vulnerability was reported. fake-indexeddb 6.2.9 (Apache-2.0) is a Node integration test dependency only.
+
+Run `npm ls --prefix desktop --package-lock-only boolean glob inflight rimraf --all`. Under electron-builder 26.18.0 and app-builder-lib, @electron/asar uses glob 7.2.3 and inflight 1.0.6. @electron/get uses global-agent and boolean 3.2.0. The Squirrel build path via electron-winstaller and temp includes rimraf 2.6.3 and glob. These are upstream build dependencies. No forced major-version resolution was applied. Recheck packager compatibility, ASAR integrity and an actual upgrade before adopting replacements.

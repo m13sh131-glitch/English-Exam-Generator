@@ -1,10 +1,10 @@
-# English Teacher Hub · 8.0.0-beta.3
+# English Teacher Hub · 8.0.0-beta.4
 
 [![Validate Teacher Hub](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/workflows/test.yml/badge.svg?event=pull_request)](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/workflows/test.yml)
 
 Prepare an English lesson, edit an illustrated exam, run a private classroom round and turn reviewed results into targeted practice. The static app works without an account, paid API, subscription or model.
 
-**Review build** · [Draft PR #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2) · [Verification and limitations](docs/V8-BETA3-REPORT.md) · [Remaining work](docs/ROADMAP.md)
+**Review build** · [Draft PR #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2) · [Verification and limitations](docs/V8-BETA4-REPORT.md) · [Remaining work](docs/ROADMAP.md)
 
 ![The V8 teacher library](docs/screens/workspace.png)
 
@@ -13,6 +13,14 @@ Prepare an English lesson, edit an illustrated exam, run a private classroom rou
 Use Node 24 from the repository directory. Run `npm start` and open [Teacher workspace](http://127.0.0.1:8137/), [Student](http://127.0.0.1:8137/?student) or [Kids Zone](http://127.0.0.1:8137/?kids). The standard server needs no package installation. Keep the same origin and browser profile for saved work. The [Arabic generator](generator.html) and Python CLI remain available.
 
 Select **العربية** for Arabic controls and right-to-left navigation. Some detailed instructions and reports remain in English. File assignments, live students and Kids Zone each have a separate language setting. Use Search or Ctrl/Cmd+K to find tools, grades and saved exams. Choose **Import lesson** to start with text, or **My week** to plan. Wait for Offline ready and reopen in airplane mode before taking a device to class. See [setup, archives, troubleshooting and Windows](docs/INSTALL.md).
+
+## Arabic Phonics World · عالم الحروف العربية
+
+Launch from Library, Kids Zone or [the local map](http://127.0.0.1:8137/?phonics). Choose one of 28 destinations for seven sound cards, illustrated vocabulary, games and tracing. All 418 bundled audio references require human review. Use the teacher studio to replace them and **save a separate private phonics backup**. Keep both backups away from learners.
+
+[دليل المعلّم](docs/ARABIC-PHONICS-GUIDE.md) · [Activity and print guide](docs/ARABIC-PHONICS-REPORT.md) · [Audio audit](docs/ARABIC-PHONICS-AUDIO-AUDIT.md)
+
+![Baa cards and pond](docs/screens/phonics-pond.png)
 
 ## Try a sample class
 
@@ -29,7 +37,7 @@ Choose **Try a sample class** on the library page. Compare two weeks for 14 fict
 - **Presentations and Resources** support editable lessons with notes, offline HTML, a PowerPoint conversion script and previewed teacher packages. Search 31 local examples by topic, grade or type. Review images, answers, license and authorship before sharing.
 - **Practice** has 100 configurations across 15 named modes, ten bilingual worlds, a postcard mission route, guided strokes, family progress and seven creator formats including answer tiles and local dictation. The [activity inventory](docs/ACTIVITIES.md) separates activities from mechanics.
 - **Optional local AI** sends only a selected passage through a loopback adapter to a separately installed engine. [Setup and limits](docs/LOCAL-AI.md). Review vocabulary pairs in Game Creator before play. The default tools use deterministic rules.
-- **Content** retains 6,048 legacy items and 2,042 illustrated grade assignments. There are 862 distinct picture and prompt combinations across grades, 1,163 Twemoji pictures and three original teaching diagrams. [Content caveats](docs/CONTENT.md) · [Illustration manifest](assets/manifest.json)
+- **Content** includes 8,102 [audited assignments](docs/BANK-AUDIT.md) including 12 new reading drafts. Formal educator approvals remain at zero. There are 862 distinct picture and prompt combinations across grades, 1,163 Twemoji pictures and three original teaching diagrams. [Content caveats](docs/CONTENT.md) · [Illustration manifest](assets/manifest.json)
 
 ![Measured page design](docs/screens/designer.png)
 
@@ -41,7 +49,7 @@ Choose **Try a sample class** on the library page. Compare two weeks for 14 fict
 |---|---|
 | Chromium on Linux | Full browser regression, offline archives, migration and loopback services |
 | Firefox and WebKit on Linux | Automated offline, RTL, keyboard and sample-class checks. WebKit here does not test Apple hardware |
-| Windows x64 | Unsigned Electron NSIS review build. See [native run details](docs/V8-BETA3-REPORT.md) before installing |
+| Windows x64 | Unsigned Electron NSIS review build. See [native run details](docs/V8-BETA4-REPORT.md) before installing |
 | Phones and tablets | Simulated touch and narrow layouts. Physical camera, pen and assistive technology trials pending |
 | Linux and macOS desktop packages | Build targets only for this review |
 
