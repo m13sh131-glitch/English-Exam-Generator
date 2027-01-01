@@ -666,3 +666,15 @@ Tests · Seven live tests, WITH_LIVE=1 mixed.py and two-browser live.py passed.
 Remaining work and limitations · Trusted group only. Limit 60 files, 125 KB each, four MB total per inbox and two hours in memory. A shared PIN does not authenticate a learner. Keep original files.
 
 Next step · Build explicit phonics data and a local audio inventory. Remaining beta.4 verification and packaging follow integration.
+
+### Author Arabic phonics inventory and bundle explicit local pronunciation references
+
+Latest engineering commit `61a6ea51d666` · P01, P03, P04, P06, P15, P25. 28 letter lessons, 196 explicit core patterns, 54 advanced contexts, 140 vocalized words, IPA, local synthetic clips, per-clip audit and licensed Arabic typography.
+
+Modified files · assets/Naskh.txt assets/naskh.woff2 assets/phonics-audio.js docs/ARABIC-PHONICS-AUDIO-AUDIT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/evidence/beta.4/audio-manifest.json kids/phonics-data.js package.json scripts/phonics-audio.py student-sw.js tests/phonics.mjs and this log.
+
+Tests · node --test tests/phonics.mjs passed inventory, special cases, identity and duration ordering for all pairs.
+
+Remaining work and limitations · No human verification. Synthetic phonemes need review and teacher replacement.
+
+Next step · Draw interactive scenes and wire the adventure map, guided listening and teacher recordings.
