@@ -786,3 +786,15 @@ Tests · Three Chromium passes of tests/mixed.py, twice WITH_LIVE=1 and once wit
 Remaining work and limitations · Hosted Chrome rerun pending. Score entry still requires teacher confirmation.
 
 Next step · Exercise a disposable full browser termination and finish the final regression and evidence records.
+
+### Guard legacy updates against stale renderer caches after a lock handoff
+
+Latest engineering commit `537d0a74c094` · B02, B16, B20. Run 53195343348 and a local reproduction showed two success messages for one case-insensitive code. Keep the four legacy storage keys, compare fingerprints inside an IndexedDB write transaction, wait for prior appends to become visible and refresh fingerprints with workspace restores. Added deterministic stale reads to the offline writer race.
+
+Modified files · app.js docs/V8-TRACEABILITY.md kids/progress.js shared/storage.js shared/vault.js student-sw.js tests/writers.py and this log.
+
+Tests · All 54 Node checks, writers with real and injected lag, restore_guard, recovery including the segmented archive, mixed file and live responses passed.
+
+Remaining work and limitations · Older clients do not participate. A mismatch after manual editing, abrupt storage loss or legacy app use can require exporting the profile and an explicit reviewed restore. Web storage and IDB cannot be committed as a single transaction.
+
+Next step · Repeat the disposable process crash test, high zoom checks, paired benchmarks, full browser suites and both installer builds.
