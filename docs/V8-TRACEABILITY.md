@@ -136,3 +136,13 @@ Checks · 17 V8 tests, studio.py with local OCR and PNG-bearing Word and PDF fix
 Open · Complex nested tables, vectors, unusual color spaces and ambiguous page layouts need manual review.
 
 Next · Restore live sessions after host restart behind their teacher capabilities.
+
+### B09, B16 · Lock restored classrooms to returning teachers and support managed TLS
+
+Optional private atomic room snapshots, expiry and deletion, original seat recovery and server-side duplicate protection, optional HTTPS and WSS.
+
+Checks · Six live tests passed including two rooms, restart, expiry, 60 student readers and invalid messages.
+
+Open · No managed school certificate or physical classroom. Snapshot is private plaintext and depends on tab capabilities.
+
+Next · Connect fresh revision selection, reduce repeated validation and enable a local general speech decoder.

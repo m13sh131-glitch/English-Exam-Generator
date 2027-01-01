@@ -165,3 +165,35 @@ test(
     assert.equal((await response.json()).phase, 'Question')
   },
 )
+
+import { mkdtempSync, existsSync, rmdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+test('opt-in restart recovery requires the same teacher and seats, expires and deletes', () => {
+  let t = 100
+  const dir = mkdtempSync(join(tmpdir(), 'eth-restart-')),
+    file = join(dir, 'rooms.json')
+  const restart = () => classrooms('https://school/', () => t, file)
+  const first = restart(),
+    open = () => first({ action: 'create', items, seconds: 30, teams: false }, true)
+  const a = open(),
+    b = open()
+  const { token } = first({ action: 'join', code: a.code, nickname: 'A' })
+  first({ action: 'next', control: a.control }, true)
+  const answer = { action: 'answer', token, choice: 2, round: 0 }
+  first(answer)
+  const host = restart()
+  assert.throws(() => host({ action: 'state', token }), /teacher recovery/)
+  assert.throws(() => host({ action: 'resume', control: token }, true))
+  assert.equal(host({ action: 'resume', control: b.control }, true).joined, 0)
+  assert.throws(() => host({ action: 'state', token }))
+  assert.equal(host({ action: 'resume', control: a.control }, true).answered, 1)
+  assert.equal(host({ action: 'state', token }).selected, 2)
+  assert.throws(() => host(answer))
+  host({ action: 'end', control: a.control }, true)
+  assert.throws(() => restart()({ action: 'resume', control: a.control }, true))
+  t += 7200001
+  assert.throws(() => restart()({ action: 'resume', control: b.control }, true))
+  assert.equal(existsSync(file), false)
+  rmdirSync(dir)
+})

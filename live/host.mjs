@@ -2,6 +2,9 @@ import { WebSocketServer } from 'ws'
 import { weight } from '../shared/assessment.js'
 import { randomInt, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
+import { createServer as secureServer } from 'node:https'
+import { readFileSync, writeFileSync, renameSync, existsSync, statSync, unlinkSync } from 'node:fs'
+import { isAbsolute } from 'node:path'
 import { networkInterfaces } from 'node:os'
 import { readFile } from 'node:fs/promises'
 import qr from 'qrcode-generator'
@@ -41,6 +44,19 @@ export function room(url, now = Date.now) {
     if (res.destroyed) return
     const after = read()
     return after.revision === body.known ? { unchanged: true, remaining: after.remaining } : after
+  }
+  handle.snapshot = () => ({ ...session, players: [...session.players.values()] })
+  handle.recover = (data) => {
+    review(data.items)
+    if (
+      !Array.isArray(data.players) ||
+      data.players.length > 60 ||
+      !['Question', 'Lobby', 'Review', 'Complete'].includes(data.phase) ||
+      data.join !== url + '#' + data.code ||
+      !Number.isFinite(data.expires)
+    )
+      throw Error('Invalid classroom state.')
+    session = { ...data, players: new Map(data.players.map((p) => [p.token, p])) }
   }
   return handle
   function fail(msg) {
@@ -207,7 +223,7 @@ export function api(handle, host, teacher = false) {
     if (
       req.method !== 'POST' ||
       req.headers.host !== host ||
-      req.headers.origin !== 'http://' + host ||
+      req.headers.origin !== (req.socket.encrypted ? 'https://' : 'http://') + host ||
       req.headers['content-type'] !== 'application/json'
     )
       return send(403, { error: 'Local requests only.' })
@@ -242,14 +258,62 @@ export function api(handle, host, teacher = false) {
 }
 // A join code is public. Only an independent bearer secret can operate a room.
 // Room creation stays on the teacher loopback port, never on the student port.
-export function classrooms(url, now = Date.now) {
+// Explicit private path on the teacher machine only. No state is ever served as a file.
+export function classrooms(url, now = Date.now, file) {
+  if (file && !isAbsolute(file)) throw Error('Set an absolute private classroom state file path.')
+  const persist = () => {
+    if (!file) return
+    if (!rooms.size) {
+      if (existsSync(file)) unlinkSync(file)
+      return
+    }
+    const data = [...rooms.values()].map((e) => ({ secret: e.secret, data: e.handle.snapshot() }))
+    const next = file + '.' + randomBytes(12).toString('hex')
+    writeFileSync(next, JSON.stringify(data), { mode: 0o600, flag: 'wx', flush: true })
+    renameSync(next, file)
+  }
   const rooms = new Map(),
     controls = new Map(),
     seats = new Map()
+  if (file && existsSync(file)) {
+    if (statSync(file).size > 52000000) throw Error('Classroom file too large.')
+    const saved = JSON.parse(readFileSync(file, 'utf8'))
+    if (!Array.isArray(saved) || saved.length > 8) throw Error('Invalid room count.')
+    for (const { secret, data } of saved) {
+      if (data.expires <= now()) continue
+      if (
+        !/^[a-f0-9]{64}$/.test(secret) ||
+        controls.has(secret) ||
+        rooms.has(data.code) ||
+        !/^\d{6}$/.test(data.code)
+      )
+        throw Error('Invalid saved room.')
+      const handle = room(url, now)
+      handle.recover(data)
+      const entry = {
+        handle,
+        secret,
+        code: data.code,
+        expires: data.expires,
+        tokens: new Set(),
+        locked: true,
+      }
+      rooms.set(data.code, entry)
+      controls.set(secret, entry)
+      for (const player of data.players) {
+        if (!/^[a-f0-9]{48}$/.test(player.token) || seats.has(player.token))
+          throw Error('Invalid saved seat.')
+        seats.set(player.token, entry)
+        entry.tokens.add(player.token)
+      }
+    }
+    if (rooms.size !== saved.length) persist()
+  }
   function remove(entry) {
     rooms.delete(entry.code)
     controls.delete(entry.secret)
     for (const seat of entry.tokens) seats.delete(seat)
+    persist()
   }
   function cleanup() {
     for (const entry of rooms.values())
@@ -264,6 +328,7 @@ export function classrooms(url, now = Date.now) {
   }
   function student(token) {
     const entry = seats.get(token)
+    if (entry?.locked) throw Error('Waiting for teacher recovery.')
     if (!entry) throw Error('Rejoin the lobby.')
     return entry
   }
@@ -281,25 +346,32 @@ export function classrooms(url, now = Date.now) {
         const entry = { handle, secret, code: state.code, expires: now() + 7200000, tokens: new Set() }
         controls.set(secret, entry)
         rooms.set(entry.code, entry)
+        persist()
         return { ...state, control: secret }
       }
       const entry = controls.get(body.control)
       if (!entry || !['resume', 'state', 'next', 'reveal', 'end'].includes(body.action))
         throw Error('No active session.')
+      if (entry.locked && !['resume', 'end'].includes(body.action)) throw Error('Resume the classroom first.')
+      entry.locked = false
       const state = entry.handle(body, true)
+      if (['next', 'reveal'].includes(body.action)) persist()
       if (body.action === 'end') remove(entry)
       return state
     }
     if (body.action === 'join') {
       const entry = rooms.get(body.code)
-      if (!entry) throw Error('Check the code or ask the teacher to open a lobby.')
+      if (!entry || entry.locked) throw Error('Check the code or ask the teacher to open a lobby.')
       const state = entry.handle(body)
       seats.set(state.token, entry)
       entry.tokens.add(state.token)
+      persist()
       return state
     }
     if (!['answer', 'state'].includes(body.action)) throw Error('Invalid request.')
-    return student(body.token).handle(body)
+    const result = student(body.token).handle(body)
+    if (body.action === 'answer') persist()
+    return result
   }
   dispatch.watch = (body, res) => {
     cleanup()
@@ -318,7 +390,7 @@ export function attachWatches(server, host, handle) {
     if (
       req.url !== '/watch' ||
       req.headers.host !== host ||
-      req.headers.origin !== 'http://' + host ||
+      req.headers.origin !== (req.socket.encrypted ? 'https://' : 'http://') + host ||
       sockets.clients.size >= 512
     )
       return stream.destroy()
@@ -373,16 +445,21 @@ export function attachWatches(server, host, handle) {
 export function start(ip) {
   if (ip !== '127.0.0.1' && !addresses().includes(ip))
     throw Error('Choose a private IPv4 address listed on this computer.')
+  const { ETH_LIVE_CERT: cert, ETH_LIVE_KEY: key, ETH_LIVE_STATE: file } = process.env
+  if (!!cert !== !!key) throw Error('Set both ETH_LIVE_CERT and ETH_LIVE_KEY.')
+  const serve = cert
+    ? (fn) => secureServer({ cert: readFileSync(cert), key: readFileSync(key), minVersion: 'TLSv1.2' }, fn)
+    : createServer
   const host = ip + ':8138',
-    url = 'http://' + host + '/',
-    handle = classrooms(url),
+    url = (cert ? 'https://' : 'http://') + host + '/',
+    handle = classrooms(url, Date.now, file),
     student = api(handle, host)
   const files = new Map([
     ['/', ['student.html', 'text/html']],
     ['/student.js', ['student.js', 'text/javascript']],
     ['/style.css', ['../style.css', 'text/css']],
   ])
-  const server = createServer(async (req, res) => {
+  const server = serve(async (req, res) => {
     if (req.headers.host === host && req.url === '/session') return student(req, res)
     if (req.headers.host !== host || req.method !== 'GET' || !files.has(req.url)) {
       res.writeHead(404)
@@ -394,7 +471,8 @@ export function start(ip) {
       'Content-Type': type + ';charset=utf-8',
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy':
-        "default-src 'self';connect-src 'self' ws://" +
+        "default-src 'self';connect-src 'self' " +
+        (cert ? 'wss://' : 'ws://') +
         host +
         ";img-src data:;frame-ancestors 'none';base-uri 'none';form-action 'none'",
     })

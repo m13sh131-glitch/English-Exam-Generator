@@ -88,7 +88,9 @@ const node = (tag, text, key) => {
 let socket,
   retryAfter = 0
 async function socketWatch(signal) {
-  const ws = (socket ??= new WebSocket('ws://' + location.host + '/watch'))
+  const ws = (socket ??= new WebSocket(
+    (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/watch',
+  ))
   return new Promise((resolve, reject) => {
     const clear = () => {
       signal.removeEventListener('abort', cancel)
@@ -156,7 +158,7 @@ async function send(action = 'state', args = {}) {
       return
     }
     if (s.error) {
-      if (token && res.status === 400 && action !== 'answer') {
+      if (s.error !== 'Waiting for teacher recovery.' && token && res.status === 400 && action !== 'answer') {
         token = known = deadline = null
         sessionStorage.removeItem('seat')
         $('join').hidden = false
