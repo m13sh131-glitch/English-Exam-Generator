@@ -750,3 +750,15 @@ Tests · Chromium portable, all lesson and teacher tests including a new listeni
 Remaining work and limitations · Cross-engine and native verification pending. Human review and physical assistive technology remain external.
 
 Next step · Run Windows and browser CI, local packaging and paired performance comparisons.
+
+### Exercise six extension contracts independently
+
+Latest engineering commit `f2d869ec10cc` · B14, B20. Add executable examples for question, validator, snapshot exporter, activity, sealed resource and local AI boundaries.
+
+Modified files · docs/EXTENSIONS.md docs/V8-TRACEABILITY.md package.json tests/contracts.mjs and this log.
+
+Tests · All six tests passed with node --test tests/contracts.mjs. Chromium renderer termination and cold offline recovery also passed.
+
+Remaining work and limitations · No approved local AI model is present. Real inference remains unverified.
+
+Next step · Verify Windows native installation and paired performance, then archive the regression evidence.
