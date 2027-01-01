@@ -33,6 +33,7 @@ with sync_playwright() as w:
  p.keyboard.press('Control+k');p.fill('.command input','Exam studio');p.keyboard.press('Enter')
  p.fill('#count','6');p.click('#build')
  nav('Classroom');p.click('#publishClass')
+ p.wait_for_selector('#send')
  data=json.loads(p.evaluate("localStorage.getItem('eth.classes')"))[0]
  nav('Scanner')
  raw=download('#blank')
@@ -53,6 +54,7 @@ with sync_playwright() as w:
  p.fill('#paperCode','S1');p.check('#reviewed');p.click('#gradePaper')
  assert p.is_visible('#paperCode')
  p.locator('#marks select').last.select_option('-1');p.click('#gradePaper')
+ wait("JSON.parse(localStorage['eth.classes'])[0].rows.length===1")
  nav('Classroom')
  p.get_by_text('Activity roster').click()
  p.fill('#roster','s1, S2');p.click('#saveRoster')
@@ -61,6 +63,7 @@ with sync_playwright() as w:
  snapshot=download('#backupClass')
  p.get_by_text('Manage activity').click()
  p.click('#deleteClass')
+ p.wait_for_selector('#send',state='detached')
  p.set_input_files('#restoreClass',dict(name='backup.json',mimeType='application/json',buffer=snapshot))
  p.wait_for_selector('#send')
  nav('Analytics');p.get_by_text('Missing · S2',exact=True).wait_for()
@@ -86,6 +89,7 @@ with sync_playwright() as w:
  p.get_by_text('Grade an external paper').click()
  p.select_option('#paperChoices','5')
  p.fill('#externalKey','EA');p.click('#externalPaper')
+ p.wait_for_selector('#send',state='detached')
  assert not p.locator('#send').count()
  nav('Scanner')
  p.evaluate("""async()=>{

@@ -22,6 +22,11 @@ with sync_playwright() as pw:
                 page.keyboard.press('Enter')
                 page.keyboard.press('Tab')
                 expect(page.locator('#writingTitle')).to_be_focused()
+                if page.locator("#mixCurrent").count():
+                    page.keyboard.press("Tab")
+                    expect(page.locator("#mixCurrent")).to_be_focused()
+                page.keyboard.press("Tab")
+                expect(page.locator("#mixedScript")).to_be_focused()
                 page.keyboard.press('Tab')
                 expect(page.locator('.responseKind')).to_be_focused()
             page.wait_for_timeout(400)

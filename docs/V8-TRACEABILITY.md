@@ -226,3 +226,13 @@ Checks · npm run integration passed the additional conflict case plus scanning,
 Open · The simulated Node adapter supplements real Chromium fixtures. No runtime libraries changed.
 
 Next · Finish cross-browser, installer, performance and regression verification and record results in both matrices.
+
+### B04, B07, B15, B20 · Wait for completed classroom actions and verify keyboard access to mixed scripts
+
+The local offline test read an absent record while creation was pending. Hosted 53196306354 expected Tab to skip the new script field. Check durable activity state before scanning or importing and assert each relevant keyboard stop.
+
+Checks · Chromium multipage, offline, archive and V7 upgrade passed. tests/accessibility.py passed five English and five Arabic axe states with keyboard assertions.
+
+Open · Physical scanner, high contrast OS and assistive technology checks remain open.
+
+Next · Watch the new PR checks and finish the phonics guide and verification package.

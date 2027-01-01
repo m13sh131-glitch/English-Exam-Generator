@@ -15,6 +15,7 @@ with sync_playwright() as w:
     p.fill('#externalKey','E'*100)
     p.fill('#externalWeights',','.join(['2']*100))
     p.click('#externalPaper')
+    expect(p.locator('#work')).to_contain_text('100 questions')
     nav('Scanner')
     p.wait_for_selector('#sheetPage')
     assert p.locator('#sheetPage option').count()==3
