@@ -193,12 +193,35 @@ function markers(gray, w, h) {
     throw Error('Markers unclear. Tap the four squares clockwise starting at top left.')
   return corners
 }
+// Only registration searches the reduced image. Every ID bit, answer and
+// reference sample still comes from the original luminance buffer.
+function coarseCorners(gray, w, h) {
+  const width = w >> 1,
+    height = h >> 1,
+    small = new Uint8Array(width * height)
+  for (let y = 0; y < height; y++) {
+    let i = 2 * y * w
+    for (let x = 0; x < width; x++, i += 2)
+      small[y * width + x] = (gray[i] + gray[i + 1] + gray[i + w] + gray[i + w + 1] + 2) >> 2
+  }
+  return markers(small, width, height).map(({ x, y, weight }) => ({ x: x * 2 + 0.5, y: y * 2 + 0.5, weight }))
+}
 export function analyze({ data, width: w, height: h }, id, count, points, choices, model = 'A') {
   const pages = pagesFor(count)
   const gray = new Uint8Array(w * h)
   for (let i = 0; i < gray.length; i++)
     gray[i] = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8
-  const found = points || markers(gray, w, h)
+  if (!points && Math.min(w, h) >= 900) {
+    try {
+      return readSheet(gray, w, h, coarseCorners(gray, w, h), id, count, pages, choices, model)
+    } catch {
+      // A faint or cropped marker can be lost on reduction. Re-run the
+      // complete registration and ID checks before requiring manual corners.
+    }
+  }
+  return readSheet(gray, w, h, points || markers(gray, w, h), id, count, pages, choices, model)
+}
+function readSheet(gray, w, h, found, id, count, pages, choices, model) {
   let map, corners
   function light(x, y, r) {
     let total = 0,

@@ -59,6 +59,16 @@ test('synthetic registration, mark rejection and ID mismatch', () => {
       ['Multiple', 'Uncertain', 'Blank'],
     )
     if (variant === 'normal') {
+      const manual = analyze(pixels, id, 40, [
+        { x: 160, y: 153 },
+        { x: 1040, y: 153 },
+        { x: 1040, y: 1447 },
+        { x: 160, y: 1447 },
+      ])
+      assert.deepEqual(
+        manual.rows.map((r) => r.answer),
+        rows.map((r) => r.answer),
+      )
       assert.throws(() => analyze(pixels, 'abcdef12', 40), /ID/)
       ctx.fillRect(-500, -707, 100, 100)
       assert.throws(() => analyze(ctx.getImageData(0, 0, cv.width, cv.height), id, 40))
