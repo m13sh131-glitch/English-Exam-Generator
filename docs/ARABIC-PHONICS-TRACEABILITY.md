@@ -75,3 +75,52 @@ Next · Run Windows and browser CI, local packaging and paired performance compa
 ### P26, P28 · Cold restart and hosted Chrome checks
 
 Recovered at 682cd3d8d44d. The Chromium checks now poll via direct browser evaluation so the shipped security policy stays active. Replayed all 28 worlds and 20 offline games and confirmed persistence. Firefox 153, WebKit 26.5 and Edge 159 passed offline launch, the seven-card lesson, game menu and tracing. Physical devices and human pronunciation review remain open. Next run the updated Chromium CI, benchmark and verify the installer evidence.
+
+## Current acceptance record
+
+P01 continues the interrupted Hub. P02–P26 had no separate Arabic module at the beta.3 baseline. Existing engines are identified below. P27–P30 carry forward project controls. The earlier entries above record each step in order. For the current engineering backlog use [Roadmap](ROADMAP.md). The [report](ARABIC-PHONICS-REPORT.md) provides the interaction matrix and [audit](ARABIC-PHONICS-AUDIO-AUDIT.md) separates audio checks from approval.
+
+Run the Node file with `node --test tests/phonics.mjs`. Python filenames below use `python tests/NAME.py` with the local server on port 8137. In the source column, module basenames resolve under kids/ unless qualified. “Passed” identifies the specified fixture only.
+
+| ID | Previous → current | Source | Verification and result | Remaining requirement or blocker |
+|---|---|---|---|---|
+| P01 | Interrupted → recovered | V8-CONTINUATION, V8-TRACEABILITY | Branch, git history and local briefs checked | No evidence of unsaved editor buffers. Retain open B rows |
+| P02 | Kids Zone → both launch points | teacher/start.js, teacher/shell.js, phonics.js | phonics, phonics_games passed | Premium design judgement requires observation with learners |
+| P03 | Alphabet tracing → interactive lessons | phonics-data.js, phonics.js | phonics opened 28 × 7, five pictures and four positions per lesson | Check ligatures on physical devices |
+| P04 | No inventory → 196 core and 54 extra | phonics-data.js | Node passed hamza, joins, sukun and inventory | Qualified language review open |
+| P05 | New → RTL cards | phonics.js, phonics.css | phonics passed card geometry and Baa playback | Inspect diacritics across fonts and devices |
+| P06 | No references → playable, pending review | assets/phonics-audio.js, scripts/phonics-audio.py, phonics-player.js | phonics passed 418 signals and 84 durations | 0 human approvals. Verified MSA voices needed |
+| P07 | Generic microphone → guided repetition | phonics-player.js, phonics.js | phonics passed prompts, permission denial, fake device and discard | Real microphones and voice availability vary |
+| P08 | New → timed highlights and motion | phonics.js, phonics.css | phonics and demo show selected patterns | Only selected constructions observed. More detailed transitions open |
+| P09 | General child theme → dedicated art | phonics-art.js, phonics.css | Six browser captures inspected | Limited ambient interactions and character poses |
+| P10 | New → 28 scene configurations | phonics-art.js, phonics-data.js | Node rendered distinct scenes, phonics opened all | Shared landscape components. More scene-specific objects open |
+| P11 | No dictionary → 140 illustrated words | phonics-art.js, phonics-data.js | Node renders and UI picture counts passed | Symbolic art and shared motion remain. Check meaning individually |
+| P12 | New → Noura and guidance | phonics-art.js, phonics-player.js | Demo and offline lesson showed owl and written cues | Some gestures share poses. Spoken help requires a local voice |
+| P13 | New → open progress map | phonics.js, phonics-teacher.js | phonics, phonics_teacher passed | Path arranged in groups. Assignments apply to the workspace |
+| P14 | 100 legacy settings → 20 additional activities | phonics-games.js | phonics_games completed, replayed and saved all 20 | Related choice games share controls. Random decks not exhaustive |
+| P15 | New → contextual sukun | phonics-data.js, phonics-games.js | Node checked six examples, games 6 and 17 passed | Additional dedicated writing and animated segmentation open |
+| P16 | Five words → eight and freehand | tracing.js, phonics-games.js | tracing, phonics_games passed replay, undo and keyboard | Contextual forms include examples, not full guided paths. Physical pen untested |
+| P17 | New → nine selectable levels | phonics.js, phonics-school.js | Browser lesson and saved settings checked | Teacher controls sequence. Adaptive pacing unvalidated |
+| P18 | Stars → optional collection and certificate | phonics.js, phonics-games.js, phonics-print.js | Game success, collection and certificate fixtures passed | Review appeal and badge variety with teachers |
+| P19 | Generic planner → configurable phonics plans | phonics-school.js, phonics-teacher.js | phonics_teacher passed 40 plans and duplicate protection | Local class and planner integration. No automatic remote assignment |
+| P20 | Class codes → phonics dashboard | shared/progress.js, phonics-school.js | phonics_teacher passed per-code view and CSV/XLSX | History capped. Multiple devices require reconciliation |
+| P21 | New → recording, picture and listening studio | phonics-teacher.js, phonics-player.js | phonics_teacher passed preview gate, imports, mock capture and activity | Limited activity types. Self-attested local approval |
+| P22 | Shared exports → 14 Arabic materials | phonics-print.js, teacher/exports.js, shared/office.js | phonics_print parsed 14 A4 PDFs and 14 editable DOCX files | Baa sample. Native Word and printer inspection open |
+| P23 | Existing responsive shell → RTL child controls | phonics.css, phonics.js | phonics, phonics_accessibility, browser_zoom passed five axe states, widths and zoom | Screen reader, phone, tablet and pen trials open |
+| P24 | New → local reusable assets | phonics-art.js, phonics.css, student-sw.js | python docs/evidence/beta.4/animation.py measured 90 intervals per width | Headless timing only. Battery and GPU use unmeasured |
+| P25 | Hub vault → private and teaching files | shared/vault.js, phonics-teacher.js, student-sw.js | Offline playback, corrupt file rejection and restoration passed | Separate private backup required. Prior versions and exports may retain data |
+| P26 | Older suites → Node and five browser suites | tests/phonics*.py, tests/portability.py | Chromium detailed, Firefox, WebKit and Edge offline smoke passed | No full matrix of devices, words and activities |
+| P27 | Existing → maintained | docs/LICENSES.md, lockfiles | Local assets, public standard runners and free tools | No paid speech, inference, deployment or signing |
+| P28 | Existing log → two matrices | docs/V8-CONTINUATION.md | git log and branch checkpoints | Next step in final log |
+| P29 | Earlier deliverables → review package | scripts/package.py, docs/evidence/beta.4 | Local ZIP checks, demo decode and Windows runner | Temporary native artifact. Pending education and field checks above |
+| P30 | Draft → held | PR #2 | Check head and main with git ls-remote | Owner controls release. No publication or native iOS work |
+
+### P01–P30, B11, B17 · Document Arabic lessons, activity mechanics, measured performance and review gates
+
+Added the Arabic teacher walkthrough, 30-row acceptance record, 20-activity comparison, audio review evidence, six screenshot links, motion timing and paired Hub workload results.
+
+Checks · Three phonics Node tests passed. MP4 decoded end to end. Two 90-interval animation samples and five benchmark pairs completed. Browser regression continues from the verified online and offline checks.
+
+Open · 418 synthetic references need human review. No independently approved curriculum items. Gradebook fingerprint protects cooperating writers only. Performance changes are mixed.
+
+Next · Complete the remaining regression, public runner evidence and original B01–B24 acceptance record.

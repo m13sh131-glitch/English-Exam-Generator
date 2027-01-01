@@ -1,41 +1,37 @@
 # Browser performance comparison
 
-Chromium 156.0.8078.79, Linux loopback, 5 alternating pairs. Commits `49b1c1f18105` and `4f9d0b4762a3`. Each sample uses a new browser context at 1440 × 960. Run `python tests/compare.py`. Values are medians [lower, upper quartile] in milliseconds unless indicated. Budgets are local investigation thresholds, not user-facing promises.
+Chromium 156.0.8078.79, Linux loopback, 5 alternating pairs. Commits `13c3bfef5304` and `bafe7d86d86e`. Each sample uses a new browser context at 1440 × 960. Run `python tests/compare.py`. Values are medians [lower, upper quartile] in milliseconds unless indicated. Budgets are local investigation thresholds, not user-facing promises.
 
-| Workload | beta.2 | beta.3 | Budget | Result |
+| Workload | beta.3 | beta.4 | Budget | Result |
 |---|---|---|---|---|
-| Library | 715.90 [582.40, 789.50] | 730.70 [669.00, 752.60] | 1200 | within |
-| Offline reload | 259.70 [253.50, 310.70] | 217.10 [215.30, 281.70] | 900 | within |
-| 20 bank filters | 39.70 [37.80, 40.40] | 18.30 [16.20, 18.90] | 350 | within |
-| Generate 100 | 46.40 [45.80, 66.70] | 75.90 [70.10, 89.00] | 1500 | within |
-| Designed PDF | 257.30 [227.06, 309.22] | 339.90 [300.06, 357.19] | 4000 | within |
-| Editable DOCX | 59.90 [57.59, 61.68] | 58.50 [51.08, 59.00] | 2500 | within |
-| Open game | 34.50 [27.90, 36.10] | 24.40 [23.80, 26.70] | 1000 | within |
-| OMR sheet | 146.90 [142.60, 168.00] | 87.40 [75.90, 89.10] | 120 | within |
-| Subresources (KiB) | 112.39 [112.39, 112.39] | 125.62 [125.62, 125.62] | 160 | within |
-| Heap (MiB) | 2.69 [2.69, 2.69] | 2.70 [2.70, 2.70] | 8 | within |
+| Library | 484.00 [469.20, 609.70] | 508.90 [495.90, 515.60] | 1200 | within |
+| Offline reload | 138.80 [136.60, 181.70] | 135.40 [130.20, 140.00] | 900 | within |
+| 20 bank filters | 12.00 [10.70, 21.70] | 12.10 [12.00, 15.10] | 350 | within |
+| Generate 100 | 44.60 [42.60, 50.00] | 47.20 [42.80, 53.80] | 1500 | within |
+| Designed PDF | 196.61 [165.93, 312.81] | 223.11 [206.76, 259.36] | 4000 | within |
+| Editable DOCX | 51.25 [47.62, 58.14] | 35.26 [32.06, 36.31] | 2500 | within |
+| Open game | 17.60 [17.50, 19.80] | 26.30 [26.10, 26.60] | 1000 | within |
+| OMR sheet | 76.60 [68.20, 81.80] | 64.10 [63.00, 69.20] | 120 | within |
+| Subresources (KiB) | 125.62 [125.62, 125.62] | 126.11 [126.11, 126.11] | 160 | within |
+| Heap (MiB) | 2.70 [2.70, 2.70] | 2.70 [2.70, 2.70] | 8 | within |
 
 Library and offline reload measure navigation load events. Offline reload follows service worker control. Encoded subresources and approximate JavaScript heap are sampled on the initial library. Filter and generation timings cover synchronous UI work. Export timings include a browser download of a 12-question designed paper. OMR measures full-size Grid 2 recognition without camera or decoding. Game opening includes the first board layout. Small differences can reflect scheduling, cache warmth, fonts or garbage collection.
 
-## Interpreting the measurements
+## Services and large workspace
 
-The initial comparison on 670d11e measured median full-size OMR at 249.4 ms. It exceeded the original 120 ms investigation threshold. After reducing the marker detection grid, the next paired run measured 87.4 ms versus 146.9 ms on beta.2. The original ID and mark samples are still full size. The two independent runs had different host load. Use the within-run comparison in the table.
+Run `python tests/compare_services.py` with Tesseract English data. The local host sample measures 60 simulated subscribers. The backup uses 150 synthetic plans. Medians and inclusive quartiles are reported in ms unless the row says bytes. The raw [browser](evidence/beta.4/performance.json) and [service](evidence/beta.4/performance-services.json) samples preserve both revisions. Tooling and the audit ran during part of the service series, so compare small differences cautiously.
 
-The library has an additional 13.23 KiB of encoded resources in this comparison. The new larger tab icon accounts for most of the change. No question bank, demonstration dataset, OCR engine or speech model is needed to display the first shelf. The beta.2 historical 590.6 ms figure used a different server with service workers blocked. The paired load times overlap. There is no evidence of a reliable cold-load gain. Filtering is faster after building a normalized per-grade index. The 100-question validation and the PDF Unicode layer add work, with both medians higher than the paired baseline.
-
-## Host, OCR and workspace measurements
-
-Run `python tests/compare_services.py` with English Tesseract. Five alternating pairs compared 49b1c1f and 1cdcbe6 on the same Linux machine. Each sample used a separate Node process and new browser profile. The second run below followed packaging. The first run overlapped installer compression and had much higher variability. Both raw series are in the evidence ZIP. The last pair also overlapped the visual test. Values are median [inclusive lower and upper quartile] in ms. Treat the budgets as local diagnostic thresholds.
-
-| Workload | beta.2 | beta.3 | Budget | Result |
+| Workload | beta.3 | beta.4 | Budget | Result |
 |---|---|---|---|---|
-| Host 60 seats | 0.98 [0.94, 1.36] | 1.71 [1.48, 1.81] | 100 | within |
+| Host 60 seats | 1.94 [1.17, 3.20] | 1.06 [1.03, 1.14] | 100 | within |
 | JSON bytes | 13980.00 [13980.00, 13980.00] | 13980.00 [13980.00, 13980.00] | — | size |
-| English OCR | 492.03 [466.65, 498.09] | 546.58 [530.48, 553.90] | 2000 | within |
-| Save 150 plans | 601.00 [486.00, 625.00] | 749.20 [684.60, 796.30] | 3000 | within |
-| Restore 150 plans | 458.10 [408.70, 471.40] | 441.60 [422.50, 566.80] | 5000 | within |
+| English OCR | 381.67 [314.36, 419.11] | 372.98 [326.25, 485.60] | 2000 | within |
+| Save 150 plans | 755.50 [531.20, 782.80] | 580.70 [556.70, 639.50] | 3000 | within |
+| Restore 150 plans | 324.30 [298.70, 337.90] | 357.40 [336.00, 447.10] | 5000 | within |
 | File bytes | 10524426.00 [10524426.00, 10524426.00] | 10524426.00 [10524426.00, 10524426.00] | — | size |
 
-Host time measures a single state change delivered to 60 in-process waiting readers in one room. JSON bytes exclude transport overhead. In a separate 60-seat beta.3 WebSocket loopback test the median was 12.68 ms, p95 13.13 ms, 19,800 JSON bytes and process RSS 87,105,536 bytes. The browser test reconnected after a reload and ran again without WebSockets. These figures exclude classroom Wi-Fi, physical devices and room creation.
+The library and generation medians increased 24.9 and 2.6 ms. The designed visual PDF increased 26.5 ms and game opening increased 8.7 ms. Median OMR and Word times fell 12.5 and 15.99 ms. Filtering was near parity and the cold library heap estimate was unchanged. Grade indexing and reuse of normalized tokens avoid repeating work, but these measurements cannot isolate their effect. All medians met the local thresholds. The slower cases remain optimization targets. Profile first-open module parsing, layout and image encoding separately before changing caches. Preserve the validation, revision and accessibility checks.
 
-OCR starts an English Tesseract process on an identical 1100 × 300 generated image. The fixture checks a recognized word. It excludes camera and upload time. Workspace timings cover 150 synthetic Arabic plans, validation, serialization and verified restoration, followed by full equality checks. Beta.3 additionally hashes sections and journals replacement. Save time increased in the second comparison. Restore quartiles overlap. The larger 12,643,084-byte test passed separately on beta.3 with 150 plans and 30 resources. Beta.2 rejects that file size, so there is no equivalent time for it. No overall speedup is inferred.
+## Phonics
+
+[Script](evidence/beta.4/animation.py) · [Output](evidence/beta.4/animation.txt). Chromium 156 on Linux, two disposable contexts with motion enabled. The map appeared in 1467 ms at 1366 × 960 and 1345 ms at 390 × 844. After selecting the door, both samples had 90 frame intervals with 16.7 ms median, 16.8 ms p95 and zero intervals above 50 ms. Approximate JS heap was 7.44 MB and encoded subresources were 2,281,628 bytes per sample. The service worker also caches the allowlist. Frame callbacks do not measure presentation quality on real phones, energy use, GPU load or long-session memory growth.

@@ -1,0 +1,5 @@
+156.0.8078.79
+Map 1366 1466.7999999970198 ms from navigation
+{"frames": 90, "medianMs": 16.699999999999818, "p95Ms": 16.799999999999955, "over50ms": 0, "heapBytes": 7440514, "encodedSubresourceBytes": 2281628}
+Map 390 1344.7000000029802 ms from navigation
+{"frames": 90, "medianMs": 16.699999999999818, "p95Ms": 16.799999999999955, "over50ms": 0, "heapBytes": 7436718, "encodedSubresourceBytes": 2281628}
