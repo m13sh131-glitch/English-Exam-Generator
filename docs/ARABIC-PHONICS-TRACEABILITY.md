@@ -11,3 +11,13 @@ Checks · node --test tests/phonics.mjs passed inventory, special cases, identit
 Open · No human verification. Synthetic phonemes need review and teacher replacement.
 
 Next · Draw interactive scenes and wire the adventure map, guided listening and teacher recordings.
+
+### P09, P10, P11, P12 · Illustrate 28 environments and the Arabic vocabulary with original SVG parts
+
+Created local vector animal, landscape, object, fruit and mascot parts, including joint groups for a wing, trunk and hinge. No external art calls.
+
+Checks · Three phonics tests passed including all 140 dictionary renders and 28 distinct scene compositions.
+
+Open · Some words use symbolic illustrations and environments share components.
+
+Next · Connect the map, responsive cards, guided sound player, microphone and progress store.

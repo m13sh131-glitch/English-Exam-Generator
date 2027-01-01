@@ -35,3 +35,11 @@ test('every clip has an explicit unverified manifest entry and long samples last
     for (let k = 0; k < 3; k++)
       assert.ok(audio[i + '-' + k].length < audio[i + '-' + (k + 3)].length, i + '-' + k)
 })
+import { art, scene } from '../kids/phonics-art.js'
+test('each scene composes its own landscape and illustrated dictionary', () => {
+  assert.equal(new Set(lessons.map((_, i) => scene(i))).size, 28)
+  for (const l of lessons) {
+    assert.equal(new Set(l.words.map((w) => art(w.pic))).size, 5)
+    for (const w of l.words) assert.doesNotMatch(art(w.pic), /undefined|script|href|NaN/)
+  }
+})
