@@ -1,4 +1,4 @@
-import { load, store, download } from '../shared/storage.js'
+import { savedList, download } from '../shared/storage.js'
 import { parsePack, readPack } from '../shared/packages.js'
 import { escape as e, shuffle } from '../engine.js'
 import { licenseFields } from './lesson.js'
@@ -7,7 +7,8 @@ import { choosePicture } from './pictures.js'
 import { zone } from '../kids/zone.js'
 
 export function creator(app, seed, notify) {
-  const library = load('eth.games', [])
+  const games = savedList('eth.games', (p) => typeof p?.title === 'string' && Array.isArray(p.items))
+  const unavailable = games.warning ? '<p role="alert" data-safety>' + e(games.warning) + '</p>' : ''
   const draft = structuredClone(seed || { title: '', objective: '', grade: 1, items: [] })
   let selected = -1
   const $ = (id) => app.querySelector('#' + id)
@@ -17,7 +18,8 @@ export function creator(app, seed, notify) {
     draw()
   }
   function draw() {
-    app.innerHTML = `<div class="studio"><section class="panel"><h2>My games</h2>
+    const library = games.items
+    app.innerHTML = `<div class="studio"><section class="panel"><h2>My games</h2>${unavailable}
  <label>Import a teacher game<input id="readGame" type="file" accept=".json"></label>
  <button id="newGame">New game</button>
  ${library.map((p, i) => `<div class="bankrow"><button data-library="${i}">${e(p.title)}</button> <button data-trash="${i}">Delete</button></div>`).join('')}
@@ -109,8 +111,7 @@ export function creator(app, seed, notify) {
       const next = library.slice()
       if (selected < 0) next.unshift(pack)
       else next[selected] = pack
-      if (!store('eth.games', next)) return notify('Storage full. Export the game instead.')
-      library.splice(0, library.length, ...next)
+      games.replace(next)
       open(pack, Math.max(0, selected))
       notify('Saved on this device.')
     })
@@ -146,14 +147,12 @@ export function creator(app, seed, notify) {
       (b) =>
         (b.onclick = () => {
           if (confirm('Delete this saved game?')) {
-            if (
-              store(
-                'eth.games',
-                library.filter((_, i) => i !== +b.dataset.trash),
-              )
-            )
+            try {
+              games.replace(library.filter((_, i) => i !== +b.dataset.trash))
               creator(app, null, notify)
-            else notify('Storage unavailable.')
+            } catch (err) {
+              notify(err.message)
+            }
           }
         }),
     )

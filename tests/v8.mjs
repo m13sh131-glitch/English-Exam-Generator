@@ -143,3 +143,40 @@ test('each bundled resource validates, round-trips and carries reuse information
     assert.equal((await unpack(packet)).sha256, packet.sha256)
   }
 })
+
+import { savedList } from '../shared/storage.js'
+test('stale, malformed and quota-blocked libraries keep the last good data', () => {
+  let raw = null
+  const storage = {
+    getItem: () => raw,
+    setItem(_key, value) {
+      raw = value
+    },
+  }
+  const open = () => savedList('eth5', (row) => typeof row?.title === 'string', storage)
+  const first = open(),
+    stale = open()
+  first.replace([{ title: 'Draft' }])
+  assert.throws(() => stale.replace([]), /another tab/)
+  assert.equal(raw, '[{"title":"Draft"}]')
+  first.replace([{ title: 'Newer' }])
+  storage.setItem = () => {
+    throw Error('Quota')
+  }
+  assert.throws(() => first.replace([]), /Storage full/)
+  assert.equal(first.items[0].title, 'Newer')
+  assert.equal(raw, '[{"title":"Newer"}]')
+  let writes = 0
+  storage.setItem = () => writes++
+  for (const damaged of ['{', 'null', '', '{}', '[null]', '[{"title":1}]']) {
+    raw = damaged
+    const list = open()
+    assert.ok(list.warning)
+    assert.throws(() => list.replace([]), /Cannot read/)
+  }
+  storage.getItem = () => {
+    throw Error('Blocked')
+  }
+  assert.throws(() => open().replace([]), /Cannot read/)
+  assert.equal(writes, 0)
+})

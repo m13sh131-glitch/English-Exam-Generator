@@ -1,3 +1,4 @@
+import { savedList } from './shared/storage.js'
 import { cameraPreview } from './teacher/camera.js'
 import { sheet, projection, bubble, analyze, paperItems, letters } from './teacher/omr.js'
 import { creator } from './teacher/creator.js'
@@ -23,10 +24,8 @@ let grade = 1,
   page = 0,
   answers = {},
   quizDone = false
-let saved = []
-try {
-  saved = JSON.parse(localStorage.getItem('eth5') || '[]')
-} catch {}
+const readExams = () => savedList('eth5', (s) => typeof s?.meta?.title === 'string' && Array.isArray(s.items))
+let exams = readExams()
 const stage = (g) =>
   !g ? 'Early years' : g <= 6 ? 'Elementary School' : g <= 9 ? 'Middle School' : 'High School'
 const pool = () => bank.filter((q) => q.grade === grade && validate(q))
@@ -309,13 +308,14 @@ function studio() {
     } catch (err) {
       return toast(err.message)
     }
-    saved.unshift({ items: structuredClone(items), meta: { ...meta }, date: new Date().toISOString() })
     try {
-      localStorage.setItem('eth5', JSON.stringify(saved))
+      exams.replace([
+        { items: structuredClone(items), meta: structuredClone(meta), date: new Date().toISOString() },
+        ...exams.items,
+      ])
       toast('Exam saved on this device.')
-    } catch {
-      saved.shift()
-      toast('Storage full or blocked. Export a package instead.')
+    } catch (err) {
+      toast(err.message)
     }
   }
   const action = (id, fn) =>
@@ -534,6 +534,13 @@ function renderQuiz() {
     }
 }
 function savedView() {
+  exams = readExams()
+  const saved = exams.items
+  if (exams.warning) {
+    app.innerHTML =
+      '<section class="panel"><p role="alert" data-safety>' + e(exams.warning) + '</p></section>'
+    return
+  }
   app.innerHTML = `<div class="panel"><h2>Saved on this device</h2>${saved.length ? saved.map((s, i) => `<div class="bankrow"><strong>${e(s.meta.title)}</strong><p>${gradeName(s.meta.grade)} · ${s.items.length} questions</p><button data-open="${i}">Open</button> <button data-delete="${i}">Delete</button></div>`).join('') : '<p>No saved exams yet.</p>'}</div>`
 }
 function books() {
@@ -662,19 +669,21 @@ document.addEventListener('click', (ev) => {
     renderPaper()
   }
   if (d.open !== undefined) {
-    let s = saved[Number(d.open)]
+    const s = exams.items[Number(d.open)]
+    if (!s) return savedView()
     variants = []
     items = structuredClone(s.items)
-    meta = { ...s.meta }
+    meta = structuredClone(s.meta)
     grade = meta.grade
     show('Exam Studio')
   }
   if (d.delete !== undefined) {
-    saved.splice(Number(d.delete), 1)
     try {
-      localStorage.setItem('eth5', JSON.stringify(saved))
-    } catch {}
-    savedView()
+      exams.replace(exams.items.filter((_, i) => i !== Number(d.delete)))
+      savedView()
+    } catch (err) {
+      toast(err.message)
+    }
   }
 })
 document.addEventListener('change', (ev) => {

@@ -398,6 +398,10 @@ Invalid workspace backup. No changes applied.|نسخة مساحة العمل غ�
 Damaged or unsupported record. Restore a backup.|السجل تالف أو غير مدعوم. استعد نسخة احتياطية.
 Workspace exceeds 12 MB. Use individual tool exports.|يتجاوز حجم مساحة العمل ١٢ ميغابايت. صدّر البيانات من كل أداة على حدة.
 Workspace changed. Reopen the backup.|تغيرت مساحة العمل. أعد فتح النسخة الاحتياطية.
+Cannot read saved work. Keep the original data and export your draft.|تعذّرت قراءة العمل المحفوظ. احتفظ بالبيانات الأصلية وصدّر مسودتك.
+Storage full or blocked. Export your draft instead.|مساحة التخزين ممتلئة أو محظورة. صدّر مسودتك.
+Saved work changed in another tab. Export your draft, then reload.|تغيّر العمل المحفوظ في علامة تبويب أخرى. صدّر مسودتك ثم أعد تحميل الصفحة.
+Check your draft before saving.|تحقق من مسودتك قبل الحفظ.
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),

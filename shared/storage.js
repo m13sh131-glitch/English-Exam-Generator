@@ -23,3 +23,49 @@ export function download(name, data, type = 'application/json') {
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
+
+// Keep the exact bytes seen by the editor. A missing key and a failed read
+// must remain distinct, or the first save could destroy an unreadable library.
+export function savedList(key, validRow, storage) {
+  let baseline,
+    items = []
+  const unreadable = 'Cannot read saved work. Keep the original data and export your draft.'
+  const unavailable = 'Storage full or blocked. Export your draft instead.'
+  let warning
+  try {
+    storage ??= localStorage
+    const raw = storage.getItem(key)
+    const parsed = JSON.parse(raw ?? '[]')
+    if (!Array.isArray(parsed) || !parsed.every(validRow)) throw Error()
+    items = parsed
+    baseline = raw
+  } catch {
+    warning = unreadable
+  }
+  return {
+    warning,
+    get items() {
+      return items
+    },
+    replace(next) {
+      if (warning) throw Error(warning)
+      if (!Array.isArray(next) || !next.every(validRow)) throw Error('Check your draft before saving.')
+      const raw = JSON.stringify(next)
+      let current
+      try {
+        current = storage.getItem(key)
+      } catch {
+        throw Error(unavailable)
+      }
+      if (current !== baseline)
+        throw Error('Saved work changed in another tab. Export your draft, then reload.')
+      try {
+        storage.setItem(key, raw)
+      } catch {
+        throw Error(unavailable)
+      }
+      baseline = raw
+      items = next
+    },
+  }
+}

@@ -90,11 +90,14 @@ function palette() {
   ])
   counts.forEach((_, i) => entries.push([gradeName(i), () => go('Grade', i)]))
   try {
-    JSON.parse(localStorage.getItem('eth5') || '[]').forEach((s, i) =>
+    const raw = localStorage.getItem('eth5')
+    JSON.parse(raw ?? '[]').forEach((s, i) =>
       entries.push([
         'Exam · ' + s.meta.title,
         async () => {
           await go('Saved Exams')
+          // Never use an old search index to open a different paper.
+          if (localStorage.getItem('eth5') !== raw) return
           $('app')
             .querySelector('[data-open="' + i + '"]')
             ?.click()
