@@ -834,3 +834,15 @@ Tests · Chromium multipage, offline, archive and V7 upgrade passed. tests/acces
 Remaining work and limitations · Physical scanner, high contrast OS and assistive technology checks remain open.
 
 Next step · Watch the new PR checks and finish the phonics guide and verification package.
+
+### Document Arabic lessons, activity mechanics, measured performance and review gates
+
+Latest engineering commit `596746c73ada` · P01–P30, B11, B17. Added the Arabic teacher walkthrough, 30-row acceptance record, 20-activity comparison, audio review evidence, six screenshot links, motion timing and paired Hub workload results.
+
+Modified files · docs/ARABIC-PHONICS-AUDIO-AUDIT.md docs/ARABIC-PHONICS-GUIDE.md docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/PERFORMANCE.md docs/evidence/beta.4/animation.py docs/evidence/beta.4/animation.txt docs/evidence/beta.4/performance-services.json docs/evidence/beta.4/performance.json docs/screens/phonics-games.png docs/screens/phonics-pen.png docs/screens/phonics-tools.png and this log.
+
+Tests · Three phonics Node tests passed. MP4 decoded end to end. Two 90-interval animation samples and five benchmark pairs completed. Browser regression continues from the verified online and offline checks.
+
+Remaining work and limitations · 418 synthetic references need human review. No independently approved curriculum items. Gradebook fingerprint protects cooperating writers only. Performance changes are mixed.
+
+Next step · Complete the remaining regression, public runner evidence and original B01–B24 acceptance record.
