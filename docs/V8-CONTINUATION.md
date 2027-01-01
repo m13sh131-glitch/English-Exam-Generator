@@ -227,3 +227,15 @@ Tests · All 10 tests in tests/v8.mjs passed. Chromium tests/offline.py passed w
 Remaining work and limitations · The comparison cannot guarantee simultaneous cross-process writes. GitHub run 53094401393 failed at tests/studio.py line 137 while planner restore and deletion overlapped. The new upgrade test passed locally and runs separately with full history.
 
 Next step · Serialize planner mutations and make Studio wait for deletion and actual field restoration. Retest, then regenerate all packages and hashes.
+
+### Order planner deletion and restore and wait for committed lesson fields
+
+Latest engineering commit `0b137cb2a3e5` · Queued vault removals behind pending saves. Planner locks competing edits during writes, ignores late results after navigation, clears the file input for retries and displays the restored week even with a stale class filter. Added Arabic status and destructive confirmations.
+
+Modified files · shared/vault.js student-sw.js teacher/arabic.js teacher/planner.js tests/studio.py and this log.
+
+Tests · Two OCR-enabled Studio runs passed with exact deletion and restoration states. The second also verified immediate save followed by deletion leaves neither a current nor a previous record. Prior push passed GitHub run 53094637130.
+
+Remaining work and limitations · The planner lock is per view. Independent tabs can still edit the same planner. Physical hardware, native language and model checks remain outstanding.
+
+Next step · Run the final regression, V7 upgrade rehearsal and x64 cross-build. Verify current hashes, synchronize the report and update draft PR #2.
