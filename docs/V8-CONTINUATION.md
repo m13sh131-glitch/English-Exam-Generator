@@ -381,3 +381,15 @@ Tests · Assessment test passed twice consecutively with explicit eight-mark ass
 Remaining work and limitations · Native DOCX save and uninstall require the next workflow run. No physical verification. Earlier failing runs remain visible.
 
 Next step · Dispatch the revised Windows test, compare equivalent beta.2 and beta.3 browser workloads, then complete the remaining verification matrix.
+
+### Introduce an isolated sample class, tool favorites and indexed bank search
+
+Latest engineering commit `f033e101d80b` · 14, 18, 19, 21 · Interactive grade 5 demonstration, private synthetic roster, weekly history, revision quizzes, pinned search results, additional Arabic translations, control audit and browser workflow.
+
+Modified files · .github/workflows/test.yml app.js docs/V8-TRACEABILITY.md docs/screens/blueprint-ar.png docs/screens/demo.png student-sw.js teacher/arabic.js teacher/demo.js teacher/shell.css teacher/shell.js teacher/start.js tests/portability.py tests/v8.mjs and this log.
+
+Tests · 14 V8 tests, real Chromium keyboard, offline search, phone and tablet RTL layouts, content preservation and favorites, package archives, workflow syntax passed. Captured real interface screens.
+
+Remaining work and limitations · Firefox and WebKit installation locally returned HTTP 403. Hosted checks pending. Untranslated reports, guided onboarding, physical devices and screen readers require further work.
+
+Next step · Run comparative offline performance tests on both versions and inspect hosted browser and Windows results.
