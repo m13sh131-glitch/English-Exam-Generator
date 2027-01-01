@@ -798,3 +798,15 @@ Tests · All 54 Node checks, writers with real and injected lag, restore_guard, 
 Remaining work and limitations · Older clients do not participate. A mismatch after manual editing, abrupt storage loss or legacy app use can require exporting the profile and an explicit reviewed restore. Web storage and IDB cannot be committed as a single transaction.
 
 Next step · Repeat the disposable process crash test, high zoom checks, paired benchmarks, full browser suites and both installer builds.
+
+### Exercise whole-browser termination during restore and real browser zoom
+
+Latest engineering commit `1e076b8656ac` · B02, B15, B20, P23. Test isolated renderer and entire browser crashes with a pending restore transaction. Added actual Chromium zoom through disposable preferences. Recorded geometry for the library, RTL blueprint, map and lesson.
+
+Modified files · docs/ACCESSIBILITY.md docs/V8-TRACEABILITY.md tests/browser_zoom.py tests/renderer_recovery.py and this log.
+
+Tests · Both crash modes passed with an interrupted legacy value and marker on disk and original planner recovered offline. browser_zoom.py passed at ratios 2 and 4 with 640 and 320 CSS pixels respectively.
+
+Remaining work and limitations · The browser may flush the marker before other keys. Early crash runs observed both states. Hardware power loss and assistive technology trials remain open.
+
+Next step · Build the new Windows installer, run the final suite and compare the new storage guard with beta.3.
