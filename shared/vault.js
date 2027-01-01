@@ -1,4 +1,4 @@
-import { restoreMarker as marker, requireStableWorkspace } from './storage.js'
+import { restoreMarker as marker, requireStableWorkspace, workspaceLock as lock } from './storage.js'
 // All bytes are local. A checksum is not a signature or authorization.
 export async function digest(value) {
   const bytes = new TextEncoder().encode(JSON.stringify(value))
@@ -65,31 +65,34 @@ function read(key) {
 // transaction, including deletes. Legacy rows acquire a revision on first edit.
 function mutate(key, data, session) {
   const copy = structuredClone(data)
-  return enqueue(async () => {
-    const next = copy === undefined ? undefined : await seal(copy)
-    let stale = false,
-      saved
-    try {
-      await transaction('readwrite', (store) => {
-        const req = store.get(key)
-        req.onsuccess = () => {
-          const row = req.result
-          if (session && revision(row) !== session.revision) {
-            stale = true
-            store.transaction.abort()
-            return
+  return enqueue(() =>
+    lock(async () => {
+      requireStableWorkspace()
+      const next = copy === undefined ? undefined : await seal(copy)
+      let stale = false,
+        saved
+      try {
+        await transaction('readwrite', (store) => {
+          const req = store.get(key)
+          req.onsuccess = () => {
+            const row = req.result
+            if (session && revision(row) !== session.revision) {
+              stale = true
+              store.transaction.abort()
+              return
+            }
+            saved = next ? updated(row, next) : { revision: crypto.randomUUID() }
+            store.put(saved, key)
           }
-          saved = next ? updated(row, next) : { revision: crypto.randomUUID() }
-          store.put(saved, key)
-        }
-      })
-    } catch (err) {
-      if (stale) throw Error(conflict)
-      throw err
-    }
-    if (session) session.revision = revision(saved)
-    return saved
-  })
+        })
+      } catch (err) {
+        if (stale) throw Error(conflict)
+        throw err
+      }
+      if (session) session.revision = revision(saved)
+      return saved
+    }),
+  )
 }
 export function put(key, data) {
   return mutate(key, data)
@@ -137,22 +140,24 @@ const localValues = () => Object.fromEntries(legacy.map((k) => [k, localStorage.
 const versions = new WeakMap()
 export async function workspaceSnapshot() {
   await queue
-  requireStableWorkspace()
-  const records = {},
-    baseline = {}
-  await transaction('readonly', (store) => {
-    for (const k of keys) {
-      const req = store.get(k)
-      req.onsuccess = () => {
-        records[k] = req.result?.current ?? null
-        baseline[k] = revision(req.result)
+  return lock(async () => {
+    requireStableWorkspace()
+    const records = {},
+      baseline = {}
+    await transaction('readonly', (store) => {
+      for (const k of keys) {
+        const req = store.get(k)
+        req.onsuccess = () => {
+          records[k] = req.result?.current ?? null
+          baseline[k] = revision(req.result)
+        }
       }
-    }
+    })
+    const snapshot = { format: 'eth-workspace/8', local: localValues(), records }
+    requireStableWorkspace()
+    versions.set(snapshot, baseline)
+    return snapshot
   })
-  const snapshot = { format: 'eth-workspace/8', local: localValues(), records }
-  requireStableWorkspace()
-  versions.set(snapshot, baseline)
-  return snapshot
 }
 export async function revisions(key) {
   if (!keys.includes(key)) throw Error('Unknown document.')
@@ -196,7 +201,7 @@ function writeLocal(values) {
 // before the first legacy mutation. Deleting the journal commits with IDB.
 const journal = 'restore.journal.1'
 export { marker }
-const lock = (fn) => (globalThis.navigator?.locks ? navigator.locks.request('eth.restore', fn) : fn())
+
 async function repair() {
   const id = localStorage.getItem(marker)
   if (!id) return false

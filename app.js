@@ -1,7 +1,7 @@
 import { groupCode, related } from './shared/progress.js'
 import { validationReport } from './teacher/quality.js'
 import { weight, totalMarks, result as scoreRow } from './shared/assessment.js'
-import { savedList, requireStableWorkspace } from './shared/storage.js'
+import { savedList, requireStableWorkspace, workspaceLock } from './shared/storage.js'
 import { cameraPreview } from './teacher/camera.js'
 import { sheet, projection, bubble, analyze, paperItems, letters, pagesFor } from './teacher/omr.js'
 import { creator } from './teacher/creator.js'
@@ -305,7 +305,7 @@ function studio() {
       toast(err.message)
     }
   }
-  $('save').onclick = () => {
+  $('save').onclick = async () => {
     if (!items.length) return toast('Generate an exam first.')
     try {
       review(items)
@@ -313,7 +313,7 @@ function studio() {
       return toast(err.message)
     }
     try {
-      exams.replace([
+      await exams.replace([
         { items: structuredClone(items), meta: structuredClone(meta), date: new Date().toISOString() },
         ...exams.items,
       ])
@@ -698,7 +698,7 @@ function zip(files) {
     { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
   )
 }
-document.addEventListener('click', (ev) => {
+document.addEventListener('click', async (ev) => {
   let b = ev.target.closest('button')
   if (!b) return
   let d = b.dataset
@@ -743,7 +743,7 @@ document.addEventListener('click', (ev) => {
   }
   if (d.delete !== undefined) {
     try {
-      exams.replace(exams.items.filter((_, i) => i !== Number(d.delete)))
+      await exams.replace(exams.items.filter((_, i) => i !== Number(d.delete)))
       savedView()
     } catch (err) {
       toast(err.message)
@@ -817,23 +817,55 @@ try {
   }
 } catch {}
 let active = classes[0]
-function writeClasses(list) {
-  const data = JSON.stringify(list)
-  requireStableWorkspace()
-  if (localStorage.getItem('eth.classes') !== lastClasses)
-    throw Error('Gradebook changed in another tab. Reload before saving.')
-  localStorage.setItem('eth.classes', data)
-  lastClasses = data
-}
 const uid = () => crypto.randomUUID()
-const saveClasses = () => {
-  try {
-    writeClasses(classes)
-    return true
-  } catch {
-    toast('Gradebook changed in another tab or storage is unavailable. Reload before retrying.')
-    return false
-  }
+const changed = 'Gradebook changed in another tab. Keep your draft and reload before replacing data.'
+function commitGradebook(raw) {
+  requireStableWorkspace()
+  localStorage.setItem('eth.classes', raw)
+  lastClasses = raw
+}
+function writeClasses(list) {
+  const expected = lastClasses,
+    raw = JSON.stringify(list)
+  return workspaceLock(() => {
+    if (expected === undefined || localStorage.getItem('eth.classes') !== expected) throw Error(changed)
+    commitGradebook(raw)
+  })
+}
+// Rebase only append-only submissions. Activity changes, roster changes,
+// edited grades and deletions all require a fresh teacher review.
+function appendResult(activity, row) {
+  return workspaceLock(async () => {
+    requireStableWorkspace()
+    const raw = localStorage.getItem('eth.classes')
+    let latest = classes,
+      target = activity
+    if (lastClasses === undefined || !classes.includes(activity)) throw Error(changed)
+    if (raw !== lastClasses) {
+      if (!raw || !lastClasses) throw Error(changed)
+      const old = JSON.parse(lastClasses)
+      latest = JSON.parse(raw)
+      const i = old.findIndex((a) => a.id === activity.id)
+      target = latest?.[i]
+      if (!Array.isArray(latest) || !Array.isArray(target?.rows) || target.rows.length < activity.rows.length)
+        throw Error(changed)
+      const copy = latest.slice()
+      copy[i] = { ...target, rows: target.rows.slice(0, activity.rows.length) }
+      if (JSON.stringify(copy) !== lastClasses) throw Error(changed)
+      const [{ gradebook }, { seal }] = await Promise.all([
+        import('./teacher/backup.js'),
+        import('./shared/vault.js'),
+      ])
+      await gradebook(await seal({ format: 'eth-classes/8', classes: latest }))
+    }
+    if (target.rows.some((r) => r.code.toLowerCase() === row.code.toLowerCase()))
+      throw Error('Duplicate student code')
+    const rows = [...target.rows, row]
+    const next = JSON.stringify(latest.map((a) => (a === target ? { ...a, rows } : a)))
+    if (localStorage.getItem('eth.classes') !== raw) throw Error(changed)
+    commitGradebook(next)
+    activity.rows = rows
+  })
 }
 function file(name, data, type = 'application/json') {
   const a = document.createElement('a')
@@ -918,7 +950,7 @@ function classroom() {
     import('./teacher/written.js')
       .then(({ writtenEditor }) => {
         if (writing.isConnected)
-          writtenEditor(writing, (data) => {
+          writtenEditor(writing, async (data) => {
             const next = {
               ...data,
               id: uid(),
@@ -928,7 +960,7 @@ function classroom() {
               rows: [],
             }
             const list = [next, ...classes]
-            writeClasses(list)
+            await writeClasses(list)
             classes = list
             active = next
             classroom()
@@ -955,7 +987,7 @@ function classroom() {
         )
       )
         return
-      writeClasses(list)
+      await writeClasses(list)
       classes = list
       active = list[0]
       classroom()
@@ -964,7 +996,7 @@ function classroom() {
     }
   }
   if (items.length)
-    run('publishClass', () => {
+    run('publishClass', async () => {
       review(items)
       if (
         items.some((q) => q.status === 'Rejected') ||
@@ -982,11 +1014,8 @@ function classroom() {
       }
       if (new Blob([JSON.stringify(makeTask(c))]).size > 6000000)
         throw Error('Task exceeds 6 MB. Reduce the number of uploads.')
+      await writeClasses([c, ...classes])
       classes.unshift(c)
-      if (!saveClasses()) {
-        classes.shift()
-        throw Error('Activity could not be saved. Free space first.')
-      }
       active = c
       classroom()
     })
@@ -994,7 +1023,7 @@ function classroom() {
     'beforeend',
     '<section class="panel"><details><summary>Grade an external paper</summary><p>Use a separate printed exam and a matching answer sheet. The key is private. Reprint V7 sheets.</p><label>Paper title<input id="externalTitle" maxlength="80"></label><label>Choices per question<select id="paperChoices"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><label>Answer key · up to 100 letters<input id="externalKey" maxlength="220" placeholder="ABCD ABCD"></label><label>Exam form<select id="externalModel"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Optional marks in question order<input id="externalWeights" maxlength="450" placeholder="1, 2, 1"></label><button id="externalPaper">Create paper activity</button></details></section>',
   )
-  run('externalPaper', () => {
+  run('externalPaper', async () => {
     const paperChoices = +$('paperChoices').value
     const key = $('externalKey')
       .value.toUpperCase()
@@ -1018,11 +1047,8 @@ function classroom() {
       rows: [],
       model: $('externalModel').value,
     }
+    await writeClasses([c, ...classes])
     classes.unshift(c)
-    if (!saveClasses()) {
-      classes.shift()
-      return
-    }
     active = c
     classroom()
   })
@@ -1062,8 +1088,8 @@ function classroom() {
     if (!report.isConnected) return
     const { groups } = await import('./teacher/groups.js')
     if (!report.isConnected) return
-    groups($('work'), classes, c, (list) => {
-      writeClasses(list)
+    groups($('work'), classes, c, async (list) => {
+      await writeClasses(list)
       classes = list
       active = classes.find((a) => a.id === c.id)
       classroom()
@@ -1084,7 +1110,7 @@ function classroom() {
         .filter(Boolean),
     )
     const group = groupCode($('groupCode').value.trim())
-    writeClasses(classes.map((a) => (a === c ? { ...a, roster, group } : a)))
+    await writeClasses(classes.map((a) => (a === c ? { ...a, roster, group } : a)))
     c.group = group
     $('groupCode').value = group
     c.roster = roster
@@ -1096,13 +1122,9 @@ function classroom() {
     import('./teacher/written.js')
       .then(({ writtenPanel }) => {
         if (!writtenRoot.isConnected) return
-        writtenPanel(writtenRoot, c, zip, (row) => {
+        writtenPanel(writtenRoot, c, zip, async (row) => {
           if (!validCode(row.code)) throw Error('Enter a valid student code.')
-          if (c.rows.some((r) => r.code.toLowerCase() === row.code.toLowerCase()))
-            throw Error('Duplicate student code')
-          const rows = [...c.rows, row]
-          writeClasses(classes.map((a) => (a === c ? { ...c, rows } : a)))
-          c.rows = rows
+          await appendResult(c, row)
           directory().catch((err) => toast(err.message))
           import('./teacher/insights.js').then(({ rosterReport }) => {
             if (report.isConnected) report.innerHTML = rosterReport(c)
@@ -1122,7 +1144,7 @@ function classroom() {
         try {
           const r = await jsonFile(f)
           if (r.type !== 'response6' || r.id !== c.id) throw Error('Wrong activity')
-          record(c, r.code, r.answers, 'Mobile')
+          await record(c, r.code, r.answers, 'Mobile')
           reports.push(f.name + ' accepted')
         } catch (err) {
           reports.push(f.name + ' — ' + err.message)
@@ -1135,7 +1157,7 @@ function classroom() {
       await directory()
     }
   }
-  run('deleteClass', () => {
+  run('deleteClass', async () => {
     if (
       confirm(
         document.documentElement.lang === 'ar'
@@ -1144,7 +1166,7 @@ function classroom() {
       )
     ) {
       const list = classes.filter((x) => x !== c)
-      writeClasses(list)
+      await writeClasses(list)
       classes = list
       active = classes[0]
       classroom()
@@ -1165,12 +1187,7 @@ function record(c, code, answers, source) {
     !answers.every((x) => Number.isInteger(x) && x >= -1 && x < (c.paperChoices ?? 4))
   )
     throw Error('Check student code and responses.')
-  if (c.rows.some((r) => r.code.toLowerCase() === code.toLowerCase())) throw Error('Duplicate student code')
-  c.rows.push({ code, answers, source })
-  if (!saveClasses()) {
-    c.rows.pop()
-    throw Error('Could not save. Export previous results and free space.')
-  }
+  return appendResult(c, { code, answers, source })
 }
 function voiceBox() {
   return '<div class="toolbar"><button id="speak">▶ Play</button><button id="stopVoice">Stop</button><label>Device voice<select id="speaker"><option value="">Local English</option></select></label><label>Repeat<select id="repeats"><option>1</option><option>2</option><option>3</option></select></label><label>Speed<select id="rate"><option>0.75</option><option selected>1</option><option>1.25</option></select></label></div><p id="voiceState" role="status"></p>'
@@ -1388,7 +1405,7 @@ function analytics() {
   }
   $('creditRow').onchange = $('creditItem').onchange = creditField
   creditField()
-  run('saveCredit', () => {
+  run('saveCredit', async () => {
     const i = +$('creditItem').value,
       row = rows[+$('creditRow').value],
       old = row.credit
@@ -1396,8 +1413,12 @@ function analytics() {
     if (!$('creditPoints').checkValidity()) throw Error('Check the credit amount.')
     next[i] = $('creditPoints').value === '' ? null : +$('creditPoints').value
     scoreRow(c.items, { ...row, credit: next })
+    await writeClasses(
+      classes.map((a) =>
+        a === c ? { ...a, rows: rows.map((r) => (r === row ? { ...r, credit: next } : r)) } : a,
+      ),
+    )
     row.credit = next
-    if (!saveClasses()) row.credit = old
     analytics()
   })
   if (work.prepend)
@@ -1421,7 +1442,7 @@ function analytics() {
         })
       })
       .catch((err) => toast(err.message))
-  $('work').onclick = (ev) => {
+  $('work').onclick = async (ev) => {
     const i = ev.target.dataset.drop
     if (
       i !== undefined &&
@@ -1431,8 +1452,14 @@ function analytics() {
           : 'Remove this student response?',
       )
     ) {
-      const [removed] = rows.splice(+i, 1)
-      if (!saveClasses()) rows.splice(+i, 0, removed)
+      try {
+        await writeClasses(
+          classes.map((a) => (a === c ? { ...a, rows: rows.filter((_, j) => j !== +i) } : a)),
+        )
+      } catch (error) {
+        return toast(error.message)
+      }
+      rows.splice(+i, 1)
       analytics()
     }
   }
@@ -1930,7 +1957,7 @@ function scanner() {
         .join('') +
       '</div><label class="choice"><input type="checkbox" id="reviewed">I checked the activity code and all answers.</label>' +
       button('gradePaper', 'Save reviewed result')
-    run('gradePaper', () => {
+    run('gradePaper', async () => {
       const result = [...marks.querySelectorAll('select')].map((x) => +x.value)
       if (result.includes(-2) || !$('reviewed').checked) throw Error('Review all rows and confirm first.')
       const code = $('paperCode').value.trim()
@@ -1956,7 +1983,7 @@ function scanner() {
         return
       }
       const combined = candidate.flat()
-      record(c, student || code, combined, 'Paper')
+      await record(c, student || code, combined, 'Paper')
       pending = []
       student = ''
       if (pages > 1) $('pageProgress').textContent = ''

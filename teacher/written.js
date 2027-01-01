@@ -33,7 +33,9 @@ export function writtenEditor(root, save) {
   }
   add()
   $('addWritten').onclick = () => add().querySelector('select').focus()
-  $('saveWritten').onclick = () => {
+  $('saveWritten').onclick = async (event) => {
+    const button = event.currentTarget
+    button.disabled = true
     try {
       const title = $('writingTitle').value.trim()
       if (!title) throw Error('Choose a paper title.')
@@ -54,9 +56,11 @@ export function writtenEditor(root, save) {
           ar ? 'هل راجعت الأسئلة ومعايير التصحيح؟' : 'Have you reviewed each question and marking guide?',
         )
       )
-        save({ title, items, written: true })
+        await save({ title, items, written: true })
     } catch (err) {
       $('writingMessage').textContent = err.message
+    } finally {
+      button.disabled = false
     }
   }
 }
@@ -112,7 +116,9 @@ export function writtenPanel(root, activity, zip, save) {
       }
     }
   }
-  $('submitWritten').onclick = () => {
+  $('submitWritten').onclick = async (event) => {
+    const button = event.currentTarget
+    button.disabled = true
     try {
       const inputs = [...root.querySelectorAll('.scoreWritten')]
       const row = {
@@ -124,12 +130,14 @@ export function writtenPanel(root, activity, zip, save) {
       verifyWrittenScores(activity.items, row)
       const { score, max } = result(activity.items, row)
       if (!confirm(row.code + ' · ' + score + ' / ' + max + '?')) return
-      save(row)
+      await save(row)
       $('writtenCode').value = ''
       inputs.forEach((input) => (input.value = ''))
       $('writtenStatus').textContent = row.code + ' · ' + score + ' / ' + max
     } catch (err) {
       $('writtenStatus').textContent = err.message
+    } finally {
+      button.disabled = false
     }
   }
 }

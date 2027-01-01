@@ -46,9 +46,9 @@ with sync_playwright() as w:
       const v=await import('./shared/vault.js')
       for(const key of ['eth5','eth.games']){
         const list=savedList(key,()=>true)
-        try{list.replace([{}]);return false}catch(err){if(!/restore/.test(err.message))throw err}
+        try{await list.replace([{}]);return false}catch(err){if(!/restore/.test(err.message))throw err}
       }
-      if(record('example',1,1,1))return false
+      if(await record('example',1,1,1))return false
       try{await v.workspaceSnapshot();return false}catch(err){if(!/restore/.test(err.message))throw err}
       return localStorage.eth5==='[]'&&!localStorage['eth.games']&&!localStorage['eth.v7.progress']
     }""")

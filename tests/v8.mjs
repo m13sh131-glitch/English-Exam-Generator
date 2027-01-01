@@ -156,7 +156,7 @@ test('each bundled resource validates, round-trips and carries reuse information
 })
 
 import { savedList } from '../shared/storage.js'
-test('stale, malformed and quota-blocked libraries keep the last good data', () => {
+test('stale, malformed and quota-blocked libraries keep the last good data', async () => {
   let raw = null
   const storage = {
     getItem: (key) => (key === 'eth5' ? raw : null),
@@ -167,14 +167,14 @@ test('stale, malformed and quota-blocked libraries keep the last good data', () 
   const open = () => savedList('eth5', (row) => typeof row?.title === 'string', storage)
   const first = open(),
     stale = open()
-  first.replace([{ title: 'Draft' }])
-  assert.throws(() => stale.replace([]), /another tab/)
+  await first.replace([{ title: 'Draft' }])
+  await assert.rejects(async () => stale.replace([]), /another tab/)
   assert.equal(raw, '[{"title":"Draft"}]')
-  first.replace([{ title: 'Newer' }])
+  await first.replace([{ title: 'Newer' }])
   storage.setItem = () => {
     throw Error('Quota')
   }
-  assert.throws(() => first.replace([]), /Storage full/)
+  await assert.rejects(async () => first.replace([]), /Storage full/)
   assert.equal(first.items[0].title, 'Newer')
   assert.equal(raw, '[{"title":"Newer"}]')
   let writes = 0

@@ -1,4 +1,4 @@
-import { load, store, download } from '../shared/storage.js'
+import { load, store, download, workspaceLock } from '../shared/storage.js'
 import { activities } from './activities.js'
 import { escape as e } from '../engine.js'
 const key = 'eth.v7.progress'
@@ -16,9 +16,17 @@ export function result(prev = {}, right, total, level) {
 }
 export const mastery = (p) => (p?.total ? Math.round((100 * p.right) / p.total) : 0)
 export const record = (id, good, n, level) => {
-  const data = progress()
-  data[id] = result(data[id], good, n, level)
-  return store(key, data)
+  return workspaceLock(() => {
+    let data
+    try {
+      data = JSON.parse(localStorage.getItem(key) ?? '{}')
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+    } catch {
+      return false
+    }
+    data[id] = result(data[id], good, n, level)
+    return store(key, data)
+  })
 }
 export function report() {
   const data = progress()
@@ -47,13 +55,15 @@ export function parents(app) {
         2,
       ),
     )
-  const clear = (id) => {
-    if (!confirm(id ? 'Reset this skill?' : 'Delete all Kids Zone progress on this device?')) return
-    const data = progress()
-    if (id) delete data[id]
-    if (!store(key, id ? data : {})) return alert('Storage unavailable.')
-    parents(app)
-  }
+  const clear = (id) =>
+    workspaceLock(() => {
+      if (!confirm(id ? 'Reset this skill?' : 'Delete all Kids Zone progress on this device?')) return
+      const data = load(key, null)
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return alert('Storage unavailable.')
+      if (id) delete data[id]
+      if (!store(key, id ? data : {})) return alert('Storage unavailable.')
+      parents(app)
+    })
   app.querySelector('#resetProgress').onclick = () => clear()
   app.querySelectorAll('[data-forget]').forEach((b) => (b.onclick = () => clear(b.dataset.forget)))
 }

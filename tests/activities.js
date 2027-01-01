@@ -53,7 +53,7 @@ async () => {
  play(sel,0)
  }
  check(!$('#nextRound').hidden&&$('#feedback').textContent,'completion')
- click('#nextRound');n++
+ await $('#nextRound').onclick();n++
  }while(!$('#again')&&n<6)
  check($('#finishGame'),'finish')
  click('#finishGame')

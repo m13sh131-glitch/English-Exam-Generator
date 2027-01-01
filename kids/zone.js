@@ -202,10 +202,13 @@ export function zone(app, leave, custom) {
         $('nextRound').hidden = false
         $('nextRound').focus()
       }
-      $('nextRound').onclick = () => {
+      $('nextRound').onclick = async () => {
         if (!won) return
         if (++index < rounds.length) return render()
-        const ok = game.custom || record(game.id, score, rounds.length, level)
+        const finalButton = $('nextRound')
+        finalButton.disabled = true
+        const ok = game.custom || (await record(game.id, score, rounds.length, level))
+        if (!finalButton.isConnected) return
         const stars = score === rounds.length ? 3 : score >= 0.6 * rounds.length ? 2 : 1
         shell(
           `<section class="playbox"><img width="120" src="assets/fox.svg" alt=""><h1>${t('Activity complete!|أكملت النشاط!')}</h1><p class="reward">${'⭐'.repeat(stars)}</p><p>${score} / ${rounds.length} ${t('without hints or mistakes|دون تلميحات أو أخطاء')}</p><p>${!ok ? t('Storage unavailable.|تعذر الحفظ.') : !game.custom && level < 3 && stars >= 2 ? t('Next level open!|فُتح المستوى التالي!') : ''}</p><button id="again">${t('Play again|العب مرة أخرى')}</button> <button class="primary" id="finishGame">${t('Done|تم')}</button></section>`,

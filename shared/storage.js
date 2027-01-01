@@ -1,4 +1,4 @@
-// Legacy controllers save synchronously. Cross-tab restore owns these
+// Legacy storage uses exact serialized revisions. Cross-tab restore owns these
 // records until the IndexedDB transaction commits or recovery succeeds.
 export const restoreMarker = 'eth.restore.pending'
 export function requireStableWorkspace(storage = localStorage) {
@@ -6,6 +6,11 @@ export function requireStableWorkspace(storage = localStorage) {
     throw Error('Workspace restore pending. Keep this draft and finish recovery in another tab.')
 }
 
+// Use the same origin lock for saves, backups and restores. IDB editors
+// additionally compare revisions in their own read/write transactions.
+export function workspaceLock(fn) {
+  return globalThis.navigator?.locks?.request ? navigator.locks.request('eth.restore', async () => fn()) : fn()
+}
 export function load(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback
@@ -61,22 +66,27 @@ export function savedList(key, validRow, storage) {
       if (warning) throw Error(warning)
       if (!Array.isArray(next) || !next.every(validRow)) throw Error('Check your draft before saving.')
       const raw = JSON.stringify(next)
-      let current
-      try {
-        current = storage.getItem(key)
-      } catch {
-        throw Error(unavailable)
-      }
-      requireStableWorkspace(storage)
-      if (current !== baseline)
-        throw Error('Saved work changed in another tab. Export your draft, then reload.')
-      try {
-        storage.setItem(key, raw)
-      } catch {
-        throw Error(unavailable)
-      }
-      baseline = raw
-      items = next
+      const expected = baseline
+      return workspaceLock(() => {
+        if (baseline !== expected)
+          throw Error('Saved work changed in another tab. Export your draft, then reload.')
+        let current
+        try {
+          current = storage.getItem(key)
+        } catch {
+          throw Error(unavailable)
+        }
+        requireStableWorkspace(storage)
+        if (current !== baseline)
+          throw Error('Saved work changed in another tab. Export your draft, then reload.')
+        try {
+          storage.setItem(key, raw)
+        } catch {
+          throw Error(unavailable)
+        }
+        baseline = raw
+        items = next
+      })
     },
   }
 }

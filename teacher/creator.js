@@ -53,7 +53,7 @@ export function creator(app, seed, notify) {
     }
     draft.items.forEach(add)
     $('addRow').onclick = () => add()
-    $('makeWords').onclick = () => {
+    $('makeWords').onclick = async () => {
       const pairs = $('words')
         .value.trim()
         .split('\n')
@@ -100,18 +100,18 @@ export function creator(app, seed, notify) {
       })
     }
     const action = (id, fn) =>
-      ($(id).onclick = () => {
+      ($(id).onclick = async () => {
         try {
-          fn(collect())
+          await fn(collect())
         } catch (err) {
           notify(err.message)
         }
       })
-    action('saveGame', (pack) => {
+    action('saveGame', async (pack) => {
       const next = library.slice()
       if (selected < 0) next.unshift(pack)
       else next[selected] = pack
-      games.replace(next)
+      await games.replace(next)
       open(pack, Math.max(0, selected))
       notify('Saved on this device.')
     })
@@ -145,10 +145,10 @@ export function creator(app, seed, notify) {
       .forEach((b) => (b.onclick = () => open(library[+b.dataset.library], +b.dataset.library)))
     app.querySelectorAll('[data-trash]').forEach(
       (b) =>
-        (b.onclick = () => {
+        (b.onclick = async () => {
           if (confirm('Delete this saved game?')) {
             try {
-              games.replace(library.filter((_, i) => i !== +b.dataset.trash))
+              await games.replace(library.filter((_, i) => i !== +b.dataset.trash))
               creator(app, null, notify)
             } catch (err) {
               notify(err.message)

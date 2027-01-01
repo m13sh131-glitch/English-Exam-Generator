@@ -1,5 +1,7 @@
 # V8 requirement traceability
 
+The beta.3 table below records the baseline. Beta.4 uses B01–B24 in the change record below. The additional brief uses a separate [Arabic Phonics World matrix](ARABIC-PHONICS-TRACEABILITY.md).
+
 The identifiers follow the beta.3 brief. Lettered rows split requirements with different evidence. Scope includes the inherited V8 priorities and the beta.2 roadmap. The baseline is `49b1c1f`. Results from the [beta.2 report](V8-BETA2-REPORT.md) remain historical evidence until the corresponding suite runs on beta.3. A verified row covers only the stated behavior. See [checkpoints](V8-CONTINUATION.md) for exact revisions and failures.
 
 | ID | Requirement | Status | Implementation | Evidence | Limitation or next check |
@@ -72,3 +74,15 @@ The identifiers follow the beta.3 brief. Lettered rows split requirements with d
 - **Review evidence.** See the [beta.3 report](V8-BETA3-REPORT.md), [performance comparison](PERFORMANCE.md), [accessibility review](ACCESSIBILITY.md), [privacy review](PRIVACY.md) and [security review](../SECURITY.md).
 
 Next step · Add a two-tab simultaneous gradebook submission test in tests/restore_guard.py. Submit two different codes from a shared starting gradebook. Require both results or an explicit retriable conflict. Serialize cooperating legacy writers in app.js and shared/storage.js without changing saved keys.
+
+## Beta.4 implementation and verification
+
+### B01–02, B16, B21 · Serialize workspace writes and reconcile concurrent student submissions
+
+Restored all interrupted local edits. Added origin-scoped locking around legacy writes, transactional editors, snapshots and restores. Rebase only distinct append-only results. Gradebook edits and duplicate codes keep the rejected draft.
+
+Checks · npm test 39 passed, npm run integration, tests/writers.py, restore_guard.py, recovery.py and groups.py passed. The baseline ignored the lock. An initial Node lock callback hung on synchronous exceptions. Wrapped it in an async callback and reran successfully.
+
+Open · Concurrent writes from older clients or browsers without Web Locks still depend on comparison and IDB transactions. Extend draft history and browser termination testing.
+
+Next · Adjudicate all 1661 original flags and publish an ID-level review queue with machine evidence and no inferred approvals.

@@ -76,7 +76,7 @@ export function groups(root, activities, current, commit) {
       ]),
       'text/csv',
     )
-  $('forgetCode').onclick = () => {
+  $('forgetCode').onclick = async () => {
     const code = totals[list.value]?.code
     if (
       !code ||
@@ -92,7 +92,7 @@ export function groups(root, activities, current, commit) {
     )
       return
     try {
-      commit(removeStudent(activities, current, code))
+      await commit(removeStudent(activities, current, code))
     } catch (error) {
       $('attendance').textContent = error.message
     }
