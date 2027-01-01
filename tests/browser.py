@@ -137,6 +137,7 @@ with sync_playwright() as pw:
     assert p.inner_text('.reveal')==data[0]['correct']
     p.click('#exitSlides')
     p.click('#convert');p.select_option('#format','race');p.click('#saveGame')
+    wait_for("localStorage.getItem('eth.games')!==null")
     assert len(json.loads(p.evaluate("localStorage.getItem('eth.games')")))==1
     game=json.loads(download('#exportGame').read_text())
     upload('#readGame',game)
@@ -228,6 +229,7 @@ with sync_playwright() as pw:
     p.click('#leave');nav('Parents');capture('parents')
     assert len(json.loads(download('#reportFile').read_text())['activities'])==100
     p.click('#resetProgress')
+    wait_for("localStorage.getItem('eth.v7.progress')==='{}'")
     assert p.evaluate("localStorage.getItem('eth.v7.progress')")=='{}'
     print('RTL, axe checks, touch tracing, report and reset passed')
     for w in [320,390,768,1024,1440]:

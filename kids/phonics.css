@@ -842,3 +842,49 @@ body:has(#phonics) {
 #phonics .discovery button:nth-child(odd) {
   align-self: flex-start;
 }
+.teachPh {
+  text-align: right;
+}
+#phonics .teachPh summary {
+  font-size: 24px;
+  color: #3a2e7b;
+  cursor: pointer;
+  padding: 10px;
+}
+#phonics .teachPh > details {
+  border-bottom: 2px solid #e7e1fa;
+  padding: 14px;
+}
+#phonics .teachPh button {
+  margin: 6px;
+}
+#phonics .teachPh .micPh {
+  justify-content: start;
+  background: #eeecfc;
+  border-radius: 20px;
+  padding: 12px;
+}
+.tablePh {
+  max-height: 370px;
+  max-width: 100%;
+  overflow: auto;
+}
+.tablePh table {
+  width: 100%;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.tablePh th,
+.tablePh td {
+  white-space: nowrap;
+  text-align: right;
+  padding: 9px;
+  color: #242148;
+}
+#phonics #alertPh:not(:empty) {
+  position: sticky;
+  top: 0;
+  padding: 10px;
+  background: #fff3cc;
+  z-index: 4;
+}

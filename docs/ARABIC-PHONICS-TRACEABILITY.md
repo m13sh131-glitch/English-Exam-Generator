@@ -51,3 +51,13 @@ Checks · Integration and written browser regressions passed. phonics_print.py r
 Open · Native Word may repaginate. Other fonts and physical printers require manual checking.
 
 Next · Attach materials to the teacher console with scheduling, class reports and replaceable audio.
+
+### P19–P22, P25–P26 · Plan daily lessons, publish local cards and report learner practice
+
+Local anonymous roster selection and skill reports with CSV, XLSX and print. Editable eight-week schedule links to Planner. Review-gated recordings, custom pictures, private backup and separate educational packs. Wait for async storage before reading game saves in CI.
+
+Checks · phonics_teacher.py passed duplicate schedule import prevention, 40 daily plans, audio review gate, mock recording, custom art, reports, recovery and damaged checksum. npm run e2e passed all 100 older activities.
+
+Open · The console is for supervised devices. Content packages require local reapproval. Dedicated backup uses the Hub vault separately from older whole-workspace formats.
+
+Next · Verify recovery, accessibility, browser matrix, Windows and full regression. Improve remaining phonics edge cases discovered by testing.

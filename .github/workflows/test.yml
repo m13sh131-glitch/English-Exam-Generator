@@ -82,10 +82,11 @@ jobs:
           python tests/groups.py
           python tests/tracing.py
           python tests/written.py
-          python tests/mixed.py
+          WITH_LIVE=1 python tests/mixed.py
           python tests/phonics.py
           python tests/phonics_games.py
           python tests/phonics_print.py
+          python tests/phonics_teacher.py
           python tests/accessibility.py
           python tests/live.py
           python tests/offline.py
