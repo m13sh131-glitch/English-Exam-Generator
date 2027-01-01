@@ -393,3 +393,15 @@ Tests · 14 V8 tests, real Chromium keyboard, offline search, phone and tablet R
 Remaining work and limitations · Firefox and WebKit installation locally returned HTTP 403. Hosted checks pending. Untranslated reports, guided onboarding, physical devices and screen readers require further work.
 
 Next step · Run comparative offline performance tests on both versions and inspect hosted browser and Windows results.
+
+### Wait for actual offline control and retain Electron native file handling under test
+
+Latest engineering commit `89a8c2247b0b` · 19, 22, 25 · Recovered clean d15e237 checkpoint. Delay readiness until this tab is controlled. Preserve default Electron download behavior during CDP automation. Include Edge in native checks.
+
+Modified files · .github/workflows/windows-desktop.yml docs/V8-TRACEABILITY.md student-sw.js teacher/start.js tests/portability.py tests/windows.py and this log.
+
+Tests · Local Chromium 156 offline portability suite passed. Python fixtures compiled and Windows workflow parsed. Previous hosted Firefox 153 passed.
+
+Remaining work and limitations · Earlier WebKit offline demo and native Save dialog timeouts remain under test. Controller readiness verified locally. Hosted evidence must be checked.
+
+Next step · Measure beta.2 versus beta.3 with an alternating benchmark, then check Windows, Firefox and WebKit job logs.
