@@ -267,3 +267,15 @@ Tests · 10 V8 tests, offline.py and recovery.py passed. The latter covered comp
 Remaining work and limitations · The interruption was simulated. No physical power-loss guarantee. Per-document limits and separate legacy storage remain. Current-only portable backup. See the matrix for outstanding work.
 
 Next step · Add evidence-backed exam quality diagnostics, a specification table and deterministic bank audit. Run the assessment and Studio tests.
+
+### Validate assessment specifications and apply weighted teacher grading
+
+Latest engineering commit `b68c70e8c926` · 03–05 and 11. Added per-exam review reports and export, near-duplicate, ambiguity and spelling rules, suggested skills, objectives and difficulty, metadata search, deterministic bank audit, blueprint table with checked forms, configurable marks, half-credit overrides, adjusted history and grade exports.
+
+Modified files · app.js docs/BANK-AUDIT.md docs/V8-TRACEABILITY.md engine.js package.json pdf.js scripts/audit-bank.mjs shared/assessment.js student-sw.js teacher/backup.js teacher/design.js teacher/exports.js teacher/insights.js teacher/lesson.js teacher/quality.js tests/assessment.py tests/v8.mjs and this log.
+
+Tests · 12 V8 tests, integration, OCR Studio and tests/assessment.py passed. Exported specs rejected incorrect totals. Student-supplied credit was ignored. Teacher changes retained answers and reached the CSV. Bank audit inspected 8,090 assignments and flagged 1,661.
+
+Remaining work and limitations · Heuristics and grade suggestions need educator review. The repository does not establish 400 independently approved questions per grade. Native digital tasks still use four choices. No statistical form-equivalence claim.
+
+Next step · Extend paper assessment to three uniquely identified pages, keep old sheets readable, test out-of-order and mismatched submissions and run a synthetic scanner benchmark.
