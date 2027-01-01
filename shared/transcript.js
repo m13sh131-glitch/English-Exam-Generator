@@ -16,7 +16,7 @@ export async function pcm(blob) {
   return bytes.buffer
 }
 
-export async function recognizeRecording(blob, signal) {
+export async function recognizeRecording(blob, signal, language = 'en') {
   if (location.origin !== 'http://127.0.0.1:8137')
     throw Error('Local speech unavailable. Type a transcript below.')
   const body = await pcm(blob)
@@ -24,7 +24,7 @@ export async function recognizeRecording(blob, signal) {
   const res = await fetch('/speech', {
     method: 'POST',
     body,
-    headers: { 'Content-Type': 'application/octet-stream' },
+    headers: { 'X-Speech-Language': language, 'Content-Type': 'application/octet-stream' },
     signal: AbortSignal.any([signal, AbortSignal.timeout(35000)]),
   })
   if (!res.ok)

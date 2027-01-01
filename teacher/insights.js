@@ -1,5 +1,5 @@
 import { result, weight } from '../shared/assessment.js'
-import { escape as e } from '../engine.js'
+import { escape as e, normalize, validate } from '../engine.js'
 import { download } from '../shared/storage.js'
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length
 const pct = (v) => Math.round(100 * v) + '%'
@@ -96,6 +96,28 @@ export function rosterReport(c) {
   )
 }
 
+export function revision(missed, used, pool) {
+  const seen = new Set(used.map((q) => normalize(q.question)))
+  const selected = []
+  for (const q of missed) {
+    const chosen = pool.find(
+      (x) =>
+        x.grade === q.grade &&
+        (x.skill || x.category) === (q.skill || q.category) &&
+        (x.skill || x.category) &&
+        !seen.has(normalize(x.question)) &&
+        validate(x),
+    )
+    if (chosen) {
+      seen.add(normalize(chosen.question))
+      selected.push({
+        ...structuredClone(chosen),
+        status: chosen.status === 'Approved' ? 'Approved' : 'Pending',
+      })
+    }
+  }
+  return selected
+}
 export function insights(root, classes, c, practice) {
   const s = summary(c),
     n = c.rows.length
@@ -170,7 +192,22 @@ export function insights(root, classes, c, practice) {
    })
    .join(
      '',
-   )}</div>${missed.length ? '<button id="practice" class="primary no-print">Build revision paper · ' + missed.length + ' items</button>' : ''}`
+   )}</div>${missed.length ? '<button id="practice" class="primary no-print">Build revision paper · ' + missed.length + ' items</button><button id="freshPractice" class="no-print">New questions for these skills</button><p id="practiceState" role="status"></p>' : ''}`
+    if (missed.length)
+      $('freshPractice').onclick = async () => {
+        const state = $('practiceState')
+        const { bank } = await import('../shared/content.js')
+        if (!state.isConnected) return
+        const approved = classes
+          .filter((a) => !a.audio && !a.written && !a.paperChoices)
+          .flatMap((a) => a.items.filter((q) => q.status === 'Approved'))
+        const draft = revision(missed, c.items, [...approved, ...bank])
+        state.textContent = draft.length
+          ? 'Review all pending drafts before use.'
+          : 'No fresh matches for this grade and skill.'
+        if (draft.length && confirm(state.textContent + ' (' + draft.length + '/' + missed.length + ')'))
+          practice(draft, true)
+      }
     if (missed.length) $('practice').onclick = () => practice(structuredClone(missed))
   }
   $('learner').onchange = report

@@ -31,7 +31,15 @@ const readExams = () => savedList('eth5', (s) => typeof s?.meta?.title === 'stri
 let exams = readExams()
 const stage = (g) =>
   !g ? 'Early years' : g <= 6 ? 'Elementary School' : g <= 9 ? 'Middle School' : 'High School'
-const pool = () => bank.filter((q) => q.grade === grade && validate(q))
+const grades = new Map()
+const pool = () => {
+  if (!grades.has(grade))
+    grades.set(
+      grade,
+      bank.filter((q) => q.grade === grade),
+    )
+  return grades.get(grade).filter(validate)
+}
 const categories = () => [...new Set(pool().map((q) => q.category))]
 const options = () =>
   '<option value="all">All categories</option>' +
@@ -1443,7 +1451,7 @@ function analytics() {
     import('./teacher/insights.js')
       .then(({ insights }) => {
         if (!work.isConnected) return
-        insights(work, related(classes, c), c, (qs) => {
+        insights(work, related(classes, c), c, (qs, fresh = false) => {
           if (!confirm('Replace the current paper with these revision questions?')) return
           grade = qs[0].grade ?? grade
           items = qs
@@ -1454,7 +1462,7 @@ function analytics() {
             model: 'A',
             term: 'First Term',
             per: '15',
-            audio: c.audio,
+            audio: fresh ? '' : c.audio,
           }
           show('Exam Studio')
         })

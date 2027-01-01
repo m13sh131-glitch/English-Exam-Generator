@@ -146,3 +146,13 @@ Checks · Six live tests passed including two rooms, restart, expiry, 60 student
 Open · No managed school certificate or physical classroom. Snapshot is private plaintext and depends on tab capabilities.
 
 Next · Connect fresh revision selection, reduce repeated validation and enable a local general speech decoder.
+
+### B10, B12, B13, B17, B19 · Select fresh revision prompts and support opt-in multilingual transcription
+
+Reviewed-first grade and skill matching, draft status, bounded WAV adapter for an owner-provided whisper.cpp model, grade index, cheaper token similarity and equivalent beta.3 benchmark inputs.
+
+Checks · 44 Node tests, local FFmpeg speech, groups, assessment and live browser tests passed.
+
+Open · Real general speech and AI inference require supplied models. Performance comparison follows final code.
+
+Next · Enable online submission of mixed response files before starting the supplemental module.

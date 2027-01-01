@@ -1,4 +1,4 @@
-"""Alternating, fresh-profile benchmark. Run from a Git checkout with beta.2 history."""
+"""Alternating, fresh-profile benchmark. Run from a Git checkout with beta.3 history."""
 import io, json, os, shutil, subprocess, tempfile, time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -8,7 +8,7 @@ from threading import Thread
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
-BASE='49b1c1f18105bf3e9a2c705ebf14965dea6e8293'
+BASE='13c3bfef530430fab5f8da12a9d66df2a5c1ea29'
 BUDGET={'Library': 1200, 'Offline reload':900, '20 bank filters':350,
         'Generate 100':1500, 'Designed PDF':4000, 'Editable DOCX':2500,
         'Open game':1000, 'OMR sheet':120, 'Subresources (KiB)':160, 'Heap (MiB)':8}
@@ -93,7 +93,7 @@ def measure(browser, url):
 def run():
     head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     n=int(os.getenv('PAIRS','5'))
-    rows={'beta.2':[],'beta.3':[]}
+    rows={'beta.3':[],'beta.4':[]}
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         for label,ref in zip(rows,[BASE,head]):
             data=subprocess.check_output(['git','archive','--format=zip',ref])
@@ -113,7 +113,7 @@ def run():
         Path('artifacts').mkdir(exist_ok=True)
         Path('artifacts/performance.json').write_text(json.dumps(dict(head=head,baseline=BASE,engine=browser.version,rows=rows),indent=2))
         lines=['# Browser performance comparison','',f'Chromium {browser.version}, Linux loopback, {n} alternating pairs. Commits `{BASE[:12]}` and `{head[:12]}`. Each sample uses a new browser context at 1440 × 960. Run `python tests/compare.py`. Values are medians [lower, upper quartile] in milliseconds unless indicated. Budgets are local investigation thresholds, not user-facing promises.','',
-               '| Workload | beta.2 | beta.3 | Budget | Result |','|---|---|---|---|---|']
+               '| Workload | beta.3 | beta.4 | Budget | Result |','|---|---|---|---|---|']
         for key,limit in BUDGET.items():
             values=[]
             for cases in rows.values():

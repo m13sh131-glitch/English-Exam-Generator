@@ -193,6 +193,11 @@ Device voice|صوت الجهاز
 Repeat|التكرار
 Speed|السرعة
 ▶ Play|▶ تشغيل
+New questions for these skills|أسئلة جديدة لهذه المهارات
+Review all pending drafts before use.|راجع كل المسودات المعلقة قبل الاستخدام.
+No fresh matches for this grade and skill.|لا توجد أسئلة جديدة لهذا الصف وهذه المهارة.
+Transcript language|لغة التفريغ
+General English and Arabic require a local multilingual Whisper model. Basic English covers numbers and colours. Recognition may be wrong. Type or correct the draft yourself.|يتطلب التفريغ العام للإنجليزية والعربية نموذج ويسبر محليًا متعدد اللغات. يقتصر الوضع الأساسي على الأعداد والألوان بالإنجليزية. راجع النص وصححه.
 Pronunciation practice|تدريب النطق
 Transcribe locally|تحويل التسجيل إلى نص محليًا
 Cancel transcription|إلغاء التفريغ

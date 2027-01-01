@@ -163,7 +163,9 @@ export function validationReport(items) {
       const stem = tokens(q.question)
       if (!q.image && stem.size >= 5) {
         for (const [j, other] of seen) {
-          const common = [...stem].filter((x) => other.has(x)).length
+          if (Math.min(stem.size, other.size) < 0.75 * Math.max(stem.size, other.size)) continue
+          let common = 0
+          for (const x of stem) if (other.has(x)) common++
           if (common / (stem.size + other.size - common) >= 0.75) {
             flags.push('Similar wording to Q' + (j + 1) + '. Compare the evidence and skill.')
             break

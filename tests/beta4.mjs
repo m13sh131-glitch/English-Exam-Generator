@@ -60,3 +60,22 @@ test('independent targets agree across all seven dimensions, infeasibility is ex
   assert.throws(() => constraints('skill|read|1\nskill|READ|2'), /repeated/)
   assert.throws(() => selectExact(pool, 4, 6, constraints('unit|absent|2')), /Only 0/)
 })
+
+import { wav } from '../scripts/speech.mjs'
+import { revision } from '../teacher/insights.js'
+test('general local speech input is 16 kHz, mono, signed 16-bit PCM', () => {
+  const bytes = wav(Buffer.alloc(32000))
+  assert.equal(bytes.readUInt32LE(24), 16000)
+  assert.equal(bytes.readUInt16LE(22), 1)
+  assert.equal(bytes.readUInt16LE(34), 16)
+  assert.equal(bytes.readUInt32LE(40), 32000)
+  assert.equal(bytes.length, 32044)
+})
+test('targeted remediation omits used stems, preserves grade and exposes drafts', () => {
+  const q = { ...bank[0], skill: 'Time' },
+    next = { ...q, question: 'When does the shop open?' }
+  const selected = revision([q, q], [q], [q, { ...next, grade: 13 }, next, next])
+  assert.equal(selected.length, 1)
+  assert.equal(selected[0].question, next.question)
+  assert.equal(selected[0].status, 'Pending')
+})

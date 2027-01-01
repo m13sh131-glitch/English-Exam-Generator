@@ -8,7 +8,7 @@ export function microphone(app) {
   const panel = document.createElement('section')
   panel.className = 'panel'
   panel.innerHTML =
-    '<h2>Pronunciation practice</h2><p>Listen, record yourself, then compare by ear. Audio stays in memory until you leave. Recording stops after 60 seconds.</p><div class="toolbar"><button id="recordVoice">Record locally</button><button id="endVoice" disabled>Stop recording</button><button id="eraseVoice">Discard</button></div><audio controls hidden aria-label="Latest take"></audio><canvas height="76" width="580" aria-label="Audio waveform" hidden></canvas><button id="compare" disabled>Keep for comparison</button><div hidden id="prior">Previous take<audio controls aria-label="Previous take"></audio></div><div class="toolbar"><button id="transcribe" disabled>Transcribe locally</button><button id="cancelSpeech" hidden>Cancel transcription</button></div><p data-safety>Optional local English practice with numbers one to ten and common colours. Recognition may be wrong. Type or correct the draft yourself.</p><label>Editable transcript<textarea rows="3" maxlength="4000" id="voiceText" dir="auto"></textarea></label><p id="speechState" role="status"></p>'
+    '<h2>Pronunciation practice</h2><p>Listen, record yourself, then compare by ear. Audio stays in memory until you leave. Recording stops after 60 seconds.</p><div class="toolbar"><button id="recordVoice">Record locally</button><button id="endVoice" disabled>Stop recording</button><button id="eraseVoice">Discard</button></div><audio controls hidden aria-label="Latest take"></audio><canvas height="76" width="580" aria-label="Audio waveform" hidden></canvas><button id="compare" disabled>Keep for comparison</button><div hidden id="prior">Previous take<audio controls aria-label="Previous take"></audio></div><div class="toolbar"><label>Transcript language<select id="speechLang"><option value="en">English</option><option value="ar">العربية</option></select></label><button id="transcribe" disabled>Transcribe locally</button><button id="cancelSpeech" hidden>Cancel transcription</button></div><p data-safety>General English and Arabic require a local multilingual Whisper model. Basic English covers numbers and colours. Recognition may be wrong. Type or correct the draft yourself.</p><label>Editable transcript<textarea rows="3" maxlength="4000" id="voiceText" dir="auto"></textarea></label><p id="speechState" role="status"></p>'
   app.append(panel)
   const $ = (s) => panel.querySelector(s)
   const audio = $('audio'),
@@ -41,7 +41,7 @@ export function microphone(app) {
     status.textContent = 'Transcribing locally…'
     try {
       const { recognizeRecording } = await import('./transcript.js')
-      const text = await recognizeRecording(recording, job.signal)
+      const text = await recognizeRecording(recording, job.signal, $('#speechLang').value)
       if (controller !== job || !panel.isConnected) return
       if (transcript.value !== before) throw Error('Draft changed. Your edits were kept.')
       transcript.value = text

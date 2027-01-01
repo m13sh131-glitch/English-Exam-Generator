@@ -1,5 +1,5 @@
 """Paired local OCR, host fan-out and workspace timings. Requires Node 24,
-npm ci, Chromium, Tesseract eng and the beta.2 Git object. No network service.
+npm ci, Chromium, Tesseract eng and the beta.3 Git object. No network service.
 """
 import io
 import json
@@ -83,7 +83,7 @@ BUDGET = {'Host 60 seats':100, 'English OCR':2000, 'Save 150 plans':3000, 'Resto
 
 
 def run():
-    refs = {'beta.2':BASE, 'beta.3':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()}
+    refs = {'beta.3':BASE, 'beta.4':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()}
     rows = {name:[] for name in refs}
     with tempfile.TemporaryDirectory(dir='.') as folder, sync_playwright() as pw:
         for name, commit in refs.items():
@@ -101,7 +101,7 @@ def run():
                             cwd=Path(folder)/name, input=HOST, text=True, timeout=45))
                         page = browser.new_page(service_workers='block')
                         page.goto(f'http://127.0.0.1:{server.server_port}/{name}/fixture.html')
-                        row.update(page.evaluate(WORKSPACE,name=='beta.3'))
+                        row.update(page.evaluate(WORKSPACE,True))
                         page.close()
                         rows[name].append(row)
                         print(i+1,name,row,flush=True)
@@ -111,7 +111,7 @@ def run():
     target = Path('artifacts')
     target.mkdir(exist_ok=True)
     (target/'performance-services.json').write_text(json.dumps(dict(refs=refs,rows=rows,budgets=BUDGET),indent=2))
-    for key in rows['beta.3'][0]:
+    for key in rows['beta.4'][0]:
         cells = []
         for name in refs:
             values = [r[key] for r in rows[name]]
