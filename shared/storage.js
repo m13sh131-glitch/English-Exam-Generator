@@ -1,3 +1,11 @@
+// Legacy controllers save synchronously. Cross-tab restore owns these
+// records until the IndexedDB transaction commits or recovery succeeds.
+export const restoreMarker = 'eth.restore.pending'
+export function requireStableWorkspace(storage = localStorage) {
+  if (storage.getItem(restoreMarker) !== null)
+    throw Error('Workspace restore pending. Keep this draft and finish recovery in another tab.')
+}
+
 export function load(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback
@@ -7,7 +15,9 @@ export function load(key, fallback) {
 }
 export function store(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    const raw = JSON.stringify(value)
+    if (key === 'eth.v7.progress') requireStableWorkspace()
+    localStorage.setItem(key, raw)
     return true
   } catch {
     return false
@@ -57,6 +67,7 @@ export function savedList(key, validRow, storage) {
       } catch {
         throw Error(unavailable)
       }
+      requireStableWorkspace(storage)
       if (current !== baseline)
         throw Error('Saved work changed in another tab. Export your draft, then reload.')
       try {

@@ -1,3 +1,4 @@
+import { restoreMarker as marker, requireStableWorkspace } from './storage.js'
 // All bytes are local. A checksum is not a signature or authorization.
 export async function digest(value) {
   const bytes = new TextEncoder().encode(JSON.stringify(value))
@@ -136,6 +137,7 @@ const localValues = () => Object.fromEntries(legacy.map((k) => [k, localStorage.
 const versions = new WeakMap()
 export async function workspaceSnapshot() {
   await queue
+  requireStableWorkspace()
   const records = {},
     baseline = {}
   await transaction('readonly', (store) => {
@@ -148,6 +150,7 @@ export async function workspaceSnapshot() {
     }
   })
   const snapshot = { format: 'eth-workspace/8', local: localValues(), records }
+  requireStableWorkspace()
   versions.set(snapshot, baseline)
   return snapshot
 }
@@ -192,7 +195,7 @@ function writeLocal(values) {
 // A journal survives an aborted IDB commit. The local marker is written
 // before the first legacy mutation. Deleting the journal commits with IDB.
 const journal = 'restore.journal.1'
-export const marker = 'eth.restore.pending'
+export { marker }
 const lock = (fn) => (globalThis.navigator?.locks ? navigator.locks.request('eth.restore', fn) : fn())
 async function repair() {
   const id = localStorage.getItem(marker)
@@ -242,6 +245,14 @@ export function replaceWorkspace(before, after) {
                 if (--pending === 0) {
                   check()
                   localStorage.setItem(marker, id)
+                  // A synchronous writer might have completed between the
+                  // previous comparison and publishing the restore marker.
+                  try {
+                    check()
+                  } catch (error) {
+                    localStorage.removeItem(marker)
+                    throw error
+                  }
                   writeLocal(after.local)
                   store.delete(journal)
                 }

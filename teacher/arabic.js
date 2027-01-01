@@ -521,6 +521,7 @@ Record a mark for every written response.|سجّل درجة لكل إجابة ك
 Choose a paper title.|اختر عنوان الاختبار.
 Check written prompts, marks and marking guides.|راجع الأسئلة والدرجات وأدلة التصحيح.
 Enter 2–6 distinct pairs, one per line.|أدخل من زوجين إلى ستة أزواج مختلفة، كل زوج في سطر.
+Workspace restore pending. Keep this draft and finish recovery in another tab.|استعادة مساحة العمل معلّقة. احتفظ بالمسودة وأكمل الاستعادة في علامة تبويب أخرى.
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),

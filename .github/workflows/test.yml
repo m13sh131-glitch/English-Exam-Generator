@@ -72,6 +72,7 @@ jobs:
           npm run e2e
           python tests/studio.py
           python tests/recovery.py
+          python tests/restore_guard.py
           python tests/assessment.py
           python tests/multipage.py
           python tests/portability.py

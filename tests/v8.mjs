@@ -159,7 +159,7 @@ import { savedList } from '../shared/storage.js'
 test('stale, malformed and quota-blocked libraries keep the last good data', () => {
   let raw = null
   const storage = {
-    getItem: () => raw,
+    getItem: (key) => (key === 'eth5' ? raw : null),
     setItem(_key, value) {
       raw = value
     },

@@ -1,7 +1,7 @@
 import { groupCode, related } from './shared/progress.js'
 import { validationReport } from './teacher/quality.js'
 import { weight, totalMarks, result as scoreRow } from './shared/assessment.js'
-import { savedList } from './shared/storage.js'
+import { savedList, requireStableWorkspace } from './shared/storage.js'
 import { cameraPreview } from './teacher/camera.js'
 import { sheet, projection, bubble, analyze, paperItems, letters, pagesFor } from './teacher/omr.js'
 import { creator } from './teacher/creator.js'
@@ -818,9 +818,10 @@ try {
 } catch {}
 let active = classes[0]
 function writeClasses(list) {
+  const data = JSON.stringify(list)
+  requireStableWorkspace()
   if (localStorage.getItem('eth.classes') !== lastClasses)
     throw Error('Gradebook changed in another tab. Reload before saving.')
-  const data = JSON.stringify(list)
   localStorage.setItem('eth.classes', data)
   lastClasses = data
 }
