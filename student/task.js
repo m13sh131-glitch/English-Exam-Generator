@@ -2,7 +2,7 @@ import { validImage, validText, decodeImages, credit } from '../shared/packages.
 import { normalize } from '../engine.js'
 export function makeTask(c) {
   return {
-    type: 'task6',
+    type: c.written ? 'task8' : 'task6',
     id: c.id,
     title: c.title,
     audio: c.audio,
@@ -14,12 +14,14 @@ export async function checkTask(t) {
   const valid = (q) =>
     validText(q?.question, 2000) &&
     Array.isArray(q.options) &&
-    q.options.length === 4 &&
+    (t.type === 'task8'
+      ? q.options.length === 0 || (q.options.length >= 2 && q.options.length <= 5)
+      : q.options.length === 4) &&
     q.options.every((o) => validText(o, 500)) &&
-    new Set(q.options.map(normalize)).size === 4 &&
+    new Set(q.options.map(normalize)).size === q.options.length &&
     validImage(q.image)
   if (
-    t?.type !== 'task6' ||
+    !['task6', 'task8'].includes(t?.type) ||
     !validText(t.title, 160) ||
     typeof t.audio !== 'string' ||
     t.audio.length > 4000 ||

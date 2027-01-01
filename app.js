@@ -950,21 +950,26 @@ function classroom() {
     import('./teacher/written.js')
       .then(({ writtenEditor }) => {
         if (writing.isConnected)
-          writtenEditor(writing, async (data) => {
-            const next = {
-              ...data,
-              id: uid(),
-              created: new Date().toISOString(),
-              audio: '',
-              model: 'A',
-              rows: [],
-            }
-            const list = [next, ...classes]
-            await writeClasses(list)
-            classes = list
-            active = next
-            classroom()
-          })
+          writtenEditor(
+            writing,
+            async (data) => {
+              const next = {
+                ...data,
+                id: uid(),
+                created: new Date().toISOString(),
+                audio: data.audio || '',
+                model: 'A',
+                rows: [],
+              }
+              const list = [next, ...classes]
+              await writeClasses(list)
+              classes = list
+              active = next
+              classroom()
+            },
+            items,
+            meta.audio,
+          )
       })
       .catch((error) => toast(error.message))
   if (classes.length)
@@ -1263,6 +1268,11 @@ function student() {
               e(q.question) +
               '</legend>' +
               illustration(q) +
+              (q.options.length
+                ? ''
+                : '<label>Written response<textarea name="w' +
+                  i +
+                  '" maxlength="4000" dir="auto"></textarea></label>') +
               q.options
                 .map(
                   (o, j) =>
@@ -1285,15 +1295,20 @@ function student() {
         e(credit) +
         '</small>'
       if (t.audio) voices(() => t.audio)
-      $('take').onchange = () => ($('progress').value = document.querySelectorAll('#take :checked').length)
+      $('take').onchange = $('take').oninput = () =>
+        ($('progress').value =
+          document.querySelectorAll('#take :checked').length +
+          [...document.querySelectorAll('#take textarea')].filter((x) => x.value.trim()).length)
       run('submitFile', () => {
         const code = $('code').value.trim()
         if (!validCode(code)) throw Error('Enter a valid student code.')
-        const answers = t.questions.map((_, i) =>
-          Number(document.querySelector('[name=a' + i + ']:checked')?.value ?? -1),
+        const answers = t.questions.map((q, i) =>
+          !q.options.length
+            ? document.querySelector('[name=w' + i + ']').value
+            : Number(document.querySelector('[name=a' + i + ']:checked')?.value ?? -1),
         )
         if (
-          answers.includes(-1) &&
+          answers.some((x) => x === -1 || (typeof x === 'string' && !x.trim())) &&
           !confirm(
             document.documentElement.lang === 'ar'
               ? 'هل تريد تسليم الإجابات مع ترك بعض الأسئلة فارغة؟'
@@ -1301,7 +1316,10 @@ function student() {
           )
         )
           return
-        file('Response-' + code + '.json', JSON.stringify({ type: 'response6', id: t.id, answers, code }))
+        file(
+          'Response-' + code + '.json',
+          JSON.stringify({ type: t.type === 'task8' ? 'response8' : 'response6', id: t.id, answers, code }),
+        )
       })
     } catch (err) {
       $('take').textContent = err.message

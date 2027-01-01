@@ -1,3 +1,4 @@
+import { constraints, selectExact } from '../shared/constraints.js'
 import { checkWritten } from '../shared/written.js'
 import { validateSheets, decodeLayout, bindDrawing, sheetEditor, sheetCSS, drawSheet } from './sheets.js'
 import { specification, checkSpecification, totalMarks } from '../shared/assessment.js'
@@ -114,7 +115,7 @@ async function paginate(root, p, key) {
     block.tabIndex = 0
     block.role = 'button'
     if (p.written)
-      block.innerHTML = `<span class="pts">[${q.marks}]</span><b>${i + 1}. ${e(q.category)}</b><br>${e(q.question)}${key ? '<br><b>' + e(q.correct) + '</b>' : '<div class="line"></div>'.repeat(q.writingLines)}`
+      block.innerHTML = `<span class="pts">[${q.marks}]</span><b>${i + 1}. ${e(q.category)}</b><br>${e(q.question)}${illustration(q)}${!key ? q.options.map((v, k) => '<br>' + 'ABCDE'[k] + '. ' + e(v)).join('') : ''}${key ? '<br><b>' + e(q.correct) + '</b>' : '<div class="line"></div>'.repeat(q.writingLines)}`
     else
       block.innerHTML = `${q.section ? '<b>' + e(q.section) + '</b><br>' : ''}<span class="pts">[${q.marks}]</span><b>${i + 1}.</b> ${e(q.question)}${illustration(q)}${key ? '<br><b>' + 'ABCD'[q.options.indexOf(q.correct)] + ' · ' + e(q.correct) + '</b>' : '<div class="answers">' + q.options.map((o, k) => '<span>○ ' + 'ABCD'[k] + '. ' + e(o) + '</span>').join('') + '</div>' + '<div class="line"></div>'.repeat(q.lines)}`
     if (q.newPage && i) {
@@ -533,6 +534,7 @@ export function blueprint(root, items, meta, apply) {
           '</div></details>',
       )
       .join('') +
+    '<details><summary>Independent targets</summary><label>One target per line<textarea maxlength="4000" id="targets" placeholder="skill | Reading | 2"></textarea></label><p>unit · lesson · skill · objective · difficulty · type · marks</p><p>Use field | value | count. Set group counts to the available pool size and choose the final totals above.</p><label><input type="checkbox" id="parallel">Use distinct approved items on each form</label></details>' +
     '<p id="runningTotal" role="status"></p><button id="prepare" class="primary">Prepare versions</button><div id="models" role="status"></div><h2>Review suggestions</h2>' +
     (diagnose(items)
       .map((n) => '<p class="warn">' + e(n) + '</p>')
@@ -561,7 +563,7 @@ export function blueprint(root, items, meta, apply) {
         throw Error('Check subject, semester, seed and numeric limits.')
       const seed = read('seed'),
         rng = seeded(seed)
-      const selected = rows.flatMap((r, i) => {
+      const pool = rows.flatMap((r, i) => {
         const count = +read('quota' + i)
         if (count && (!read('skill' + i) || !read('type' + i) || !read('objective' + i)))
           throw Error('Give each group a skill, objective and type.')
@@ -579,7 +581,20 @@ export function blueprint(root, items, meta, apply) {
             semester: read('semester'),
           }))
       })
+      const rules = constraints(read('targets')),
+        parallel = $('parallel').checked
+      let selected = pool
+      if (rules.length || parallel)
+        selected = selectExact(
+          parallel ? pool.filter((q) => q.status === 'Approved') : pool,
+          +read('targetCount'),
+          +read('targetMarks'),
+          rules,
+          rng,
+        )
       const spec = {
+        rules,
+        parallel,
         grade: meta.grade,
         semester: read('semester'),
         subject: read('subject'),
@@ -591,6 +606,20 @@ export function blueprint(root, items, meta, apply) {
       }
       if (selected.some((q) => q.status === 'Rejected')) throw Error('Remove rejected items first.')
       const variants = versions(selected, seed)
+      if (parallel) {
+        const spare = pool.filter((q) => q.status === 'Approved' && !selected.includes(q))
+        for (let j = 1; j < 4; j++) {
+          const next = selected.map((q) => {
+            const at = spare.findIndex(
+              (x) => JSON.stringify(specification([x])) === JSON.stringify(specification([q])),
+            )
+            if (at < 0)
+              throw Error('Add more approved items with identical specifications or turn off distinct forms.')
+            return spare.splice(at, 1)[0]
+          })
+          variants[j] = versions(next, seed + '-' + j)[j]
+        }
+      }
       checkSpecification(variants, spec.rows, spec.count, spec.marks)
       models.innerHTML =
         '<p>All four forms match the selected marks, skills, types and levels. Equivalence is based on metadata only.</p><div style="overflow:auto"><table><caption>Table of specifications</caption><thead><tr><th>Skill</th><th>Level</th><th>Questions</th><th>Marks</th><th>Weight</th></tr></thead><tbody>' +

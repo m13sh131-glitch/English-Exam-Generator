@@ -132,6 +132,8 @@ export async function designedWord(p, { pages, size }, zip, key) {
       return (
         para(i + 1 + '. ' + q.category + '  [' + q.marks + ']', true) +
         para(q.question) +
+        picture(i + 1, col - 240) +
+        (!key ? q.options.map((v, k) => para('ABCDE'[k] + '. ' + v)).join('') : '') +
         (key
           ? para(q.correct, true)
           : para('', false, 32, '<w:pBdr><w:bottom w:val="dotted" w:sz="4"/></w:pBdr>').repeat(

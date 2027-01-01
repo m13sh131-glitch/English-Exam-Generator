@@ -33,3 +33,30 @@ test('bank corrections preserve identifiers and verb agreement without counting 
   assert.equal(map.get('E6-0').correct, 'than')
   assert.equal(bank.filter((q) => q.id.startsWith('B4-R')).length, 12)
 })
+import { selectExact, constraints } from '../shared/constraints.js'
+import { seeded } from '../teacher/quality.js'
+test('independent targets agree across all seven dimensions, infeasibility is explicit', () => {
+  const pool = Array.from({ length: 16 }, (_, i) => ({
+    ...bank[i],
+    question: 'Question ' + i,
+    unit: i % 2 ? 'A' : 'B',
+    lesson: i % 2 ? 'L' : 'K',
+    skill: i % 4 < 2 ? 'Read' : 'Write',
+    objective: i % 2 ? 'One' : 'Two',
+    difficulty: i % 4 < 2 ? 'Core' : 'Stretch',
+    type: 'Choice',
+    marks: (i % 2) + 1,
+  }))
+  const r = constraints(
+    'unit|A|2\nlesson|K|2\nskill|read|1\nobjective|One|2\ndifficulty|Stretch|3\ntype|Choice|4\nmarks|2|2',
+  )
+  const choose = () => selectExact(pool, 4, 6, r, seeded('ex'))
+  const q = choose()
+  assert.deepEqual(q, choose())
+  assert.equal(q.length, 4)
+  assert.equal(q.filter((x) => x.skill === 'Read').length, 1)
+  assert.equal(q.filter((x) => x.marks === 2).length, 2)
+  assert.throws(() => selectExact(pool, 4, 7, r), /cannot coincide/)
+  assert.throws(() => constraints('skill|read|1\nskill|READ|2'), /repeated/)
+  assert.throws(() => selectExact(pool, 4, 6, constraints('unit|absent|2')), /Only 0/)
+})

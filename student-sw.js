@@ -1,7 +1,7 @@
 // Scope by deployment path so other independent projects on the same Pages host are left alone.
 const old = 'eth-v7:' + self.registration.scope + ':'
 const prefix = 'eth-v8:' + self.registration.scope + ':'
-const version = prefix + 'beta4.2'
+const version = prefix + 'beta4.3'
 const files = [
   './',
   './?student',
@@ -45,6 +45,7 @@ const files = [
   './shared/vault.js',
   './shared/archive.js',
   './shared/assessment.js',
+  './shared/constraints.js',
   './teacher/ai.js',
   './teacher/deck.js',
   './teacher/planner.js',

@@ -96,3 +96,13 @@ Checks · npm run audit:bank verified 1661 corrections against the original IDs,
 Open · 75 unverified editorial candidates across grades. Zero independent educator approvals. All 4800 reviewed items remain a human-review and authorship gap. Corrections to drills do not increase that count.
 
 Next · Solve independent assessment quotas, extend digital choices and private teacher-marked responses, then improve document rendering.
+
+### B04 · Solve simultaneous blueprint targets and exchange mixed written and choice tasks
+
+Bounded exact specification search, optional disjoint approved forms, illustrated and listening prompts, private written keys, two to five choices, task8 and response8 import with manual half credit.
+
+Checks · npm test, integration, mixed, assessment, written and portability passed in Chromium. A failing five-choice import exposed a fixed four-option uniqueness check, now corrected.
+
+Open · Online typed work, educator review and psychometric equivalence remain open.
+
+Next · Attach free-position layers to ordinary exam pages and verify native text PDF.

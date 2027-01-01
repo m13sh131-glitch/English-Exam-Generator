@@ -1,13 +1,19 @@
+import { makeTask } from '../student/task.js'
+import { download } from '../shared/storage.js'
+import { validResponses } from '../shared/written.js'
+import { safeJSON } from '../shared/vault.js'
 import { writtenItem, writtenTypes, checkWritten, verifyWrittenScores } from '../shared/written.js'
 import { escape as e } from '../engine.js'
 import { appliedLayout } from './design.js'
 import { result } from '../shared/assessment.js'
 
-export function writtenEditor(root, save) {
+export function writtenEditor(root, save, current = [], audio = '') {
   const ar = document.documentElement.lang === 'ar'
   const $ = (id) => root.querySelector('#' + id)
   root.innerHTML = `<summary>Written assessment</summary><p data-safety>Teacher marked. Enter a prompt and a private key or rubric. For matching, enter one pair per line separated by a vertical bar. Use True or False for a statement.</p>
- <label>Paper title<input id="writingTitle" maxlength="100"></label><div id="writingList"></div>
+ <label>Paper title<input id="writingTitle" maxlength="100"></label><p>${ar ? 'للاختيار المتعدد أدخل بديلين إلى خمسة في سطور منفصلة، الإجابة الصحيحة أولًا.' : 'For multiple choice, enter two to five options on separate lines, correct answer first.'}</p>
+ ${current.length ? '<label><input type="checkbox" id="mixCurrent">' + (ar ? 'إضافة الاختبار الحالي' : 'Include current exam') + '</label>' : ''}
+ <label>Listening script<textarea id="mixedScript" maxlength="4000"></textarea></label><div id="writingList"></div>
  <div class="toolbar"><button id="addWritten">Add question</button><button id="saveWritten" class="primary">Review and save paper</button></div>
  <p role="status" id="writingMessage"></p>`
   function add() {
@@ -51,12 +57,33 @@ export function writtenEditor(root, save) {
           )
         }),
       )
+      if ($('mixCurrent')?.checked) {
+        if (current.some((q) => q.status === 'Rejected')) throw Error('Revise rejected items first.')
+        items.unshift(
+          ...current.map((q) => ({
+            category: 'Multiple choice',
+            question: q.question,
+            options: [...q.options],
+            correct: q.correct,
+            marks: q.marks || 1,
+            skill: q.skill || q.category || 'Choice',
+            writingLines: 1,
+            ...(q.image ? { image: q.image } : {}),
+          })),
+        )
+        checkWritten(items)
+      }
       if (
         confirm(
           ar ? 'هل راجعت الأسئلة ومعايير التصحيح؟' : 'Have you reviewed each question and marking guide?',
         )
       )
-        await save({ title, items, written: true })
+        await save({
+          title,
+          items,
+          written: true,
+          audio: $('mixedScript').value.trim() || ($('mixCurrent')?.checked ? audio : ''),
+        })
     } catch (err) {
       $('writingMessage').textContent = err.message
     } finally {
@@ -77,7 +104,7 @@ export function writtenPanel(root, activity, zip, save) {
     ]
       .map(([id, label]) => '<button id="written-' + id + '">' + label + '</button>')
       .join('') +
-    '</div><details><summary>Enter written marks</summary><label>Student code<input id="writtenCode" maxlength="32"></label>' +
+    '</div><button id="digitalTask">Download mixed task</button><details id="markPanel"><summary>Enter written marks</summary><label>Import written response<input type="file" accept=".json" id="mixedImport"></label><div id="mixedReview"></div><label>Student code<input id="writtenCode" maxlength="32"></label>' +
     activity.items
       .map(
         (q, i) =>
@@ -99,6 +126,73 @@ export function writtenPanel(root, activity, zip, save) {
       )
       .join('') +
     '<button id="submitWritten">Confirm marks</button></details><p role="status" id="writtenStatus"></p>'
+  let submission
+  $('digitalTask').onclick = () => {
+    const payload = JSON.stringify(makeTask(activity))
+    if (new Blob([payload]).size > 6000000) {
+      $('writtenStatus').textContent = 'Task too large.'
+      return
+    }
+    download('student-task.json', payload)
+  }
+  const fields = () => [...root.querySelectorAll('.scoreWritten')]
+  $('mixedImport').onchange = async (ev) => {
+    try {
+      const f = ev.target.files[0]
+      if (!f || f.size > 6000000) throw Error('Check the file size.')
+      const t = safeJSON(await f.text())
+      if (
+        t.type !== 'response8' ||
+        t.id !== activity.id ||
+        typeof t.code !== 'string' ||
+        !/^[a-z0-9_-]{1,32}$/i.test(t.code) ||
+        !validResponses(activity.items, t.answers)
+      )
+        throw Error('Check activity and written responses.')
+      if (
+        (submission || fields().some((x) => x.value) || $('writtenCode').value) &&
+        !confirm('Replace the current draft?')
+      )
+        return
+      submission = t
+      $('writtenCode').value = t.code
+      $('writtenCode').readOnly = true
+      $('mixedReview').innerHTML =
+        activity.items
+          .map((q, i) => {
+            const v = t.answers[i],
+              choice = q.options.length > 0
+            fields()[i].value = choice ? (q.options[v] === q.correct ? q.marks : 0) : ''
+            return (
+              '<div class="card" dir="auto"><b>Q' +
+              (i + 1) +
+              '</b> ' +
+              e(q.question) +
+              '<p>' +
+              e((choice ? q.options[v] : v) || '—') +
+              '</p><small>' +
+              e(q.correct) +
+              '</small></div>'
+            )
+          })
+          .join('') + '<button id="dropResponse">Discard response</button>'
+      $('dropResponse').onclick = () => {
+        if (confirm('Discard this draft?')) clearSubmission()
+      }
+      $('writtenStatus').textContent = 'Review every mark before confirming.'
+    } catch (err) {
+      $('writtenStatus').textContent = err.message
+    } finally {
+      ev.target.value = ''
+    }
+  }
+  function clearSubmission() {
+    submission = null
+    $('writtenCode').readOnly = false
+    $('writtenCode').value = ''
+    $('mixedReview').replaceChildren()
+    fields().forEach((x) => (x.value = ''))
+  }
   for (const format of ['pdf', 'docx', 'html', 'print']) {
     const button = $('written-' + format)
     button.onclick = async () => {
@@ -124,6 +218,7 @@ export function writtenPanel(root, activity, zip, save) {
       const row = {
         code: $('writtenCode').value.trim(),
         credit: inputs.map((input) => input.valueAsNumber),
+        ...(submission ? { responses: submission.answers } : {}),
         source: 'Written',
         answers: inputs.map(() => -1),
       }
@@ -131,7 +226,7 @@ export function writtenPanel(root, activity, zip, save) {
       const { score, max } = result(activity.items, row)
       if (!confirm(row.code + ' · ' + score + ' / ' + max + '?')) return
       await save(row)
-      $('writtenCode').value = ''
+      clearSubmission()
       inputs.forEach((input) => (input.value = ''))
       $('writtenStatus').textContent = row.code + ' · ' + score + ' / ' + max
     } catch (err) {

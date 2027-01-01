@@ -1,6 +1,12 @@
-import { validText } from './packages.js'
+import { validText, validImage } from './packages.js'
 import { normalize, shuffle } from '../engine.js'
-export const writtenTypes = ['Short answer', 'Guided composition', 'True or false', 'Matching']
+export const writtenTypes = [
+  'Short answer',
+  'Guided composition',
+  'True or false',
+  'Matching',
+  'Multiple choice',
+]
 
 // The teacher supplies explicit scoring criteria. Never infer writing ability
 // or treat an absent mark as a correct answer.
@@ -16,7 +22,14 @@ export function checkWritten(items) {
       !validText(q.correct, 600) ||
       !validText(q.skill, 80) ||
       !Array.isArray(q.options) ||
-      q.options.length !== 0 ||
+      !validImage(q.image) ||
+      (q.category === 'Multiple choice'
+        ? q.options.length < 2 ||
+          q.options.length > 5 ||
+          !q.options.includes(q.correct) ||
+          !q.options.every((o) => validText(o, 140)) ||
+          new Set(q.options.map(normalize)).size !== q.options.length
+        : q.options.length !== 0) ||
       !Number.isInteger(q.marks) ||
       q.marks < 1 ||
       q.marks > 100 ||
@@ -25,7 +38,10 @@ export function checkWritten(items) {
       q.writingLines > 12 ||
       (q.category === 'True or false' && !/^(true|false)$/i.test(q.correct)) ||
       Object.keys(q).some(
-        (k) => !['category', 'skill', 'question', 'correct', 'options', 'marks', 'writingLines'].includes(k),
+        (k) =>
+          !['category', 'skill', 'question', 'correct', 'options', 'marks', 'writingLines', 'image'].includes(
+            k,
+          ),
       )
     )
       throw Error('Check written prompts, marks and marking guides.')
@@ -38,6 +54,20 @@ export function checkWritten(items) {
 export function writtenItem(category, prompt, guide, skill, marks, rng = Math.random) {
   let question = prompt.trim(),
     correct = guide.trim()
+  if (category === 'Multiple choice') {
+    const options = correct.split(/\r?\n/).map((s) => s.trim())
+    return checkWritten([
+      {
+        category,
+        question,
+        correct: options[0],
+        options: shuffle(options, rng),
+        marks,
+        skill: skill.trim() || category,
+        writingLines: 1,
+      },
+    ])[0]
+  }
   if (category === 'Matching') {
     const pairs = guide
       .trim()
@@ -70,6 +100,7 @@ export function writtenItem(category, prompt, guide, skill, marks, rng = Math.ra
 }
 export function verifyWrittenScores(items, row) {
   if (
+    (row.responses !== undefined && !validResponses(items, row.responses)) ||
     row.source !== 'Written' ||
     !Array.isArray(row.credit) ||
     row.credit.length !== items.length ||
@@ -81,4 +112,16 @@ export function verifyWrittenScores(items, row) {
     row.answers.some((v) => v !== -1)
   )
     throw Error('Record a mark for every written response.')
+}
+
+export function validResponses(items, answers) {
+  return (
+    Array.isArray(answers) &&
+    answers.length === items.length &&
+    answers.every((a, i) =>
+      items[i].options.length
+        ? Number.isInteger(a) && a >= -1 && a < items[i].options.length
+        : typeof a === 'string' && a.length <= 4000 && !/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(a),
+    )
+  )
 }
