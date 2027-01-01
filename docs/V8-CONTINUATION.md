@@ -1,4 +1,8 @@
-# 8.0.0-beta.2 continuation
+# V8 development continuation
+
+**Current target · 8.0.0-beta.3.** Read the last checkpoint first. Verify the live head of draft #2 against Git and read [the matrix](V8-TRACEABILITY.md), [report](V8-BETA3-REPORT.md) and [roadmap](ROADMAP.md). A checkpoint records its immediately preceding implementation commit. Run `git rev-parse HEAD` for the checkpoint commit itself. The earlier history is retained below.
+
+## 8.0.0-beta.2 continuation
 
 Work only on `feature/v8-intelligent-education` in [draft #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2). Keep main, production and releases unchanged. Use only free local tools and the public repository's standard validation. Preserve profiles and keys. Use synthetic test data. Do not enable billing, paid APIs or publication.
 
@@ -537,3 +541,15 @@ Tests · tests/restore_guard.py retained a competing gradebook row and cleared t
 Remaining work and limitations · Initial probe requested unversioned CSS offline and timed out. Corrected to the exact cached URL. Renderer termination is real. The browser process closes normally before restart. Abrupt browser power loss remains untested.
 
 Next step · Check CI and Windows outcomes, commit documentation and reports, then verify release-free review archives and draft #2.
+
+### Record beta.3 verification, platform limits, Arabic help and the remaining roadmap
+
+Latest engineering commit `d3ed84f04748` · 01–30. See docs/V8-BETA3-REPORT.md and 59 matrix rows. Last application change 09218bf, product builds ee3ad2c, expanded tests 57b6208. Draft #2 remains open. Review artifacts are local and hosted test artifacts expire.
+
+Modified files · CHANGELOG.md README.md SECURITY.md docs/ARCHITECTURE.md docs/GUIDE-AR.md docs/GUIDE.md docs/INSTALL.md docs/LICENSES.md docs/PRIVACY.md docs/ROADMAP.md docs/V8-BETA3-REPORT.md docs/V8-PROGRESS.md docs/V8-TRACEABILITY.md docs/VERIFY.md docs/evidence/beta.3/audit-desktop.json docs/evidence/beta.3/audit-web-tools.json docs/evidence/beta.3/build-checksums.txt docs/evidence/beta.3/hosted.txt docs/evidence/beta.3/installer.txt docs/evidence/beta.3/performance-services-busy.json docs/evidence/beta.3/performance-services.json docs/evidence/beta.3/performance.json docs/evidence/beta.3/regression.txt docs/evidence/beta.3/renderer.txt and this log.
+
+Tests · Full Linux regression passed including 39 Node tests, integration, all 100 activities, two live paths and 12,643,084-byte recovery. Expanded CI 53125684415, Windows 53125216731 and earlier Firefox and WebKit 53122495355 passed. Both npm audits clean. All 157 relative documentation paths resolved. App ZIPs matched 78 and 84 staged files. EXE structure, PE icons, nested archive and ASAR passed.
+
+Remaining work and limitations · Beta.3 is incomplete. No field, educator, physical Windows, assistive technology or real Ollama review. See matrix for partial and missing requirements. Local unsigned EXE is a cross-build. Use the separate runner link and checksum for the native build. Preserve V7 storage and production.
+
+Next step · In tests/restore_guard.py submit distinct student codes from two tabs sharing the same starting gradebook. Require both rows or an explicit retriable conflict. Serialize cooperating legacy writes in app.js and shared/storage.js while preserving older keys, rollback and draft retry. Run targeted recovery and gradebook fixtures before advancing.
