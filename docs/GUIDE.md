@@ -86,3 +86,7 @@ Duplicate a page for another exercise. Undo and redo apply to the entire design.
 In Classroom open **Activity roster**. Enter a private class code and short student codes. Save the roster on each assignment. For later assignments copy the most recent roster for that class, inspect changes and save. Copies preserve enrollment as of that assignment. Class codes are case insensitive. Student task files exclude both the class code and the roster.
 
 Select a student for marks earned, marks possible, skills and missing assignments. Missing work is separate from submitted marks. The class CSV includes all codes. Activity history groups unassigned older activities together, so assign explicit class codes before comparing reused student identifiers. Deleting a code affects all activities in the named class, including earlier submissions. It leaves other classes, downloaded files and older backups alone.
+
+### Handwriting practice
+
+In Kids Zone open the handwriting activities and use **Practice form** to try a lowercase version of the current English letter or a joined Arabic example. A dot marks the start of the next stroke. Choose **Show direction**, trace it with a mouse, pen or finger, or use **Keyboard step**. Undo and redo change completed strokes during practice. Return to the assigned form to finish the round. Coverage measures proximity to a model path, without assessing handwriting quality or identity.
