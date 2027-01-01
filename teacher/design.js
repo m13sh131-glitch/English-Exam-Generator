@@ -4,7 +4,7 @@ import { escape as e } from '../engine.js'
 import { illustration } from '../shared/media.js'
 import { credit, review, decodeImages, validImage } from '../shared/packages.js'
 import { choosePicture } from './pictures.js'
-import { put, get, seal, verify, safeJSON, erase } from '../shared/vault.js'
+import { editor, seal, verify, safeJSON } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
 import { diagnose, versions, selectBlueprint } from './quality.js'
 
@@ -175,6 +175,8 @@ export async function appliedLayout(items, meta, root, format, key, zip) {
 }
 
 export function design(root, items, meta, apply, toast, zip) {
+  const draft = editor('design'),
+    template = editor('template')
   const initial = project(items, meta)
   let p = structuredClone(initial),
     idx = 0,
@@ -288,11 +290,11 @@ export function design(root, items, meta, apply, toast, zip) {
     action('pic', () => choosePicture(q.image, (v) => change(() => (q.image = v))))
     action('logo', () => choosePicture(x.logo, (v) => change(() => (x.logo = v))))
     action('template', async () => {
-      await put('template', x)
+      await template.save(x)
       state.textContent = 'Saved page settings.'
     })
     action('loadTemplate', async () => {
-      const layout = validateLayout(await get('template'))
+      const layout = validateLayout(await template.current())
       change(() => (p.layout = layout))
     })
     $('undo').disabled = !undo.length
@@ -313,7 +315,7 @@ export function design(root, items, meta, apply, toast, zip) {
         container.style.transform = 'scale(' + scale + ')'
         container.style.marginBottom = '-' + Math.floor(container.offsetHeight * (1 - scale)) + 'px'
         for (const k of ['press', 'htmlPaper', 'visualPDF', 'wordPaper']) $(k).disabled = false
-        if (save) await put('design', p)
+        if (save) await draft.save(p)
         if (id === revision)
           state.textContent =
             container.querySelectorAll('.folio').length + ' pages' + (save ? ' · Autosaved' : '')
@@ -382,7 +384,7 @@ export function design(root, items, meta, apply, toast, zip) {
   })
   action('forget', async () => {
     if (confirm('Remove the current and previous autosaves?')) {
-      await erase('design')
+      await draft.remove()
       state.textContent = 'Autosaves removed.'
     }
   })
@@ -396,7 +398,7 @@ export function design(root, items, meta, apply, toast, zip) {
       }, false)
   }
   for (const k of ['recover', 'previous'])
-    action(k, async () => restore(await get('design', k === 'previous')))
+    action(k, async () => restore(await draft.current(k === 'previous')))
   $('loadDesign').onchange = async (ev) => {
     try {
       const f = ev.target.files[0]

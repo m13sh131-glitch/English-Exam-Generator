@@ -1,5 +1,5 @@
 import { escape as e } from '../engine.js'
-import { get, put, erase, seal, verify, safeJSON } from '../shared/vault.js'
+import { editor, seal, verify, safeJSON } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
 import { drafts } from './quality.js'
 const fields = {
@@ -65,7 +65,8 @@ export function material(lesson) {
   ].join('\n\n')
 }
 export async function planner(root, seed, use, signal) {
-  let plans = (await get(key)) || [],
+  const documentState = editor(key)
+  let plans = (await documentState.current()) || [],
     selected = -1
   if (signal.aborted) return
   const $ = (id) => root.querySelector('#' + id)
@@ -166,7 +167,7 @@ export async function planner(root, seed, use, signal) {
   }
   async function save(list) {
     validatePlans(list)
-    await put(key, list)
+    await documentState.save(list)
     signal.throwIfAborted()
     plans = list
     agenda()
@@ -248,7 +249,7 @@ export async function planner(root, seed, use, signal) {
       await restore(await verify(safeJSON(await f.text())))
     }, true)
   }
-  action('recoverPlans', async () => restore(await get(key, true)))
+  action('recoverPlans', async () => restore(await documentState.current(true)))
   action('deletePlans', async () => {
     if (
       confirm(
@@ -257,7 +258,7 @@ export async function planner(root, seed, use, signal) {
           : 'Delete all lessons and their previous revision?',
       )
     ) {
-      await erase(key)
+      await documentState.remove()
       signal.throwIfAborted()
       plans = []
       edit()

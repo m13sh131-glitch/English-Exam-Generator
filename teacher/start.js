@@ -1,6 +1,22 @@
 import { navigation, toolbar, libraryScreen, gradeName } from './shell.js'
 import { counts } from '../assets/shelves.js'
 const $ = (id) => document.getElementById(id)
+// Resolve incomplete legacy writes before any controller reads a profile.
+let pendingRecovery = false
+try {
+  pendingRecovery = !!localStorage.getItem('eth.restore.pending')
+} catch {}
+if (pendingRecovery) {
+  try {
+    await (await import('../shared/vault.js')).recoverInterrupted()
+    $('toast').textContent = 'Interrupted restore checked. Verify your saved work.'
+    $('toast').style.display = 'block'
+    setTimeout(() => ($('toast').style.display = 'none'), 8000)
+  } catch (error) {
+    $('app').textContent = 'Recovery paused. Keep your browser data. ' + error.message
+    throw error
+  }
+}
 const route = new URLSearchParams(location.search)
 const pupil = route.has('student')
 document.body.classList.toggle('pupil', pupil)

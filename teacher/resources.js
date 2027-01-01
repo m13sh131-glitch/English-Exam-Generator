@@ -2,7 +2,7 @@ import { collection } from '../assets/collection.js'
 import { escape as e } from '../engine.js'
 import { parsePack, validText, validImage, decodeImages, licenses, credit } from '../shared/packages.js'
 import { validatePlans } from './planner.js'
-import { get, put, safeJSON, seal, verify, erase } from '../shared/vault.js'
+import { editor, safeJSON, seal, verify } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
 export const kinds = ['Title', 'Reading', 'Vocabulary', 'Illustration', 'Quiz', 'Listening']
 export function checkSlides(list) {
@@ -53,7 +53,8 @@ export async function unpack(data) {
 }
 export async function resources(root, open, signal) {
   const $ = (id) => root.querySelector('#' + id)
-  const records = (await get('resources')) || []
+  const saved = editor('resources')
+  const records = (await saved.current()) || []
   if (signal.aborted) return
   root.innerHTML = `<section class="panel"><h2>Resource library</h2><p>Only install material you have permission to use. Files can include answers and notes. Hashes check file integrity, not authorship.</p>
  <div class="formgrid"><label>Preview a local resource or V7 teacher file<input type=file id="resourceFile" accept=".json"></label></div>
@@ -91,7 +92,7 @@ export async function resources(root, open, signal) {
       try {
         if (records.some((r) => r.sha256 === data.sha256)) throw Error('Already installed.')
         if (records.length >= 50) throw Error('Remove a package before installing more.')
-        await put('resources', [...records, data])
+        await saved.save([...records, data])
         records.push(data)
         list()
         msg('Installed locally.')
@@ -126,10 +127,7 @@ export async function resources(root, open, signal) {
       if (use != null) open((await unpack(records[+use])).data)
       if (out != null) download('resource.eth.json', JSON.stringify(records[+out]))
       if (uninstall != null && confirm('Remove resource?')) {
-        await put(
-          'resources',
-          records.filter((_, i) => i !== +uninstall),
-        )
+        await saved.save(records.filter((_, i) => i !== +uninstall))
         records.splice(+uninstall, 1)
         list()
       }
@@ -139,7 +137,11 @@ export async function resources(root, open, signal) {
   }
   $('wipeResources').onclick = async () => {
     if (confirm('Delete all installed resources and their recovery copy?')) {
-      await erase('resources')
+      try {
+        await saved.remove()
+      } catch (err) {
+        return msg(err.message)
+      }
       records.length = 0
       list()
     }

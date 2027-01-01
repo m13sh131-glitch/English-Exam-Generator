@@ -63,7 +63,7 @@ $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
 npm run win
 ```
 
-The installer is written to `desktop-stage/dist/English-Teacher-Hub-Setup-8.0.0-beta.2.exe`. Build tools need access to npm and Electron/NSIS distribution files. No publishing step is enabled. The manual Build Windows Desktop workflow uses the same staging script and uploads a short-lived artifact. Run it only when free allowance and owner approval are confirmed. No hosted build was requested by the implementation.
+The installer is written to `desktop-stage/dist/English-Teacher-Hub-Setup-8.0.0-beta.3.exe`. Build tools need access to npm and Electron/NSIS distribution files. No publishing step is enabled. The manual Build Windows Desktop workflow uses the same staging script and uploads a short-lived artifact. Run it only when free allowance and owner approval are confirmed. No hosted build was requested by the implementation.
 
 The installer has no signing certificate. Windows SmartScreen or organizational policy can warn or block it. Verify the source and build locally in an isolated profile. Do not disable organizational protections. Check installation, offline cold start, printing, local PDF extraction and an upgrade using a copy of prior data before distribution. Test the native permission prompt. Use a trusted browser if capture is unavailable.
 

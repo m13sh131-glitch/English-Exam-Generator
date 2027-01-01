@@ -2,7 +2,7 @@ import { escape as e } from '../engine.js'
 import { illustration } from '../shared/media.js'
 import { credit } from '../shared/packages.js'
 import { download } from '../shared/storage.js'
-import { get, put, erase } from '../shared/vault.js'
+import { editor } from '../shared/vault.js'
 import { choosePicture } from './pictures.js'
 import { licenseFields } from './lesson.js'
 import { resource, kinds, checkSlides } from './resources.js'
@@ -99,6 +99,7 @@ function player(el, initial = 0) {
   }
 }
 export function deck(root, items, meta, seed) {
+  const saved = editor('deck')
   let list = seed?.content || generate(items, meta),
     index = 0
   const $ = (id) => root.querySelector('#' + id)
@@ -171,17 +172,17 @@ export function deck(root, items, meta, seed) {
     }
   })
   action('storeDeck', async () => {
-    await put('deck', checkSlides(list))
+    await saved.save(checkSlides(list))
     message('Saved on this device.')
   })
   action('loadDeck', async () => {
-    list = checkSlides(await get('deck'))
+    list = checkSlides(await saved.current())
     index = 0
     draw()
   })
   action('deleteDeck', async () => {
     if (confirm('Delete the saved deck?')) {
-      await erase('deck')
+      await saved.remove()
       message('Saved deck removed.')
     }
   })

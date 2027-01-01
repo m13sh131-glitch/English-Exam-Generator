@@ -5,8 +5,8 @@ export async function digest(value) {
   const hash = await crypto.subtle.digest('SHA-256', bytes)
   return Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('')
 }
-export function safeJSON(text) {
-  if (typeof text !== 'string' || text.length > 12_000_000) throw Error('Invalid or oversized file.')
+export function safeJSON(text, max = 12_000_000) {
+  if (typeof text !== 'string' || text.length > max) throw Error('Invalid or oversized file.')
   return JSON.parse(text, (key, value) => {
     if (['constructor', 'prototype', '__proto__'].includes(key)) throw Error('Unsupported field.')
     return value
@@ -29,7 +29,7 @@ function open() {
 async function transaction(mode, fn) {
   const db = await open()
   return new Promise((resolve, reject) => {
-    const tx = db.transaction('records', mode)
+    const tx = db.transaction('records', mode, mode === 'readwrite' ? { durability: 'strict' } : {})
     const request = fn(tx.objectStore('records'))
     tx.oncomplete = () => resolve(request?.result)
     tx.onabort = () => reject(tx.error || Error('Storage unavailable. Export a backup.'))
@@ -45,45 +45,134 @@ export async function verify(row) {
   return row.data
 }
 let queue = Promise.resolve()
-export function put(key, data) {
-  const record = seal(data)
-  const action = queue.then(async () => {
-    const next = await record
-    await transaction('readwrite', (store) => {
-      const read = store.get(key)
-      read.onsuccess = () => store.put({ current: next, previous: read.result?.current }, key)
-    })
-  })
+function enqueue(work) {
+  const action = queue.then(work)
   queue = action.catch(() => {})
   return action
+}
+const revision = (row) => row?.revision ?? row?.current?.sha256 ?? null
+const history = (row) => [row?.current, row?.previous, ...(row?.older ?? [])].filter(Boolean)
+function updated(row, current) {
+  const previous = history(row).filter((v) => v.sha256 !== current.sha256)
+  return { revision: crypto.randomUUID(), current, previous: previous[0], older: previous.slice(1, 4) }
+}
+const conflict = 'Changed in another tab. Keep your draft and reopen this tool.'
+function read(key) {
+  return transaction('readonly', (store) => store.get(key))
+}
+// Capture once per open editor. Compare and replace in one serialized IDB
+// transaction, including deletes. Legacy rows acquire a revision on first edit.
+function mutate(key, data, session) {
+  const copy = structuredClone(data)
+  return enqueue(async () => {
+    const next = copy === undefined ? undefined : await seal(copy)
+    let stale = false,
+      saved
+    try {
+      await transaction('readwrite', (store) => {
+        const req = store.get(key)
+        req.onsuccess = () => {
+          const row = req.result
+          if (session && revision(row) !== session.revision) {
+            stale = true
+            store.transaction.abort()
+            return
+          }
+          saved = next ? updated(row, next) : { revision: crypto.randomUUID() }
+          store.put(saved, key)
+        }
+      })
+    } catch (err) {
+      if (stale) throw Error(conflict)
+      throw err
+    }
+    if (session) session.revision = revision(saved)
+    return saved
+  })
+}
+export function put(key, data) {
+  return mutate(key, data)
+}
+export function erase(key) {
+  return mutate(key, undefined)
 }
 export async function get(key, previous = false) {
   await queue
-  const row = await transaction('readonly', (store) => store.get(key))
-  const snapshot = previous ? row?.previous : row?.current
-  return snapshot ? verify(snapshot) : null
+  const row = await read(key)
+  const value = previous ? row?.previous : row?.current
+  return value ? verify(value) : null
 }
-// A removal must follow already queued saves, even if their digests are pending.
-export function erase(key) {
-  const action = queue.then(() => transaction('readwrite', (store) => store.delete(key)))
-  queue = action.catch(() => {})
-  return action
+export function editor(key) {
+  // Begin the read on entry, before the user can start an edit.
+  const initial = queue
+    .then(() => read(key))
+    .then(
+      (row) => ({ row, revision: revision(row) }),
+      (error) => ({ error }),
+    )
+  async function state() {
+    const s = await initial
+    if (s.error) throw s.error
+    return s
+  }
+  async function commit(copy) {
+    const s = await state()
+    const saved = await mutate(key, copy, s)
+    s.row = saved
+  }
+  return {
+    async current(previous = false) {
+      const s = await state()
+      const row = previous ? s.row?.previous : s.row?.current
+      return row ? structuredClone(await verify(row)) : null
+    },
+    save: (data) => commit(structuredClone(data)),
+    remove: () => commit(undefined),
+  }
 }
-
-// Workspace backups cover only owned keys. Keep unrelated origin data untouched.
-const keys = ['planner', 'design', 'template', 'deck', 'resources']
-const legacy = ['eth5', 'eth.classes', 'eth.games', 'eth.v7.progress']
+export const keys = ['planner', 'design', 'template', 'deck', 'resources']
+export const legacy = ['eth5', 'eth.classes', 'eth.games', 'eth.v7.progress']
 const localValues = () => Object.fromEntries(legacy.map((k) => [k, localStorage.getItem(k)]))
+const versions = new WeakMap()
 export async function workspaceSnapshot() {
   await queue
-  const records = {}
+  const records = {},
+    baseline = {}
   await transaction('readonly', (store) => {
     for (const k of keys) {
-      const read = store.get(k)
-      read.onsuccess = () => (records[k] = read.result?.current ?? null)
+      const req = store.get(k)
+      req.onsuccess = () => {
+        records[k] = req.result?.current ?? null
+        baseline[k] = revision(req.result)
+      }
     }
   })
-  return { format: 'eth-workspace/8', local: localValues(), records }
+  const snapshot = { format: 'eth-workspace/8', local: localValues(), records }
+  versions.set(snapshot, baseline)
+  return snapshot
+}
+export async function revisions(key) {
+  if (!keys.includes(key)) throw Error('Unknown document.')
+  await queue
+  const row = await read(key)
+  const entries = []
+  for (const record of history(row)) {
+    let healthy = true
+    try {
+      await verify(record)
+    } catch {
+      healthy = false
+    }
+    entries.push({ healthy, record })
+  }
+  return {
+    entries,
+    async restore(index) {
+      const entry = entries[index]
+      if (!entry?.healthy) throw Error('Choose an intact revision.')
+      await mutate(key, await verify(entry.record), { revision: revision(row) })
+    },
+  }
 }
 
 function writeLocal(values) {
@@ -100,41 +189,75 @@ function writeLocal(values) {
   }
 }
 
+// A journal survives an aborted IDB commit. The local marker is written
+// before the first legacy mutation. Deleting the journal commits with IDB.
+const journal = 'restore.journal.1'
+export const marker = 'eth.restore.pending'
+const lock = (fn) => (globalThis.navigator?.locks ? navigator.locks.request('eth.restore', fn) : fn())
+async function repair() {
+  const id = localStorage.getItem(marker)
+  if (!id) return false
+  const saved = await read(journal)
+  if (saved) {
+    if (saved.id !== id || saved.version !== 1)
+      throw Error('Unexpected recovery journal. Preserve this profile.')
+    const { before, after } = saved
+    const live = localValues()
+    if (legacy.some((k) => live[k] !== before[k] && live[k] !== after[k]))
+      throw Error('Recovery conflict. Back up this profile before continuing.')
+    writeLocal(before)
+    await transaction('readwrite', (s) => s.delete(journal))
+  }
+  localStorage.removeItem(marker)
+  return Boolean(saved)
+}
+export const recoverInterrupted = () => enqueue(() => lock(repair))
 export function replaceWorkspace(before, after) {
-  const action = queue.then(async () => {
-    let touched = false,
-      failure
-    try {
-      await transaction('readwrite', (store) => {
-        let pending = keys.length
-        for (const k of keys) {
-          const read = store.get(k)
-          read.onsuccess = () => {
-            if (failure) return
-            try {
-              if ((read.result?.current?.sha256 ?? null) !== (before.records[k]?.sha256 ?? null))
-                throw Error('Workspace changed. Reopen the backup.')
-              if (after.records[k])
-                store.put({ current: after.records[k], previous: read.result?.current }, k)
-              else store.delete(k)
-              if (--pending === 0) {
-                if (legacy.some((name) => localStorage.getItem(name) !== before.local[name]))
-                  throw Error('Workspace changed. Reopen the backup.')
-                touched = true
-                writeLocal(after.local)
+  return enqueue(() =>
+    lock(async () => {
+      await repair()
+      const baseline = versions.get(before)
+      if (!baseline) throw Error('Inspect this backup again.')
+      const id = crypto.randomUUID()
+      const check = () => {
+        if (legacy.some((k) => localStorage.getItem(k) !== before.local[k]))
+          throw Error('Workspace changed. Reopen the backup.')
+      }
+      check()
+      await transaction('readwrite', (s) =>
+        s.put({ id, version: 1, before: before.local, after: after.local }, journal),
+      )
+      let failure
+      try {
+        await transaction('readwrite', (store) => {
+          let pending = keys.length
+          for (const k of keys) {
+            const req = store.get(k)
+            req.onsuccess = () => {
+              if (failure) return
+              try {
+                if (revision(req.result) !== baseline[k]) throw Error('Workspace changed. Reopen the backup.')
+                const current = after.records[k]
+                store.put(current ? updated(req.result, current) : { revision: crypto.randomUUID() }, k)
+                if (--pending === 0) {
+                  check()
+                  localStorage.setItem(marker, id)
+                  writeLocal(after.local)
+                  store.delete(journal)
+                }
+              } catch (err) {
+                failure = err
+                store.transaction.abort()
               }
-            } catch (err) {
-              failure = err
-              store.transaction.abort()
             }
           }
-        }
-      })
-    } catch (err) {
-      if (touched) writeLocal(before.local)
-      throw failure || err
-    }
-  })
-  queue = action.catch(() => {})
-  return action
+        })
+      } catch (err) {
+        if (localStorage.getItem(marker) === id) await repair()
+        else await transaction('readwrite', (s) => s.delete(journal))
+        throw failure ?? err
+      }
+      localStorage.removeItem(marker)
+    }),
+  )
 }

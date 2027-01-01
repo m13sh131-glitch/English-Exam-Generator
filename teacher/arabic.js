@@ -391,7 +391,7 @@ Check student code and responses.|تحقق من رمز الطالب والإجا
 Duplicate student code|رمز الطالب مكرر
 Could not save. Export previous results and free space.|تعذر الحفظ. صدّر النتائج السابقة ووفّر مساحة تخزين.
 Save exams, class results and rosters, games, family progress, plans, page design, template, slides and installed resources. Includes answers and teacher notes. Store the file privately.|احفظ الاختبارات ونتائج الفصل وقوائم الطلاب والألعاب وتقدّم الأسرة والخطط وتصميم الصفحات والقالب والشرائح والموارد المثبتة. يحتوي الملف على الإجابات وملاحظات المعلم. احتفظ به في مكان خاص.
-Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded. Limit 12 MB.|تشمل النسخة السجلات المحفوظة الحالية فقط. احفظ التعديلات وأغلق علامات التبويب الأخرى أولًا. لا تشمل الإعدادات أو الإصدارات السابقة. الحد الأقصى ١٢ ميغابايت.
+Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded.|تشمل النسخة السجلات المحفوظة الحالية فقط. احفظ التعديلات وأغلق علامات التبويب الأخرى أولًا. لا تشمل الإعدادات أو الإصدارات السابقة.
 Verifying records…|جارٍ التحقق من السجلات…
 Backup prepared. Check that the download completed.|أُعدّت النسخة الاحتياطية. تأكد من اكتمال التنزيل.
 Invalid workspace backup. No changes applied.|نسخة مساحة العمل غير صالحة. لم تتغير البيانات.
@@ -407,6 +407,16 @@ Editing saved lesson.|تعديل درس محفوظ.
 Saved on this device.|تم الحفظ على هذا الجهاز.
 Planner restored.|تمت استعادة المخطط.
 Planner cleared.|تم مسح المخطط.
+Document history|سجل المستندات
+Saved tool|الأداة المحفوظة
+Inspect versions|فحص الإصدارات
+Download copy|تنزيل نسخة
+Restore version|استعادة الإصدار
+No saved versions.|لا توجد إصدارات محفوظة.
+Choose a saved tool to inspect up to five versions, newest first. Export before restoring.|اختر أداة لعرض ما يصل إلى خمسة إصدارات بدءًا من الأحدث. صدّر نسخة قبل الاستعادة.
+Backup limit in MB|حد حجم النسخة بالميغابايت
+Changed in another tab. Keep your draft and reopen this tool.|تغيرت البيانات في علامة تبويب أخرى. احتفظ بالمسودة ثم افتح الأداة مجددًا.
+Damaged backup segment.|جزء تالف من النسخة الاحتياطية.
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),
@@ -474,6 +484,8 @@ const surfaces = [
   '#marks option',
   '#workspaceBackup > p',
   '[data-safety]',
+  '#historyItems button',
+  '#historyItems',
   '#planMessage',
   '#taskHelp',
   '#taskReturn',

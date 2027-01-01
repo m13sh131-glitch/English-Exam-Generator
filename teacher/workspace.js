@@ -1,3 +1,5 @@
+import { encodeArchive, decodeArchive } from '../shared/archive.js'
+import { keys, revisions } from '../shared/vault.js'
 import { workspaceSnapshot, replaceWorkspace, verify, safeJSON, seal } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
 import { review, decodeImages, parsePack } from '../shared/packages.js'
@@ -84,10 +86,14 @@ export async function validateWorkspace(data) {
 export function workspace(root, signal) {
   root.innerHTML = `<section id="workspaceBackup" class="panel"><h2>Private workspace backup</h2>
   <p>Save exams, class results and rosters, games, family progress, plans, page design, template, slides and installed resources. Includes answers and teacher notes. Store the file privately.</p>
-  <p>Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded. Limit 12 MB.</p>
+  <p>Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded.</p><label>Backup limit in MB<input id="capacity" type="number" min="16" max="128" value="96"></label>
   <button id="saveWorkspace">Download private backup</button>
-  <label>Inspect backup<input id="workspaceFile" type="file" accept=".json"></label>
-  <p role="status" id="backupStatus"></p><button id="restoreWorkspace" hidden>Replace saved workspace</button></section>`
+  <label>Inspect backup<input id="workspaceFile" type="file" accept=".json,.ethbackup"></label>
+  <p role="status" id="backupStatus"></p><button id="restoreWorkspace" hidden>Replace saved workspace</button></section>
+  <section class="panel"><h2>Document history</h2>
+  <p data-safety>Choose a saved tool to inspect up to five versions, newest first. Export before restoring.</p>
+  <label>Saved tool<select id="historyKey">${keys.map((k) => '<option value="' + k + '">' + k + '</option>').join('')}</select></label>
+  <button id="historyLoad">Inspect versions</button><div id="historyItems" role="status"></div></section>`
   const $ = (id) => root.querySelector('#' + id)
   const save = $('saveWorkspace'),
     restore = $('restoreWorkspace'),
@@ -107,9 +113,13 @@ export function workspace(root, signal) {
     }
   }
   const backup = async (data) => {
-    const body = JSON.stringify(await seal(await validateWorkspace(data)))
-    if (new Blob([body]).size > 12000000) throw Error('Workspace exceeds 12 MB. Use individual tool exports.')
-    if (!signal.aborted) download('private-workspace.json', body)
+    const body = await encodeArchive(await validateWorkspace(data), +$('capacity').value)
+    if (!signal.aborted)
+      download(
+        body.type === 'application/json' ? 'private-workspace.json' : 'private-workspace.ethbackup',
+        body,
+        body.type,
+      )
   }
   save.onclick = () =>
     run(async () => {
@@ -121,8 +131,7 @@ export function workspace(root, signal) {
       restore.hidden = true
       const f = file.files[0]
       file.value = ''
-      ensure(f && f.size <= 12000000)
-      const data = await validateWorkspace(await verify(safeJSON(await f.text())))
+      const data = await validateWorkspace(await decodeArchive(f, +$('capacity').value))
       before = await workspaceSnapshot()
       after = data
       status.textContent =
@@ -162,5 +171,41 @@ export function workspace(root, signal) {
         return
       await replaceWorkspace(before, after)
       location.reload()
+    })
+  const versionsBox = $('historyItems')
+  let generation = 0
+  $('historyKey').onchange = () => {
+    generation++
+    versionsBox.replaceChildren()
+  }
+  $('historyLoad').onclick = () =>
+    run(async () => {
+      const key = $('historyKey').value,
+        id = ++generation
+      const list = await revisions(key)
+      if (id !== generation || signal.aborted) return
+      versionsBox.textContent = list.entries.length ? '' : 'No saved versions.'
+      for (const [i, { healthy, record }] of list.entries.entries()) {
+        const line = document.createElement('div'),
+          exporter = document.createElement('button')
+        line.className = 'toolbar'
+        line.append(i + 1 + ' · ' + (healthy ? record.sha256.slice(0, 12) : 'Damaged'))
+        exporter.textContent = 'Download copy'
+        exporter.onclick = () => download(key + '-' + (i + 1) + '.json', JSON.stringify(record))
+        line.append(exporter)
+        if (healthy && i > 0) {
+          const button = document.createElement('button')
+          button.textContent = 'Restore version'
+          button.onclick = () =>
+            run(async () => {
+              if (id !== generation || !confirm(rtl() ? 'استعادة هذا الإصدار؟' : 'Restore this version?'))
+                return
+              await list.restore(i)
+              location.reload()
+            })
+          line.append(button)
+        }
+        versionsBox.append(line)
+      }
     })
 }

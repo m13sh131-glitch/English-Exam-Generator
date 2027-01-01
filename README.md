@@ -1,4 +1,4 @@
-# English Teacher Hub · 8.0.0-beta.2
+# English Teacher Hub · 8.0.0-beta.3
 
 Prepare an English lesson, edit an illustrated exam, run a private classroom round and turn reviewed results into targeted practice. The static app works without an account, paid API, subscription or model.
 
