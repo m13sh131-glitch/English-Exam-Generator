@@ -43,6 +43,8 @@ python tests/live.py
 python tests/perf.py
 ```
 
+After packaging, run `python tests/upgrade.py` from a checkout with V7 commit `e63f151` in local history. It serves V7 and the current web ZIP on the same temporary loopback origin, generates synthetic records and checks an offline backup round trip. It does not use a personal browser profile. This additional check is separate from the shallow PR checkout.
+
 Use `WITH_OCR=1 python tests/studio.py` with Tesseract and English data for image and mixed scanned-PDF tests. On PowerShell set `$env:WITH_OCR='1'` before starting Python. The model-unavailable test expects no active model endpoint. The performance script measures seven clean contexts with service workers blocked. See [results](V8-BETA2-REPORT.md).
 
 For OCR alone install Tesseract via the operating system with eng and optionally ara language data. Verify with `tesseract --list-langs`, run `npm run ocr` and choose an image or selected PDF pages in Source Lab. Select the installed language before opening a document. PDF OCR is off by default. After confirmation, the app sends each rendered page image to the local executable. Short page ranges are easier to verify. See [local AI](LOCAL-AI.md) and [classroom hosting](CLASSROOM.md).

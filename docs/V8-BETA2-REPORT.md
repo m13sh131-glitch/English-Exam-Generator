@@ -39,6 +39,6 @@ df9dfa30783b879a5848bddde108fb98ca2a2ffb02823e2d32646ff5116fc6d0  English-Teache
 62232a1eec33b2e41d0cd7565855994bf77f1e2886fe4a684e4c9ee4acfe522d  English-Teacher-Hub-Setup-8.0.0-beta.2.exe
 ```
 
-## Next engineering step
+## Upgrade rehearsal
 
-Add a recovery fixture using a separate disposable browser profile. Start V7 at `e63f151`, create a synthetic saved exam, game, activity and response, then reopen beta.2 at the same origin in that profile. Compare the four legacy keys, IDs, answers, pictures and scores before and after the first launch and a workspace backup round trip. Document differences before changing the migration code. Keep Windows and field checks separate.
+`tests/upgrade.py` served the actual V7 merge `e63f151` and the packaged web build on the same temporary loopback origin. It created an illustrated exam, a game, a student task, a graded response and practice history with the original application. The replacement worker activated and retired the V7 cache. All four local storage values were identical after launch and after clearing the test data and restoring the workspace offline. The student task JSON and the 100% score also matched. Only synthetic records in an isolated Chromium context were tested.
