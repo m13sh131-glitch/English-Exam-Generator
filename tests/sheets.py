@@ -83,6 +83,21 @@ with sync_playwright() as pw:
         assert len(doc)==original+2 and all(pg.search_for('Write') for pg in list(doc)[-2:])
     xml=Document(io.BytesIO(save('#wordPaper')))._element.xml
     assert xml.count('Write here')==2 and 'undefined' not in xml
+    update('#attach','1')
+    assert page.locator('.folio').count()==original+1
+    assert page.locator('.folio').first.locator('.drawing').count()==1
+    assert page.locator('.folio').first.locator('.block').count()>0
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+    from text_pdf import render
+    with pymupdf.open(stream=render(browser, save('#htmlPaper')),filetype='pdf') as doc:
+        assert len(doc)==original+1 and doc.is_pdf
+        assert doc.xref_get_key(doc.pdf_catalog(),'StructTreeRoot')[0]=='xref'
+        assert all(pg.search_for('Write here') and pg.get_drawings() and pg.get_fonts() for pg in doc)
+        assert all(t['type']==0 for pg in doc for t in pg.get_texttrace())
+        assert all(pg.rect.contains(pymupdf.Rect(w[:4])) for pg in doc for w in pg.get_text('words'))
+    assert Document(io.BytesIO(save('#wordPaper')))._element.xml.count('Write here')==2
     page.click('#proof')
     ready()
     assert page.locator('.drawing').count()==0

@@ -106,3 +106,13 @@ Checks · npm test, integration, mixed, assessment, written and portability pass
 Open · Online typed work, educator review and psychometric equivalence remain open.
 
 Next · Attach free-position layers to ordinary exam pages and verify native text PDF.
+
+### B05, B06, B18 · Render tagged native PDFs and reserve ordinary exam space for movable objects
+
+Selectable print path with font readiness, offline tagged Chromium conversion of exported HTML, explicit image fallback, docked boards with overlap warnings and ordered editable Word paragraphs. Added Windows PDF save regression.
+
+Checks · sheets, written, portability and studio passed. PyMuPDF verified visible text operators, vector lines, font use, in-page word bounds and tag tree. Windows test compiles.
+
+Open · Word reflows drawings. Ordinary pages reserve the lower 35 percent. Windows verification pending.
+
+Next · Run multi-page batch recovery with the Grid 3 synthetic corpus.

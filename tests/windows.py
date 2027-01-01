@@ -62,44 +62,49 @@ def run_desktop(pw, folder, profile, expected=None):
             from zipfile import ZipFile
             # Keep the app's suggested filename and its actual Downloads directory.
             downloads=Path.home()/'Downloads'
-            before=set(downloads.glob('*.docx'))
-            page.on('pageerror',lambda error:print('Browser error',error))
-            page.on('download',lambda d:print('Browser download event',d.suggested_filename))
-            page.click('#docx')
-            # The classic common-dialog HWND is present even when the
-            # UI Automation tree is unavailable on a hosted desktop.
-            import win32con, win32gui
-            desktop=Desktop(backend='win32')
-            dialog=desktop.window(process=process.pid,class_name='#32770',
-                                  title='Save Teacher Hub export')
-            dialog.wait('visible enabled',timeout=25)
-            hwnd=dialog.handle
-            controls=[]
-            def collect(child,_):
-                if win32gui.IsWindowVisible(child):
-                    controls.append((child,win32gui.GetClassName(child),win32gui.GetDlgCtrlID(child)))
-                return True
-            for _ in range(60):
-                controls.clear()
-                win32gui.EnumChildWindows(hwnd,collect,None)
-                buttons=[h for h,kind,i in controls if kind=='Button' and i==win32con.IDOK and win32gui.IsWindowEnabled(h)]
-                if len(buttons)==1:
-                    break
-                time.sleep(.2)
-            assert len(buttons)==1, [(kind,i) for _,kind,i in controls]
-            # A common item dialog handles the Save button click. Sending a
-            # synthetic command to its parent need not invoke the shell action.
-            time.sleep(.7)
-            win32gui.PostMessage(buttons[0],win32con.BM_CLICK,0,0)
-            for i in range(100):
-                files=[f for f in downloads.glob('*.docx') if f not in before and f.stat().st_size>0]
-                if len(files)==1:
-                    break
-                if i==25 and win32gui.IsWindow(hwnd) and win32gui.IsWindowVisible(hwnd):
-                    win32gui.PostMessage(hwnd,win32con.WM_COMMAND,win32con.IDOK,buttons[0])
-                time.sleep(.2)
-            assert len(files)==1,(files,[(w.class_name(),w.window_text()[:90]) for w in desktop.windows(process=process.pid)])
-            target=files[0]
+            def save_export(button, extension):
+                before=set(downloads.glob('*.'+extension))
+                page.on('pageerror',lambda error:print('Browser error',error))
+                page.on('download',lambda d:print('Browser download event',d.suggested_filename))
+                page.click(button)
+                # The classic common-dialog HWND is present even when the
+                # UI Automation tree is unavailable on a hosted desktop.
+                import win32con, win32gui
+                desktop=Desktop(backend='win32')
+                dialog=desktop.window(process=process.pid,class_name='#32770',
+                                      title='Save Teacher Hub export')
+                dialog.wait('visible enabled',timeout=25)
+                hwnd=dialog.handle
+                controls=[]
+                def collect(child,_):
+                    if win32gui.IsWindowVisible(child):
+                        controls.append((child,win32gui.GetClassName(child),win32gui.GetDlgCtrlID(child)))
+                    return True
+                for _ in range(60):
+                    controls.clear()
+                    win32gui.EnumChildWindows(hwnd,collect,None)
+                    buttons=[h for h,kind,i in controls if kind=='Button' and i==win32con.IDOK and win32gui.IsWindowEnabled(h)]
+                    if len(buttons)==1:
+                        break
+                    time.sleep(.2)
+                assert len(buttons)==1, [(kind,i) for _,kind,i in controls]
+                # A common item dialog handles the Save button click. Sending a
+                # synthetic command to its parent need not invoke the shell action.
+                time.sleep(.7)
+                win32gui.PostMessage(buttons[0],win32con.BM_CLICK,0,0)
+                for i in range(100):
+                    files=[f for f in downloads.glob('*.'+extension) if f not in before and f.stat().st_size>0]
+                    if len(files)==1:
+                        break
+                    if i==25 and win32gui.IsWindow(hwnd) and win32gui.IsWindowVisible(hwnd):
+                        win32gui.PostMessage(hwnd,win32con.WM_COMMAND,win32con.IDOK,buttons[0])
+                    time.sleep(.2)
+                assert len(files)==1,(files,[(w.class_name(),w.window_text()[:90]) for w in desktop.windows(process=process.pid)])
+                target=files[0]
+                return target
+            pdf=save_export('#print','pdf')
+            assert pdf.read_bytes().startswith(b'%PDF-') and pdf.stat().st_size>1024
+            target=save_export('#docx','docx')
             with ZipFile(target) as word:
                 assert word.testzip() is None
                 assert b'<w:document' in word.read('word/document.xml')
@@ -126,7 +131,7 @@ def main():
         install(new,directory)
         assert (directory/'resources/app.asar').read_bytes()==Path('desktop-stage/dist/win-unpacked/resources/app.asar').read_bytes()
         run_desktop(pw,directory,profile,saved)
-        print('Upgraded, started offline, retained V7 record and saved and verified DOCX using the native dialog')
+        print('Upgraded, started offline, retained V7 record and saved and verified PDF header and DOCX using the native dialog')
         uninstaller=next(directory.glob('Uninstall*.exe'))
         subprocess.run([str(uninstaller),'/S'],timeout=120,check=True)
         for _ in range(60):

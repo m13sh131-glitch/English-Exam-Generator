@@ -154,6 +154,12 @@ Move section to question|نقل القسم إلى السؤال
 Move section|نقل القسم
 Show key|عرض مفتاح الإجابة
 Show questions|عرض الأسئلة
+Print / native text PDF|طباعة أو حفظ ملف PDF نصي
+Image PDF fallback|ملف PDF مصوّر احتياطي
+Exam page (0 for separate sheet)|صفحة الاختبار (٠ لورقة منفصلة)
+Objects overlap. Check their layers.|عناصر متداخلة. تحقق من الطبقات.
+Use a different exam page for each drawing.|اختر صفحة اختبار مختلفة لكل رسم.
+Missing exam page. Choose a lower page number.|الصفحة غير موجودة. اختر رقمًا أصغر.
 Print / PDF|طباعة أو حفظ PDF
 Save HTML|حفظ HTML
 English + Arabic|الإنجليزية والعربية
@@ -460,7 +466,7 @@ Minutes|المدة بالدقائق
 Objective|الهدف
 Question type|نوع السؤال
 Semester|الفصل الدراسي
-Set the grade in Studio. Difficulty from prompt length is a suggestion until reviewed. All forms use the same questions in different orders.|حدّد الصف في الاستوديو. راجع تقدير الصعوبة المبني على طول السؤال. تستخدم النماذج الأسئلة نفسها بترتيبات مختلفة.
+Set the grade in Studio. Difficulty from prompt length is a suggestion until reviewed. By default forms shuffle the same questions.|حدّد الصف في الاستوديو. راجع تقدير الصعوبة المبني على طول السؤال. تستخدم النماذج الأسئلة نفسها بترتيبات مختلفة.
 Skill|المهارة
 Subject|المادة
 Total marks|مجموع الدرجات

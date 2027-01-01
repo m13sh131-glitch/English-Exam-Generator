@@ -1,4 +1,4 @@
-// Extra writing pages are separate from flowing question columns. Coordinates
+// Reserve space below flowing columns or use a separate writing page. Coordinates
 // are integer percentages of the space between the measured header and footer.
 import { escape as e } from '../engine.js'
 import { validImage, decodeImages } from '../shared/packages.js'
@@ -12,6 +12,14 @@ export function validateSheets(layout) {
   if (layout.sheets === undefined) return []
   const pages = layout.sheets
   if (!Array.isArray(pages) || pages.length > maxPages) throw Error('Invalid worksheet pages.')
+  const anchors = layout.attach ?? []
+  if (
+    !Array.isArray(anchors) ||
+    anchors.length > pages.length ||
+    anchors.some((v) => !Number.isInteger(v) || v < 0 || v > 100) ||
+    new Set(anchors.filter(Boolean)).size !== anchors.filter(Boolean).length
+  )
+    throw Error('Use a different exam page for each drawing.')
   for (const page of pages) {
     if (!Array.isArray(page) || !page.length || page.length > maxLayers)
       throw Error('Invalid worksheet layers.')
@@ -49,11 +57,15 @@ export const sheetCSS = `.folio .drawing{position:relative;flex:1;min-height:0;d
 function position(node, item) {
   for (const [i, k] of geometry.entries()) node.style[['left', 'top', 'width', 'height'][i]] = item[k] + '%'
 }
-export async function drawSheet(frame, items, number) {
+export async function drawSheet(frame, items, number, attached = false) {
   const board = document.createElement('div')
   board.className = 'drawing'
   board.dataset.sheet = number
-  frame.querySelector('.cols').replaceWith(board)
+  const columns = frame.querySelector('.cols')
+  if (attached) {
+    board.style.flex = '0 0 35%'
+    columns.after(board)
+  } else columns.replaceWith(board)
   for (const item of items) {
     const node = document.createElement('div')
     node.className = 'object'
@@ -195,6 +207,16 @@ export function sheetEditor(root, ui, layout, change, refresh, state) {
         pages.map((_, i) => String(i + 1)),
         ui.page,
       ) +
+        '<label>Exam page (0 for separate sheet)<input id="attach" type="number" min="0" max="100" required value="' +
+        (layout.attach?.[ui.page] || 0) +
+        '"></label>' +
+        (page.some((a, i) =>
+          page
+            .slice(i + 1)
+            .some((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h),
+        )
+          ? '<p role="status" id="overlap">Objects overlap. Check their layers.</p>'
+          : '') +
         '<button id="duplicateSheet">Duplicate page</button><button id="removeSheet">Remove page</button>' +
         select(
           'layerIndex',
@@ -229,6 +251,17 @@ export function sheetEditor(root, ui, layout, change, refresh, state) {
         (ui.snap ? 'checked' : '') +
         '>Snap to 5% grid</label>',
     )
+    $('attach').onchange = ({ target }) => {
+      const n = Number(target.value),
+        links = pages.map((_, i) => layout.attach?.[i] || 0)
+      if (!target.reportValidity() || (n && links.some((v, j) => j !== ui.page && v === n))) {
+        target.value = links[ui.page]
+        state.textContent = 'Use a different exam page for each drawing.'
+        return
+      }
+      links[ui.page] = n
+      change(() => (layout.attach = links))
+    }
     $('sheetIndex').onchange = (ev) => {
       ui.page = +ev.target.value
       ui.layer = 0
@@ -242,12 +275,16 @@ export function sheetEditor(root, ui, layout, change, refresh, state) {
     $('duplicateSheet').disabled = pages.length >= maxPages
     $('duplicateSheet').onclick = () =>
       change(() => {
+        layout.attach?.splice(ui.page + 1, 0, 0)
         pages.splice(ui.page + 1, 0, structuredClone(page))
         ui.page++
       })
     $('removeSheet').onclick = () => {
       if (confirm(document.documentElement.lang === 'ar' ? 'حذف صفحة الكتابة؟' : 'Remove this writing page?'))
-        change(() => pages.splice(ui.page, 1))
+        change(() => {
+          layout.attach?.splice(ui.page, 1)
+          pages.splice(ui.page, 1)
+        })
     }
     $('newObject').disabled = page.length >= maxLayers
     $('newObject').onclick = () => {

@@ -96,7 +96,8 @@ async function paginate(root, p, key) {
       : ''
   root.innerHTML = '<style>' + style(x).replace(/@page[^}]*}/, '') + '</style>'
   let cols, col
-  function page() {
+  let number = 0
+  async function page(extra = false) {
     const first = !cols
     root.insertAdjacentHTML(
       'beforeend',
@@ -104,8 +105,10 @@ async function paginate(root, p, key) {
     )
     cols = root.lastElementChild.querySelectorAll('.blocks')
     col = 0
+    const anchor = !key && !extra ? x.attach?.indexOf(++number) : -1
+    if (anchor >= 0) await drawSheet(root.lastElementChild, x.sheets[anchor], anchor, true)
   }
-  page()
+  await page()
   if (x.logo) await root.querySelector('.mast img').decode()
   for (const [i, q] of items.entries()) {
     const block = document.createElement('div')
@@ -119,7 +122,7 @@ async function paginate(root, p, key) {
     else
       block.innerHTML = `${q.section ? '<b>' + e(q.section) + '</b><br>' : ''}<span class="pts">[${q.marks}]</span><b>${i + 1}.</b> ${e(q.question)}${illustration(q)}${key ? '<br><b>' + 'ABCD'[q.options.indexOf(q.correct)] + ' · ' + e(q.correct) + '</b>' : '<div class="answers">' + q.options.map((o, k) => '<span>○ ' + 'ABCD'[k] + '. ' + e(o) + '</span>').join('') + '</div>' + '<div class="line"></div>'.repeat(q.lines)}`
     if (q.newPage && i) {
-      page()
+      await page()
       if (x.logo) await root.lastElementChild.querySelector('.mast img').decode()
     }
     cols[col].append(block)
@@ -127,7 +130,7 @@ async function paginate(root, p, key) {
     if (cols[col].scrollHeight > cols[col].clientHeight + 1) {
       if (cols[col].children.length > 1) {
         if (++col >= x.columns) {
-          page()
+          await page()
           if (x.logo) await root.lastElementChild.querySelector('.mast img').decode()
         }
         cols[col].append(block)
@@ -140,7 +143,10 @@ async function paginate(root, p, key) {
   }
   if (!key && x.sheets) {
     for (const [i, objects] of x.sheets.entries()) {
-      page()
+      const target = x.attach?.[i]
+      if (target > number) throw Error('Missing exam page. Choose a lower page number.')
+      if (target) continue
+      await page(true)
       const frame = root.lastElementChild
       if (x.logo) await frame.querySelector('.mast img').decode()
       await drawSheet(frame, objects, i)
@@ -218,7 +224,7 @@ export function design(root, items, meta, apply, toast, zip) {
   const boardUI = { page: 0, layer: 0, open: false, snap: true }
   const undo = [],
     redo = []
-  root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><label>Zoom<select id="zoom"><option value="0">Fit width</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><button id="proof">Show key</button><button id="press" class="primary">Print / PDF</button><button id="htmlPaper">Save HTML</button><button id="visualPDF">Visual PDF</button><button id="wordPaper">Editable DOCX</button></div><p class="muted">Visual PDF includes a searchable text layer. Word may reflow. Select a question to edit it. Drag it to reorder or use the move controls.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
+  root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><label>Zoom<select id="zoom"><option value="0">Fit width</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><button id="proof">Show key</button><button id="press" class="primary">Print / native text PDF</button><button id="htmlPaper">Save HTML</button><button id="visualPDF">Image PDF fallback</button><button id="wordPaper">Editable DOCX</button></div><p class="muted">Visual PDF includes a searchable text layer. Word may reflow. Select a question to edit it. Drag it to reorder or use the move controls.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
   const $ = (id) => root.querySelector('#' + id),
     state = $('layoutState')
   function change(fn, save = true) {
@@ -486,7 +492,7 @@ export function blueprint(root, items, meta, apply) {
     value +
     '"></label>'
   root.innerHTML =
-    '<section class="panel"><h2>Assessment blueprint</h2><p data-safety>Set the grade in Studio. Difficulty from prompt length is a suggestion until reviewed. All forms use the same questions in different orders.</p><div class="formgrid">' +
+    '<section class="panel"><h2>Assessment blueprint</h2><p data-safety>Set the grade in Studio. Difficulty from prompt length is a suggestion until reviewed. By default forms shuffle the same questions.</p><div class="formgrid">' +
     field('subject', 'Subject', meta.blueprint?.subject || 'English') +
     field('semester', 'Semester', meta.term || 'First Term') +
     number('minutes', 'Minutes', Number(meta.blueprint?.duration) || 45, 1, 480) +

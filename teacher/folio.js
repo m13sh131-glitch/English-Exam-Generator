@@ -7,6 +7,11 @@ export function snapshot(root, css, size) {
     size,
     pages: sheets.map((sheet) => {
       const node = sheet.cloneNode(true)
+      node.lang = 'en'
+      for (const el of node.querySelectorAll('.object, .block, h2, strong, td, .mast span')) {
+        if (/^[^a-zA-Z\u0600-\u06ff]*[\u0600-\u06ff]/.test(el.textContent)) el.lang = 'ar'
+        el.style.unicodeBidi = 'plaintext'
+      }
       node.querySelector('.drawing')?.classList.remove('guides')
       const columns = [...node.querySelectorAll('.blocks')].map((column) =>
         [...column.children].map((block) => {
@@ -23,7 +28,7 @@ export function snapshot(root, css, size) {
 
 export function html({ css, pages }) {
   return (
-    '<!doctype html><meta charset="utf-8"><title>Teacher Hub</title><style>body{margin:0}' +
+    '<!doctype html><html lang="en"><meta charset="utf-8"><title>Teacher Hub</title><style>body{margin:0}' +
     css +
     '</style>' +
     pages.map(({ node }) => node.outerHTML).join('')
@@ -36,6 +41,7 @@ export function printPages(plan) {
   frame.onload = async () => {
     try {
       await Promise.all([...frame.contentDocument.images].map((img) => img.decode()))
+      await frame.contentDocument.fonts.ready
       frame.contentWindow.focus()
       frame.contentWindow.print()
     } finally {

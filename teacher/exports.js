@@ -184,6 +184,8 @@ export async function designedWord(p, { pages, size }, zip, key) {
           result += table(rows, Array(count).fill(Math.floor(available / count)), true)
         }
       }
+      const parts = columns.map((indices) => indices.map(block).join(''))
+      result += columns.length === 2 ? table([[parts[0], '', parts[1]]], [col, gap, col]) : parts[0] || ''
       const board = node.querySelector('.drawing')
       if (board) {
         // Keep writing prompts editable in Word. Coordinates apply only to fixed-layout formats.
@@ -204,8 +206,6 @@ export async function designedWord(p, { pages, size }, zip, key) {
           else result += para(obj.kind === 'Ellipse' ? '◯' : '□', false, 40)
         }
       }
-      const parts = columns.map((indices) => indices.map(block).join(''))
-      result += columns.length === 2 ? table([[parts[0], '', parts[1]]], [col, gap, col]) : parts[0] || ''
       return (
         result +
         para([...node.querySelectorAll('.foot span')].map((s) => s.textContent).join('   '), false, 16)
