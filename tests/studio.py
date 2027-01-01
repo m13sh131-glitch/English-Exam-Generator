@@ -97,9 +97,15 @@ with sync_playwright() as w:
   assert len(doc)==pages and all(pg.get_text().strip() for pg in doc),(len(doc),pages)
   assert abs(doc[0].rect.width-612)<2
  assert b'data-block' not in paper and b'draggable' not in paper
- def check_pdf(raw, count):
+ def check_pdf(raw, count, key=False):
   with pymupdf.open(stream=raw,filetype='pdf') as doc:
    assert len(doc)==count and not doc.is_repaired
+   text=' '.join(page.get_text() for page in doc)
+   assert 'Edited question' in text and ('Answer key' in text)==key, text[:400]
+   assert 'الاختبار' in text or 'الاختبار'[::-1] in text, text[:400]
+   assert ('حديقة' in text or 'حديقة'[::-1] in text) != key
+   assert all(page.get_text().strip() for page in doc)
+   assert any(page.search_for('Edited') for page in doc)
    for page in doc:
     assert abs(page.rect.width-612)<1 and abs(page.rect.height-792)<1
     assert page.get_images() and page.get_pixmap(colorspace=pymupdf.csGRAY).samples.count(255)<page.rect.width*page.rect.height*.995
@@ -113,7 +119,10 @@ with sync_playwright() as w:
   assert 'Edited question' in xml and 'الاختبار' in xml and '[3]' in xml
   assert ('حديقة' in xml)==(not key) and ('Answer key' in xml)==key
   assert ('○ A.' in xml)==(not key)
+ p.select_option('#zoom','1.5')
+ assert p.evaluate("document.querySelector('#layoutPaper .folio').getBoundingClientRect().width") > 1200
  check_pdf(download('#visualPDF'),pages)
+ p.select_option('#zoom','0')
  check_word(download('#wordPaper'),False,pages)
  p.click('#proof');p.wait_for_selector('#press:enabled')
  key_pages=p.locator('#layoutPaper .folio').count()
@@ -121,7 +130,7 @@ with sync_playwright() as w:
  proof.close()
  p.click('#acceptLayout');p.wait_for_selector('.exam-paper')
  assert p.locator('.exam-paper').count()==pages
- check_pdf(download('#key'),key_pages)
+ check_pdf(download('#key'),key_pages,True)
  check_word(download('#docx'),False,pages)
  print('DOCX, PDF, Markdown, versions and paginated print passed',flush=True)
  assert not errors,errors

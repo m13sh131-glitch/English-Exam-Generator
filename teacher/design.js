@@ -186,7 +186,7 @@ export function design(root, items, meta, apply, toast, zip) {
     revision = 0
   const undo = [],
     redo = []
-  root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><button id="proof">Show key</button><button id="press" class="primary">Print / PDF</button><button id="htmlPaper">Save HTML</button><button id="visualPDF">Visual PDF</button><button id="wordPaper">Editable DOCX</button></div><p class="muted">For selectable PDF text use Print. Visual PDF preserves page images. Word may reflow. Select a question to edit it. Drag it to reorder or use the move controls. Marks apply to printed papers. Classroom scoring counts correct answers.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
+  root.innerHTML = `<section class="panel"><div class="toolbar"><button id="acceptLayout" class="primary">Apply to exam</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="recover">Recover autosave</button><button id="previous">Previous save</button><button id="forget">Clear autosave</button><button id="project">Export project</button><label>Open project<input type=file accept=".json" id="loadDesign"></label></div><div role="status" id="layoutState"></div></section><div class="studio"><section class="panel" id="inspector"></section><div><section class="panel"><div class="toolbar"><label>Zoom<select id="zoom"><option value="0">Fit width</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><button id="proof">Show key</button><button id="press" class="primary">Print / PDF</button><button id="htmlPaper">Save HTML</button><button id="visualPDF">Visual PDF</button><button id="wordPaper">Editable DOCX</button></div><p class="muted">Visual PDF includes a searchable text layer. Word may reflow. Select a question to edit it. Drag it to reorder or use the move controls.</p></section><div id="layoutPaper" class="paperwrap"></div></div></div>`
   const $ = (id) => root.querySelector('#' + id),
     state = $('layoutState')
   function change(fn, save = true) {
@@ -310,11 +310,7 @@ export function design(root, items, meta, apply, toast, zip) {
       .then(async () => {
         if (id !== revision) return
         container.querySelectorAll('.block')[idx].classList.add('selected')
-        const width = container.querySelector('.folio').offsetWidth
-        const scale = Math.min(1, Math.max(0.65, container.clientWidth / width))
-        container.style.transformOrigin = 'top left'
-        container.style.transform = 'scale(' + scale + ')'
-        container.style.marginBottom = '-' + Math.floor(container.offsetHeight * (1 - scale)) + 'px'
+        fit(container)
         for (const k of ['press', 'htmlPaper', 'visualPDF', 'wordPaper']) $(k).disabled = false
         if (save) await draft.save(p)
         if (id === revision)
@@ -327,6 +323,15 @@ export function design(root, items, meta, apply, toast, zip) {
   }
   const paper = $('layoutPaper'),
     index = (ev) => ev.target.closest('[data-block]')?.dataset.block
+  function fit(container) {
+    const sheet = container?.querySelector('.folio')
+    if (!sheet) return
+    const scale = Number($('zoom').value) || Math.min(1, paper.clientWidth / sheet.offsetWidth)
+    container.style.transformOrigin = 'top left'
+    container.style.transform = 'scale(' + scale + ')'
+    container.style.marginBottom = Math.round(container.offsetHeight * (scale - 1)) + 'px'
+  }
+  $('zoom').onchange = () => fit(paper.firstElementChild)
   paper.onclick = (ev) => {
     if (index(ev) != null) {
       idx = +index(ev)

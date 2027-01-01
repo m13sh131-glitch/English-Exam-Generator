@@ -156,6 +156,9 @@ Show key|عرض مفتاح الإجابة
 Show questions|عرض الأسئلة
 Print / PDF|طباعة أو حفظ PDF
 Save HTML|حفظ HTML
+Zoom|التكبير
+Fit width|ملاءمة العرض
+Visual PDF includes a searchable text layer. Word may reflow. Select a question to edit it. Drag it to reorder or use the move controls.|يحتوي ملف PDF على طبقة نصية قابلة للبحث. قد يختلف التخطيط في Word. اختر سؤالًا لتحريره ثم اسحبه أو استخدم أزرار النقل لتغيير ترتيبه.
 Visual PDF|ملف PDF مصوّر
 Editable DOCX|مستند DOCX قابل للتحرير
 Create from a lesson|إنشاء من درس

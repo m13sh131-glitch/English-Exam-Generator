@@ -15,7 +15,7 @@ export function snapshot(root, css, size) {
           return i
         }),
       )
-      return { node, columns }
+      return { node, columns, sheet }
     }),
   }
 }
@@ -62,6 +62,92 @@ async function jpeg(node, css, canvas) {
   return blob
 }
 
+// Collect only the rendered page, never the underlying editable project or its keys.
+// Normalize to the page rectangle so both preview zoom and off-screen export work.
+function wordsOn(sheet) {
+  const page = sheet.getBoundingClientRect()
+  const words = [],
+    range = document.createRange()
+  const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (const { index, 0: word } of node.data.matchAll(/\S+/gu)) {
+      range.setStart(node, index)
+      range.setEnd(node, index + word.length)
+      const rect = range.getBoundingClientRect()
+      if (!rect.width || !rect.height) continue
+      words.push({
+        word,
+        x: (rect.left - page.left) / page.width,
+        y: (rect.top - page.top + rect.height * 0.8) / page.height,
+        width: rect.width / page.width,
+        height: (rect.height * 0.85) / page.height,
+      })
+    }
+  }
+  return words
+}
+
+const hex = (n) => n.toString(16).padStart(4, '0')
+function searchLayer(words, chars, w, h) {
+  const lines = ['BT /Search 1 Tf 3 Tr']
+  for (const { word, x, y, width, height } of words) {
+    const points = [...word]
+    const ids = points
+      .map((c) => {
+        if (!chars.has(c)) {
+          if (chars.size >= 65534) throw Error('Too many distinct characters. Use browser print.')
+          chars.set(c, hex(chars.size + 1))
+        }
+        return chars.get(c)
+      })
+      .join('')
+    const coords = [(width * w) / points.length, 0, 0, height * h, x * w, (1 - y) * h].map((n) =>
+      n.toFixed(3),
+    )
+    lines.push(coords.join(' ') + ' Tm <' + ids + '> Tj')
+  }
+  return lines.join('\n') + '\nET'
+}
+
+function fontObjects(object, id, chars) {
+  // Invisible monospaced search cells with a UTF-16BE ToUnicode map. Visible
+  // shaping and all artwork stay in the same browser-rendered page image.
+  const system = '/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >>'
+  const map = [
+    '/CIDInit /ProcSet findresource begin 12 dict begin begincmap',
+    system + ' def',
+    '/CMapName /TeacherHub def /CMapType 2 def',
+    '1 begincodespacerange <0000> <ffff> endcodespacerange',
+  ]
+  const entries = [...chars].map(
+    ([c, code]) =>
+      '<' +
+      code +
+      '> <' +
+      c
+        .split('')
+        .map((unit) => hex(unit.charCodeAt(0)))
+        .join('') +
+      '>',
+  )
+  for (let i = 0; i < entries.length; i += 100) {
+    const batch = entries.slice(i, i + 100)
+    map.push(batch.length + ' beginbfchar', ...batch, 'endbfchar')
+  }
+  map.push('endcmap CMapName currentdict /CMap defineresource pop end end')
+  const cmap = map.join('\n')
+  object(
+    `<< /Type /Font /Subtype /Type0 /BaseFont /Arial /Encoding /Identity-H /DescendantFonts [${id + 1} 0 R] /ToUnicode ${id + 3} 0 R >>`,
+  )
+  object(
+    `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Arial ${system} /FontDescriptor ${id + 2} 0 R /DW 1000 /CIDToGIDMap /Identity >>`,
+  )
+  object(
+    '<< /Type /FontDescriptor /FontName /Arial /Flags 32 /FontBBox [0 -200 1000 850] /ItalicAngle 0 /Ascent 850 /Descent -200 /CapHeight 700 /StemV 80 >>',
+  )
+  object(`<< /Length ${cmap.length} >>\nstream\n${cmap}\nendstream`)
+}
+
 export async function visualPDF({ css, size, pages }) {
   const canvas = document.createElement('canvas')
   const [w, h] = size.map((mm) => ((mm * 72) / 25.4).toFixed(3))
@@ -81,12 +167,15 @@ export async function visualPDF({ css, size, pages }) {
   object(
     `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}] >>`,
   )
-  for (const { node } of pages) {
+  const font = 3 + pages.length * 3,
+    chars = new Map()
+  const layers = pages.map(({ sheet }) => searchLayer(wordsOn(sheet), chars, w, h))
+  for (const [i, { node }] of pages.entries()) {
     const image = await jpeg(node, css, canvas)
     const id = offsets.length
-    const commands = `q ${w} 0 0 ${h} 0 0 cm /Sheet Do Q`
+    const commands = `q ${w} 0 0 ${h} 0 0 cm /Sheet Do Q\n${layers[i]}`
     object(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Sheet ${id + 2} 0 R >> >> /Contents ${id + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << /Search ${font} 0 R >> /XObject << /Sheet ${id + 2} 0 R >> >> /Contents ${id + 1} 0 R >>`,
     )
     object(`<< /Length ${commands.length} >>\nstream\n${commands}\nendstream`)
     object(
@@ -95,6 +184,7 @@ export async function visualPDF({ css, size, pages }) {
       '\nendstream',
     )
   }
+  fontObjects(object, font, chars)
   chunks.push(
     `xref\n0 ${offsets.length}\n0000000000 65535 f \n`,
     ...offsets.slice(1).map((n) => String(n).padStart(10, '0') + ' 00000 n \n'),
