@@ -1,6 +1,6 @@
 # V8 development continuation
 
-**Current target · 8.0.0-beta.4.** Read the last checkpoint first. Verify the live head of draft #2 against Git and read [the matrix](V8-TRACEABILITY.md), [beta.3 baseline](V8-BETA3-REPORT.md) and [roadmap](ROADMAP.md). A checkpoint records its immediately preceding implementation commit. Run `git rev-parse HEAD` for the checkpoint commit itself. The earlier history is retained below.
+**Current target · 8.0.0-beta.5.** Read the last checkpoint first. Verify the live head of draft #2 against Git and read [the matrix](V8-TRACEABILITY.md), [beta.3 baseline](V8-BETA3-REPORT.md) and [roadmap](ROADMAP.md). A checkpoint records its immediately preceding implementation commit. Run `git rev-parse HEAD` for the checkpoint commit itself. The earlier history is retained below.
 
 ## 8.0.0-beta.2 continuation
 
@@ -858,3 +858,15 @@ Tests · 54/54 Node, integration, local regression resumed at the corrected offl
 Remaining work and limitations · See ROADMAP and both matrices. Zero approved independent questions and zero qualified audio approvals. General models, physical scanning, devices, native Word, school network and assistive checks need external evidence. Hosted installer expires 2027-01-04. Local installer is a separately verified cross-build. Keep the draft open.
 
 Next step · Recheck git ls-remote and PR #2 checks. Start B02 in teacher/workspace.js using docs/evidence/beta.4/divergent.py. Add a focused legacy gradebook reconciliation preview with verified backup, recheck both revisions and test cancellation, quota, a second writer and offline restart. Preserve independent B and P backlog rows.
+
+### Recover beta.4 and gate compact Arabic voice evaluation on the published license
+
+Latest engineering commit `3141d47ea38d` · 01–04, 30–31. Recovered both matrices and the matching draft head. Added an isolated public-runner input check with a strict size ceiling and license check.
+
+Modified files · .github/workflows/voice-check.yml docs/V8-BETA5-REPORT.md docs/evidence/beta.5/Apache-2.0.txt scripts/voice-inputs.py and this log.
+
+Tests · Read both workflow pins, parsed YAML and Python, confirmed clean saved head and public GitHub standard-runner eligibility.
+
+Remaining work and limitations · No suitable audio approved. Saudi Miro V2 has a restrictive noncommercial license. Microsoft cloud redistribution terms and free access unconfirmed.
+
+Next step · Inspect compact MSA metadata and test generated speech and phonetic contrasts before choosing replacements.
