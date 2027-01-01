@@ -439,12 +439,46 @@ Choose a saved tool to inspect up to five versions, newest first. Export before 
 Backup limit in MB|حد حجم النسخة بالميغابايت
 Changed in another tab. Keep your draft and reopen this tool.|تغيرت البيانات في علامة تبويب أخرى. احتفظ بالمسودة ثم افتح الأداة مجددًا.
 Damaged backup segment.|جزء تالف من النسخة الاحتياطية.
+Try a sample class|جرّب فصلًا توضيحيًا
+Favorite tools|الأدوات المفضلة
+Add current tool to favorites|أضف الأداة الحالية إلى المفضلة
+Remove current tool from favorites|أزل الأداة الحالية من المفضلة
+Check and edit this draft. Remove the key before sharing.|راجع هذه المسودة وحرّرها. احذف مفتاح الإجابة قبل المشاركة.
+Export review JSON|تصدير المراجعة بصيغة JSON
+Validation report|تقرير التحقق
+Audio waveform|الموجة الصوتية
+Latest take|آخر تسجيل
+Previous take|التسجيل السابق
+Illustration|رسم توضيحي
+Reopen|إعادة الفتح
+No class activity yet|لا يوجد نشاط صفي بعد
+Delete learning history|حذف سجل التعلم
+Export progress report|تصدير تقرير التقدم
+Learning on this device|التعلم على هذا الجهاز
+Marks each|درجة كل سؤال
+Minutes|المدة بالدقائق
+Objective|الهدف
+Question type|نوع السؤال
+Semester|الفصل الدراسي
+Set the grade in Studio. Difficulty from prompt length is a suggestion until reviewed. All forms use the same questions in different orders.|حدّد الصف في الاستوديو. راجع تقدير الصعوبة المبني على طول السؤال. تستخدم النماذج الأسئلة نفسها بترتيبات مختلفة.
+Skill|المهارة
+Subject|المادة
+Total marks|مجموع الدرجات
+Total questions|مجموع الأسئلة
+Report for|التقرير الخاص بـ
+Whole class|الفصل بأكمله
+Distractors and item discrimination|البدائل الخاطئة والقدرة التمييزية للأسئلة
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),
 )
 
 export function arabic(text) {
+  if (text === 'Table · separate cells with |') return 'الجدول · افصل الخلايا باستخدام |'
+  const numbered = /^Question (\d+)$/.exec(text)
+  if (numbered) return 'السؤال ' + numbered[1]
+  const band = /^Band (\d+)$/.exec(text)
+  if (band) return 'الفئة ' + band[1]
   const liveCount = /^(\d+) questions from Exam Studio\. Question marks apply, with no speed bonus\.$/.exec(
     text,
   )
@@ -540,6 +574,7 @@ const surfaces = [
   '#gradeSelect option',
   '#resourceGrade option',
   '#zoom option',
+  '#learner option[value=""]',
   '#ocrMode option',
   '#ocrLang option',
   '#format option',
@@ -552,7 +587,7 @@ const surfaces = [
   '[data-delete]',
 ].join(',')
 const exclude =
-  '#teacherLanguage,#take fieldset,#take h2,#quizbody,#drafts,#editor .editorline,.zone,.paper,.folio,#stage,#slides,#reportBody,#resourcePreview pre,#work > h2:first-child:not(.section),[data-library],.quizopt'
+  '#teacherLanguage,#sample fieldset,#take fieldset,#take h2,#quizbody,#drafts,#editor .editorline,.zone,.paper,.folio,#stage,#slides,#reportBody,#resourcePreview pre,#work > h2:first-child:not(.section),[data-library],.quizopt'
 const originals = new WeakMap()
 let observer
 function translateElement(element, enabled) {

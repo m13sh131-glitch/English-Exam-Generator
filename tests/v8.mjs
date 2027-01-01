@@ -251,3 +251,33 @@ test('OCR separates lines, flags uncertain words and rejects unsafe raster sizes
     [100, 200],
   )
 })
+
+import { arabic } from '../teacher/arabic.js'
+import { demoClass } from '../teacher/demo.js'
+test('fixed Arabic control inventory and volatile demonstration records', () => {
+  for (const label of [
+    'Workspace',
+    'Backup limit in MB',
+    'Zoom',
+    'Total marks',
+    'Marks each',
+    'Validation report',
+    'Try a sample class',
+    'Sheet page',
+    'Print / PDF',
+    'Transcribe locally',
+    'Add current tool to favorites',
+    'Report for',
+    'Question 9',
+    'English + Arabic',
+  ]) {
+    assert.match(arabic(label), /[ء-ي]/u, label)
+  }
+  assert.equal(arabic('Maha wrote a story.'), 'Maha wrote a story.')
+  const [current, prior] = demoClass()
+  assert.equal(current.roster.length, 14)
+  assert.equal(attendance(current).missing.length, 2)
+  assert.ok(summary(current).average > summary(prior).average)
+  current.rows.length = 0
+  assert.equal(demoClass()[0].rows.length, 12)
+})

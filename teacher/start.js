@@ -86,6 +86,20 @@ else {
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button')
   if (!b) return
+  if (b.id === 'tryDemo') {
+    b.disabled = true
+    import('./demo.js')
+      .then(({ demonstrate }) => {
+        if (b.isConnected) demonstrate()
+      })
+      .catch(() => {
+        b.textContent = 'Reconnect to open demo'
+      })
+      .finally(() => {
+        b.disabled = false
+      })
+    return
+  }
   if (b.dataset.view) go(b.dataset.view)
   if (b.dataset.grade != null) go('Grade', +b.dataset.grade)
 })
@@ -104,6 +118,37 @@ function palette() {
     b.dataset.view,
     () => go(b.dataset.view),
   ])
+  const active = document.querySelector('aside [aria-current="page"]')?.dataset.view
+  let pinned = []
+  try {
+    const ids = JSON.parse(localStorage.getItem('eth.favorites') || '[]')
+    if (Array.isArray(ids)) pinned = entries.map(([id]) => id).filter((id) => ids.includes(id))
+  } catch {}
+  if (active && entries.some(([view]) => view === active)) {
+    const pin = document.createElement('button')
+    pin.id = 'pinTool'
+    const updatePin = () => {
+      const checked = pinned.includes(active)
+      pin.textContent = label(
+        checked ? 'Remove current tool from favorites' : 'Add current tool to favorites',
+      )
+      pin.setAttribute('aria-pressed', String(checked))
+    }
+    pin.onclick = () => {
+      const next = pinned.includes(active) ? pinned.filter((x) => x !== active) : [...pinned, active]
+      try {
+        localStorage.setItem('eth.favorites', JSON.stringify(next))
+      } catch {
+        pin.textContent = arabicUI ? 'تعذر الحفظ' : 'Unable to save'
+        return
+      }
+      pinned = next
+      updatePin()
+      search.oninput()
+    }
+    updatePin()
+    list.before(pin)
+  }
   counts.forEach((_, i) => entries.push([gradeName(i), () => go('Grade', i)]))
   try {
     const raw = localStorage.getItem('eth5')
@@ -124,11 +169,12 @@ function palette() {
   search.oninput = () => {
     list.replaceChildren()
     const term = search.value.toLowerCase().trim()
-    for (const [title, action] of entries
+    for (const [title, action] of [...entries]
+      .sort(([a], [b]) => Number(pinned.includes(b)) - Number(pinned.includes(a)))
       .filter(([title]) => title.toLowerCase().includes(term) || label(title).toLowerCase().includes(term))
       .slice(0, 30)) {
       const button = document.createElement('button')
-      button.textContent = label(title)
+      button.textContent = (pinned.includes(title) ? '★ ' : '') + label(title)
       button.onclick = () => {
         d.close()
         action()

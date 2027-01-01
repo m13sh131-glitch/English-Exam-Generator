@@ -506,28 +506,33 @@ function renderPaper(updateEditor = true) {
 function questionBank() {
   app.innerHTML = `<div class="panel"><div class="formgrid"><label>Grade${gradeSelect()}</label><label>Category<select id="filter">${options()}</select></label><label>Search<input id="search" placeholder="Search questions"></label></div><p id="resultCount" class="muted"></p><div id="results"></div><div class="toolbar"><button id="prev">Previous</button><button id="next">Next</button></div></div>`
   page = 0
+  // The selected grade is stable for this view. Build the normalized index
+  // once instead of validating and joining every question on each keystroke.
+  const index = pool().map((q) => ({
+    q,
+    text: [
+      q.question,
+      q.source,
+      q.category,
+      q.skill,
+      q.unit,
+      q.lesson,
+      q.semester,
+      q.objective,
+      q.topic,
+      q.status,
+      q.type,
+      q.difficulty,
+    ]
+      .join(' ')
+      .toLowerCase(),
+  }))
   function render() {
-    let q = pool().filter(
-      (q) =>
-        ($('filter').value === 'all' || q.category === $('filter').value) &&
-        [
-          q.question,
-          q.source,
-          q.category,
-          q.skill,
-          q.unit,
-          q.lesson,
-          q.semester,
-          q.objective,
-          q.topic,
-          q.status,
-          q.type,
-          q.difficulty,
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes($('search').value.toLowerCase()),
-    )
+    const term = $('search').value.toLowerCase(),
+      category = $('filter').value
+    const q = index
+      .filter(({ q, text }) => (category === 'all' || q.category === category) && text.includes(term))
+      .map((row) => row.q)
     page = Math.max(0, Math.min(page, Math.ceil(q.length / 20) - 1))
     $('resultCount').textContent =
       `${q.length} items · Page ${page + 1} of ${Math.max(1, Math.ceil(q.length / 20))}`
