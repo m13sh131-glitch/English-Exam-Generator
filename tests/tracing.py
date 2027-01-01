@@ -35,6 +35,6 @@ with sync_playwright() as pw:
       for(let i=0;i<100&&!awarded;i++)step()
       return [Object.keys(lowercase).length,Object.keys(joined).length,awarded]
     }""")
-    assert result==[26,5,1],result
-    print('26 lowercase, 5 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed')
+    assert result==[26,8,1],result
+    print('26 lowercase, 8 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed')
     b.close()

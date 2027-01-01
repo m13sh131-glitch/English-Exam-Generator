@@ -98,6 +98,9 @@ export const lowercase = {
 }
 // Continuous joins, with detached dots practiced as separate strokes.
 export const joined = {
+  نبت: 'M109 48Q116 77 87 73Q78 73 77 57Q80 77 56 73Q49 72 49 57Q54 85 17 72Q7 69 13 49 M98 31h4 M64 89h4 M36 36h4 M22 36h4',
+  بين: 'M109 45Q115 67 91 67Q82 67 82 49Q85 75 56 67Q50 66 51 51C74 104 1 112 15 63 M99 84h4 M69 83h4 M56 83h4 M28 52h4',
+  تاج: 'M106 48Q112 71 87 70H73V25 M96 32h4 M82 32h4 M10 49Q33 39 56 54C-18 63 11 109 52 98 M33 79h4',
   باب: 'M106 48Q112 71 87 70H73V25 M58 54Q69 88 22 78Q7 75 13 54 M94 86h4 M32 93h4',
   بيت: 'M109 49Q116 77 87 73Q78 73 77 57Q80 77 56 73Q49 72 49 57Q54 85 17 72Q7 69 13 49 M94 90h4 M69 91h4 M56 91h4 M36 36h4 M22 36h4',
   بنت: 'M109 49Q116 77 87 73Q78 73 77 57Q80 77 56 73Q49 72 49 57Q54 85 17 72Q7 69 13 49 M94 90h4 M63 43h4 M36 36h4 M22 36h4',
@@ -196,10 +199,7 @@ export function trace(root, original, t, fail, done, char = original) {
   replay.onclick = () => {
     start()
     ink.setAttribute('points', last.join(' '))
-    if (
-      !document.body.classList.contains('still') &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (!root.closest('.still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const len = ink.getTotalLength()
       ink.animate(
         [
@@ -281,7 +281,7 @@ export function trace(root, original, t, fail, done, char = original) {
     if (index === paths.length) return
     start()
     for (let i = 0; i <= length; i++) draw(at(i))
-    if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (!root.closest('.still') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       ink.animate(
         [
           { strokeDasharray: length, strokeDashoffset: length },

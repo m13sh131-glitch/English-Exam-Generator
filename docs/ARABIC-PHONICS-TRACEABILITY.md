@@ -31,3 +31,13 @@ Checks · Chromium phonics.py visited all worlds, decoded 418 clips, compared 84
 Open · Activity and teacher launchers await the two following modules. Audio is unverified and device checks are simulated.
 
 Next · Implement twenty activities in kids/phonics-games.js then teacher tools in kids/phonics-teacher.js.
+
+### P14–P18, B11–B12 · Play twenty offline Arabic activities and expand handwriting practice
+
+Audio selection, mark and length exercises, sequential memory and matching, ordered construction, sorting, spatial play, contextual sukun, scene discovery and comparison. Shared guided tracing now includes eight Arabic words plus freehand forms, stroke replay and undo.
+
+Checks · Chromium tracing.py and phonics_games.py passed, completing all 20 through the UI while offline, retrying, replaying and checking persistence.
+
+Open · Deterministic decks in automation. Handwriting is geometric. Freehand forms are examples and tracing focuses on isolated shapes and eight connected words.
+
+Next · Build schedule, class dashboard, educational studio, imports and printable materials.

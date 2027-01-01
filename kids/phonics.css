@@ -704,3 +704,141 @@ body:has(#phonics) {
 #phonics .skyPh > .vista {
   pointer-events: none;
 }
+#phonics .gamesNav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
+  margin-top: 24px;
+}
+#phonics .gamesNav button {
+  flex-direction: column;
+  min-height: 158px;
+}
+#phonics .gamesNav button:nth-child(3n) {
+  background: #ffe9df;
+}
+#phonics .gamesNav button:nth-child(3n + 1) {
+  background: #def9ee;
+}
+#phonics .gamesNav .pic {
+  width: 76px;
+}
+.playPh {
+  min-height: 440px;
+}
+#phRound {
+  padding: 15px 0;
+  max-width: 850px;
+  margin: auto;
+}
+.choicePh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+}
+#phonics .choicePh button {
+  font-size: clamp(26px, 4vw, 38px);
+  min-width: 78px;
+  min-height: 85px;
+  padding: 6px 14px;
+}
+#phonics .choicePh .pic,
+#phonics .discovery .pic {
+  width: 96px;
+}
+#phonics .balloons button {
+  border-radius: 50%;
+  background: #ffe0d9;
+  animation: bob 2s infinite alternate;
+  min-height: 115px;
+}
+#phonics .balloons button:nth-child(2n) {
+  background: #cdeafe;
+  animation-delay: -0.74s;
+}
+#phonics .matchPh {
+  border-color: #17825e;
+  background: #daffea;
+}
+#phonics .retryPh {
+  border-style: dashed;
+}
+#phonics .memory {
+  max-width: 340px;
+  margin: auto;
+}
+#phonics #feedbackPh {
+  min-height: 74px;
+  color: #2f5d52;
+  font-size: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#phonics #feedbackPh .pic {
+  width: 58px;
+}
+#phonics .pen,
+#inkPh {
+  display: block;
+  margin: 12px auto;
+  width: min(480px, 100%);
+  background: white;
+  border-radius: 20px;
+  touch-action: none;
+  direction: ltr;
+}
+#phonics .pen {
+  max-height: 320px;
+}
+#phonics .pen .stroke {
+  stroke-dasharray: 3 5;
+}
+#phonics .forms,
+#cargo {
+  font-size: 42px;
+}
+#mazePh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(340px, 100%);
+  margin: auto;
+}
+#mazePh span {
+  display: grid;
+  place-items: center;
+  background: #e4fae5;
+  font-size: 40px;
+  min-height: 75px;
+  border: 3px solid white;
+}
+#mazePh .owl {
+  width: 68px;
+}
+.discovery {
+  display: flex;
+  flex-wrap: wrap;
+  isolation: isolate;
+  min-height: 300px;
+  position: relative;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  padding: 20px;
+  background: #b5effd;
+}
+.discovery .vista {
+  z-index: -1;
+}
+#phonics .discovery button {
+  border-radius: 50%;
+  padding: 5px;
+}
+#phonics .discovery button:nth-child(even) {
+  align-self: flex-end;
+}
+#phonics .discovery button:nth-child(odd) {
+  align-self: flex-start;
+}
