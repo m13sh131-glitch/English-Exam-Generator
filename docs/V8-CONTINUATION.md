@@ -441,3 +441,15 @@ Tests · 15 V8 tests, including 321 coordinate trials and malformed objects. tes
 Remaining work and limitations · Free positioning is confined to additional writing pages. Overlap can be intentional. Word uses reading order and symbol shapes. Physical printing remains untested.
 
 Next step · Re-run Windows upgrade, DOCX, uninstall and Edge using the native handle identified in the prior failed log.
+
+### Drive the installed application Save dialog by its owned Win32 handle
+
+Latest engineering commit `8d01f4320597` · 22 · The Windows log confirmed the actual native dialog existed while UI Automation timed out. Target the application process, window class and caption with Win32. Read the exported Word archive as before.
+
+Modified files · tests/windows.py and this log.
+
+Tests · Python fixture compiles. Run 53122274512 confirmed V7 install, upgrade and retained data. Native file check still pending.
+
+Remaining work and limitations · No physical device evidence. Do not infer native save or uninstall until the remote runner reports success.
+
+Next step · Dispatch Windows and inspect its results while implementing activity roster reuse and isolated class histories.
