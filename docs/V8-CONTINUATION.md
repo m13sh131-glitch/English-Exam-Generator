@@ -810,3 +810,15 @@ Tests · Both crash modes passed with an interrupted legacy value and marker on 
 Remaining work and limitations · The browser may flush the marker before other keys. Early crash runs observed both states. Hardware power loss and assistive technology trials remain open.
 
 Next step · Build the new Windows installer, run the final suite and compare the new storage guard with beta.3.
+
+### Cover IndexedDB revision conflicts in the Node integration harness
+
+Latest engineering commit `f6e8c828c8e7` · B02, B16, B20. The data-URL Node harness failed to resolve relative dynamic imports in run 53196107775. Resolve local imports against the checkout and use a pinned, test-only IndexedDB implementation. Check rejection even with Web Locks absent and the stale value presented twice.
+
+Modified files · docs/V8-TRACEABILITY.md integration.mjs package-lock.json package.json and this log.
+
+Tests · npm run integration passed the additional conflict case plus scanning, workbook, duplicate and PDF checks. npm audit found zero known vulnerabilities.
+
+Remaining work and limitations · The simulated Node adapter supplements real Chromium fixtures. No runtime libraries changed.
+
+Next step · Finish cross-browser, installer, performance and regression verification and record results in both matrices.
