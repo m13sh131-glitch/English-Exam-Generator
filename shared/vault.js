@@ -63,7 +63,12 @@ export async function get(key, previous = false) {
   const snapshot = previous ? row?.previous : row?.current
   return snapshot ? verify(snapshot) : null
 }
-export const erase = (key) => transaction('readwrite', (store) => store.delete(key))
+// A removal must follow already queued saves, even if their digests are pending.
+export function erase(key) {
+  const action = queue.then(() => transaction('readwrite', (store) => store.delete(key)))
+  queue = action.catch(() => {})
+  return action
+}
 
 // Workspace backups cover only owned keys. Keep unrelated origin data untouched.
 const keys = ['planner', 'design', 'template', 'deck', 'resources']

@@ -137,18 +137,37 @@ export async function planner(root, seed, use, signal) {
     if (day) edit({ date: day })
     if (plan != null) edit(plans[plan], +plan)
   }
-  function action(k, fn) {
-    $(k).onclick = async () => {
-      try {
-        await fn()
-      } catch (err) {
-        msg(err.message)
+  // Block competing edits while a selected lesson, backup or deletion is pending.
+  let busy = false
+  async function perform(fn, writing = false) {
+    if (busy || signal.aborted) return
+    const controls = writing ? root.querySelectorAll('button, input, textarea') : []
+    if (writing) {
+      busy = true
+      for (const control of controls) control.disabled = true
+      $('lessonForm').setAttribute('aria-busy', 'true')
+    }
+    try {
+      await fn()
+    } catch (err) {
+      if (!signal.aborted) msg(err.message)
+    } finally {
+      if (writing && !signal.aborted) {
+        busy = false
+        for (const control of controls) control.disabled = false
+        $('removePlan').disabled = selected < 0
+        $('lessonForm').removeAttribute('aria-busy')
       }
     }
+  }
+  function action(k, fn) {
+    const writing = ['savePlan', 'removePlan', 'deletePlans', 'recoverPlans'].includes(k)
+    $(k).onclick = () => perform(fn, writing)
   }
   async function save(list) {
     validatePlans(list)
     await put(key, list)
+    signal.throwIfAborted()
     plans = list
     agenda()
   }
@@ -167,7 +186,7 @@ export async function planner(root, seed, use, signal) {
   action('newPlan', () => edit())
   action('copyPlan', () => edit({ ...read(), date: $('week').value }))
   action('removePlan', async () => {
-    if (confirm('Delete this lesson?')) {
+    if (confirm(document.documentElement.lang === 'ar' ? 'هل تريد حذف هذا الدرس؟' : 'Delete this lesson?')) {
       await save(plans.filter((_, i) => i !== selected))
       edit()
     }
@@ -201,28 +220,49 @@ export async function planner(root, seed, use, signal) {
   })
   action('exportPlans', async () => download('lessons.json', JSON.stringify(await seal(plans))))
   async function restore(list) {
+    signal.throwIfAborted()
     validatePlans(list)
-    if (confirm('Replace the planner with ' + list.length + ' lessons?')) {
+    if (
+      confirm(
+        document.documentElement.lang === 'ar'
+          ? 'هل تريد استبدال دروس المخطط؟ عدد الدروس في النسخة هو ' + list.length
+          : 'Replace the planner with ' + list.length + ' lessons?',
+      )
+    ) {
       await save(list)
+      if (list.length) {
+        $('week').value = list[0].date
+        $('classFilter').value = ''
+        agenda()
+      }
       edit(list[0], list.length ? 0 : -1)
+      msg('Planner restored.')
     }
   }
-  $('importPlans').onchange = async (ev) => {
-    try {
-      const f = ev.target.files[0]
+  $('importPlans').onchange = (ev) => {
+    const f = ev.target.files[0]
+    ev.target.value = ''
+    if (!f) return
+    return perform(async () => {
       if (f.size > 12000000) throw Error('Choose a file under 12 MB.')
       await restore(await verify(safeJSON(await f.text())))
-    } catch (err) {
-      msg(err.message)
-    }
+    }, true)
   }
   action('recoverPlans', async () => restore(await get(key, true)))
   action('deletePlans', async () => {
-    if (confirm('Delete all lessons and their previous revision?')) {
+    if (
+      confirm(
+        document.documentElement.lang === 'ar'
+          ? 'هل تريد حذف جميع الدروس وإصدارها السابق؟'
+          : 'Delete all lessons and their previous revision?',
+      )
+    ) {
       await erase(key)
+      signal.throwIfAborted()
       plans = []
       edit()
       agenda()
+      msg('Planner cleared.')
     }
   })
   agenda()

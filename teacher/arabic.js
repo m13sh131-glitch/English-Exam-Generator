@@ -402,6 +402,11 @@ Cannot read saved work. Keep the original data and export your draft.|تعذّر
 Storage full or blocked. Export your draft instead.|مساحة التخزين ممتلئة أو محظورة. صدّر مسودتك.
 Saved work changed in another tab. Export your draft, then reload.|تغيّر العمل المحفوظ في علامة تبويب أخرى. صدّر مسودتك ثم أعد تحميل الصفحة.
 Check your draft before saving.|تحقق من مسودتك قبل الحفظ.
+New lesson · save to keep your changes.|درس جديد · احفظ التغييرات للاحتفاظ بها.
+Editing saved lesson.|تعديل درس محفوظ.
+Saved on this device.|تم الحفظ على هذا الجهاز.
+Planner restored.|تمت استعادة المخطط.
+Planner cleared.|تم مسح المخطط.
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),
@@ -469,6 +474,7 @@ const surfaces = [
   '#marks option',
   '#workspaceBackup > p',
   '[data-safety]',
+  '#planMessage',
   '#taskHelp',
   '#taskReturn',
   '#take',

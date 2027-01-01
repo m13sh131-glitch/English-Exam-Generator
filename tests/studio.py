@@ -125,15 +125,30 @@ with sync_playwright() as w:
  check_word(download('#docx'),False,pages)
  print('DOCX, PDF, Markdown, versions and paginated print passed',flush=True)
  assert not errors,errors
+ # A slow digest must not let a pending save recreate the planner after deletion.
+ assert p.evaluate('''async()=>{
+  const {put, erase, get} = await import('./shared/vault.js')
+  await Promise.all([put('planner', []), erase('planner')])
+  return (await get('planner'))===null && (await get('planner', true))===null
+ }''')
  nav('Source Lab');p.fill('#objective','Locate facts in a text.');p.click('#planLesson')
  p.fill('#plan-group','Room 4')
  p.click('#savePlan');wait("document.querySelector('#planMessage').innerText.includes('Saved')")
  p.click('#resources');assert 'True or false' in p.input_value('#packText')
  p.get_by_text('Backup and recovery').click()
  archive=download('#exportPlans')
- p.click('#deletePlans')
+ assert p.evaluate('''()=>{
+  document.querySelector('#deletePlans').click()
+  return document.querySelector('#importPlans').disabled && document.querySelector('#savePlan').disabled
+ }''')
+ wait("document.querySelector('#planMessage').innerText==='Planner cleared.'")
+ assert p.locator('.agenda').count()==0 and p.input_value('#plan-group')==''
+ p.fill('#classFilter','Unrelated')
+ p.fill('#week','2018-01-01')
  upload('#importPlans','backup.json',archive)
+ wait("document.querySelector('#planMessage').innerText==='Planner restored.'")
  p.wait_for_selector('.agenda')
+ assert p.input_value('#week')==p.input_value('#plan-date') and p.input_value('#classFilter')==''
  assert p.input_value('#plan-group')=='Room 4'
  axe()
  p.click('#openSource');assert p.input_value('#objective')=='Locate facts in a text.'
