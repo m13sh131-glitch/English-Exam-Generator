@@ -908,6 +908,32 @@ function classroom() {
       (classes.length ? '<button id="backupClass">Download gradebook</button>' : '') +
       '<label>Restore from backup<input id="restoreClass" type="file" accept=".json"></label></details></section>',
   )
+  app.insertAdjacentHTML(
+    'beforeend',
+    '<section class="panel"><details id="writtenEditor"></details></section>',
+  )
+  const writing = $('writtenEditor')
+  if (writing?.isConnected)
+    import('./teacher/written.js')
+      .then(({ writtenEditor }) => {
+        if (writing.isConnected)
+          writtenEditor(writing, (data) => {
+            const next = {
+              ...data,
+              id: uid(),
+              created: new Date().toISOString(),
+              audio: '',
+              model: 'A',
+              rows: [],
+            }
+            const list = [next, ...classes]
+            writeClasses(list)
+            classes = list
+            active = next
+            classroom()
+          })
+      })
+      .catch((error) => toast(error.message))
   if (classes.length)
     run('backupClass', async () => {
       const { backup } = await import('./teacher/backup.js')
@@ -1011,16 +1037,18 @@ function classroom() {
     ' results · ' +
     c.id.slice(0, 8) +
     '</p><div class="toolbar">' +
-    (c.paperChoices
-      ? '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>' +
-        (c.items.length > 40 ? 'Grid 3' : 'Grid 2') +
-        ' · ' +
-        c.paperChoices +
-        ' choices · Key ' +
-        c.items.map((q) => e(q.correct)).join('') +
-        '</p>'
-      : button('send', 'Download student task') +
-        '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p data-safety>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div>') +
+    (c.written
+      ? '<button data-view="Analytics">Results</button></div><div id="writtenPanel"></div>'
+      : c.paperChoices
+        ? '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p>' +
+          (c.items.length > 40 ? 'Grid 3' : 'Grid 2') +
+          ' · ' +
+          c.paperChoices +
+          ' choices · Key ' +
+          c.items.map((q) => e(q.correct)).join('') +
+          '</p>'
+        : button('send', 'Download student task') +
+          '<button data-view="Scanner">Paper scanner</button><button data-view="Analytics">Results</button></div><p data-safety>Send the task file and student link to your class. Students return a response file for grading. Keep the teacher browser data until all responses are graded.</p><label>Student link<input readonly id="link"></label><label>Import student responses<input type="file" multiple id="receive" accept=".json"></label><div role="status" id="report"></div>') +
     '<details><summary>Activity roster</summary><label>Private class code<input id="groupCode" maxlength="32" value="' +
     e(c.group || '') +
     '"></label><label>Reuse a class roster<select id="knownClasses"></select></label><button id="copyClass" disabled>Copy roster</button>' +
@@ -1062,7 +1090,26 @@ function classroom() {
     report.innerHTML = rosterReport(c) || 'Roster cleared.'
     await directory()
   })
-  if (!c.paperChoices) {
+  if (c.written) {
+    const writtenRoot = $('writtenPanel')
+    import('./teacher/written.js')
+      .then(({ writtenPanel }) => {
+        if (!writtenRoot.isConnected) return
+        writtenPanel(writtenRoot, c, zip, (row) => {
+          if (!validCode(row.code)) throw Error('Enter a valid student code.')
+          if (c.rows.some((r) => r.code.toLowerCase() === row.code.toLowerCase()))
+            throw Error('Duplicate student code')
+          const rows = [...c.rows, row]
+          writeClasses(classes.map((a) => (a === c ? { ...c, rows } : a)))
+          c.rows = rows
+          directory().catch((err) => toast(err.message))
+          import('./teacher/insights.js').then(({ rosterReport }) => {
+            if (report.isConnected) report.innerHTML = rosterReport(c)
+          })
+        })
+      })
+      .catch((err) => toast(err.message))
+  } else if (!c.paperChoices) {
     $('link').value =
       location.protocol === 'file:' || location.hostname === '127.0.0.1'
         ? 'https://m13sh131-glitch.github.io/English-Exam-Generator/?student'
@@ -1249,13 +1296,17 @@ function analytics() {
     n = c.items.length,
     rows = c.rows,
     key = c.items.map((q) => q.options.indexOf(q.correct))
-  const hits = rows.map((r) => r.answers.map((a, i) => +(a === key[i]))),
+  const hits = rows.map((r) =>
+      scoreRow(c.items, r).points.map((points, i) => +(points === weight(c.items[i]))),
+    ),
     scores = rows.map((r) => scoreRow(c.items, r).score),
     maximum = totalMarks(c.items)
   if (!rows.length) {
     $('work').innerHTML =
       (c.roster?.length ? '<p>Missing · ' + e(c.roster.join(', ')) + '</p>' : '') +
-      '<h2>No responses yet</h2><button data-view="Classroom">Import responses</button> <button data-view="Scanner">Scan paper</button>'
+      (c.written
+        ? '<h2>No responses yet</h2><button data-view="Classroom">Enter written marks</button>'
+        : '<h2>No responses yet</h2><button data-view="Classroom">Import responses</button> <button data-view="Scanner">Scan paper</button>')
     return
   }
   const percent = (x) => Math.round(x * 100) + '%'
@@ -1264,7 +1315,7 @@ function analytics() {
       i,
       q,
       right: hits.filter((h) => h[i]).length,
-      blank: rows.filter((r) => r.answers[i] === -1).length,
+      blank: c.written ? null : rows.filter((r) => r.answers[i] === -1).length,
     }))
     .sort((a, b) => a.right - b.right)
   $('work').innerHTML =
@@ -1311,9 +1362,7 @@ function analytics() {
           rows.length +
           '"></progress>' +
           percent(right / rows.length) +
-          ' correct · ' +
-          blank +
-          ' blank</div>',
+          (c.written ? ' full credit</div>' : ' correct · ' + blank + ' blank</div>'),
       )
       .join('')
   const work = $('work')
@@ -1327,8 +1376,12 @@ function analytics() {
         .join('') +
       '</select></label><label>Credit<input id="creditPoints" type="number" step="0.5" min="0"></label><button id="saveCredit">Apply credit</button></details>',
   )
+  if (c.written)
+    $('creditRow').closest('details').querySelector('p').textContent =
+      'Use half marks up to the maximum. All written marks are required.'
   const creditField = () => {
     const i = +$('creditItem').value
+    $('creditPoints').required = !!c.written
     $('creditPoints').max = weight(c.items[i])
     $('creditPoints').value = rows[+$('creditRow').value].credit?.[i] ?? ''
   }
@@ -1391,7 +1444,7 @@ function analytics() {
           r.source,
           scores[i],
           maximum,
-          ...r.answers.map((a) => letters[a] || '-'),
+          ...(c.written ? r.credit : r.answers.map((a) => letters[a] || '-')),
         ]),
       ],
       [
@@ -1400,9 +1453,9 @@ function analytics() {
           i + 1,
           q.category,
           q.question,
-          letters[key[i]],
+          c.written ? q.correct : letters[key[i]],
           right,
-          blank,
+          blank ?? '—',
           rows.length,
         ]),
       ],
@@ -1664,6 +1717,11 @@ function scanner() {
   if (!choose()) return
   const c = active,
     w = $('work')
+  if (c.written) {
+    w.innerHTML =
+      '<p data-safety>Written responses need teacher marking.</p><button data-view="Classroom">Classroom</button>'
+    return
+  }
   const pages = pagesFor(c.items.length)
   let pending = [],
     student = ''

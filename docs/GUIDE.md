@@ -90,3 +90,9 @@ Select a student for marks earned, marks possible, skills and missing assignment
 ### Handwriting practice
 
 In Kids Zone open the handwriting activities and use **Practice form** to try a lowercase version of the current English letter or a joined Arabic example. A dot marks the start of the next stroke. Choose **Show direction**, trace it with a mouse, pen or finger, or use **Keyboard step**. Undo and redo change completed strokes during practice. Return to the assigned form to finish the round. Coverage measures proximity to a model path, without assessing handwriting quality or identity.
+
+## Mark a written paper
+
+In Classroom, expand **Written assessment**. Name the paper and add up to 40 prompts, each with its own skill, marking guide and 1–100 marks. For matching, enter two to six pairs such as `cat|animal` and `red|colour` on separate lines. For a statement, use True or False as its key. For composition, record your rubric. Review the wording before saving.
+
+Choose **Student** for copies with writing space. **Marking guide** includes the private key. Check pagination in the target viewer before printing. Enter a private student code and marks for every response in half-point increments. Confirm the total. Use Analytics to correct marks and export a gradebook. Keep teacher files and the gradebook private. These papers are marked by the teacher on paper and cannot be submitted to the camera or mobile grader.

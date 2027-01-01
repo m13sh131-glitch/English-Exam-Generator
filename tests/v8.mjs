@@ -341,3 +341,19 @@ test('group reports pool submitted marks and keep unrelated students separate', 
   assert.throws(() => groupCode('<script>'))
   assert.throws(() => removeStudent(all, { group: '' }, 'a'))
 })
+
+import { writtenItem, checkWritten, verifyWrittenScores } from '../shared/written.js'
+test('teacher marked responses require a key, distinct pairs and all credits', () => {
+  const question = writtenItem('Matching', 'Match', 'cat|animal\nred|colour', '', 2, () => 0)
+  assert.equal(question.correct, '1 – B    2 – A')
+  assert.throws(() => writtenItem('Matching', 'Match', 'cat|animal\ndog|Animal', '', 2))
+  assert.throws(() => writtenItem('True or false', 'It is cold.', 'Sometimes', '', 1))
+  assert.throws(() => writtenItem('Short answer', 'Name a fruit.', '', '', 1))
+  assert.throws(() => checkWritten([question, question]))
+  const row = { source: 'Written', answers: [-1], credit: [1.5] }
+  verifyWrittenScores([question], row)
+  for (const value of [null, 2.5, -1, 1.25, '2', NaN])
+    assert.throws(() => verifyWrittenScores([question], { ...row, credit: [value] }))
+  assert.throws(() => verifyWrittenScores([question], { ...row, answers: [1] }))
+  assert.throws(() => verifyWrittenScores([question], { ...row, source: 'Mobile' }))
+})

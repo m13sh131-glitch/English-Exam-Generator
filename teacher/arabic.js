@@ -500,6 +500,27 @@ Use the same class code on related activities. Leave it empty for legacy history
 Percentages use marks on submitted work. Missing activities are listed separately.|تُحسب النسب من درجات الأعمال المسلّمة فقط. تُعرض الأنشطة غير المسلّمة منفصلة.
 Download class progress|تنزيل تقدم الصف
 Delete code from this class|حذف الرمز من هذا الصف
+Written assessment|اختبار كتابي
+Teacher marked. Enter a prompt and a private key or rubric. For matching, enter one pair per line separated by a vertical bar. Use True or False for a statement.|يصحّح المعلم الإجابات. اكتب السؤال ودليل التصحيح الخاص. للمطابقة ضع كل زوج في سطر وافصل بينهما بخط عمودي. استخدم True أو False للعبارات.
+Paper title|عنوان الاختبار
+Add question|إضافة سؤال
+Review and save paper|مراجعة الاختبار وحفظه
+Question type|نوع السؤال
+Key, rubric or pairs|الإجابة أو معايير التصحيح أو الأزواج
+Guided composition|تعبير موجّه
+Short answer|إجابة قصيرة
+True or false|صواب أو خطأ
+Matching|مطابقة
+Edition|النسخة
+Marking guide|دليل التصحيح
+Enter written marks|إدخال درجات الاختبار الكتابي
+Confirm marks|تأكيد الدرجات
+Written responses need teacher marking.|تحتاج الإجابات الكتابية إلى تصحيح المعلم.
+Use half marks up to the maximum. All written marks are required.|استخدم درجات بفاصل نصف درجة حتى الحد الأعلى. يجب إدخال كل الدرجات.
+Record a mark for every written response.|سجّل درجة لكل إجابة كتابية.
+Choose a paper title.|اختر عنوان الاختبار.
+Check written prompts, marks and marking guides.|راجع الأسئلة والدرجات وأدلة التصحيح.
+Enter 2–6 distinct pairs, one per line.|أدخل من زوجين إلى ستة أزواج مختلفة، كل زوج في سطر.
 About this release|حول هذا الإصدار`
     .split('\n')
     .map((line) => line.split('|')),
@@ -606,6 +627,8 @@ const surfaces = [
   '.command .toolbar button',
   '#inspector h2',
   '#gradeSelect option',
+  '#writtenEdition option',
+  '.responseKind option',
   '#resourceGrade option',
   '#zoom option',
   '#shapeKind option',

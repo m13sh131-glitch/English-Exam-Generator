@@ -128,6 +128,16 @@ export async function designedWord(p, { pages, size }, zip, key) {
   const col = layout.columns === 2 ? Math.floor((available - gap) / 2) : available
   function block(i) {
     const q = items[i]
+    if (p.written)
+      return (
+        para(i + 1 + '. ' + q.category + '  [' + q.marks + ']', true) +
+        para(q.question) +
+        (key
+          ? para(q.correct, true)
+          : para('', false, 32, '<w:pBdr><w:bottom w:val="dotted" w:sz="4"/></w:pBdr>').repeat(
+              q.writingLines,
+            ))
+      )
     return (
       (q.section ? para(q.section, true) : '') +
       para(`${i + 1}. ${q.question}  [${q.marks}]`, true) +

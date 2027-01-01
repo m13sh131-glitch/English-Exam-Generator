@@ -1,3 +1,4 @@
+import { checkWritten, verifyWrittenScores } from '../shared/written.js'
 import { groupCode } from '../shared/progress.js'
 import { result as scoreRow } from '../shared/assessment.js'
 import { paperItems } from './omr.js'
@@ -26,7 +27,19 @@ export async function gradebook(record) {
     throw Error('Invalid gradebook.')
   const ids = new Set()
   const result = []
-  for (const { id, title, items, audio, rows, model, created, paperChoices, roster, group } of data.classes) {
+  for (const {
+    id,
+    title,
+    items,
+    audio,
+    rows,
+    model,
+    created,
+    paperChoices,
+    roster,
+    group,
+    written,
+  } of data.classes) {
     if (
       typeof id !== 'string' ||
       !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ||
@@ -39,7 +52,10 @@ export async function gradebook(record) {
     )
       throw Error('Check activity identifiers and results.')
     ids.add(id)
-    if (paperChoices !== undefined) {
+    if (written !== undefined && (written !== true || paperChoices !== undefined))
+      throw Error('Invalid written assessment.')
+    if (written) checkWritten(items)
+    else if (paperChoices !== undefined) {
       if (
         !Array.isArray(items) ||
         items.some((q) => typeof q?.correct !== 'string' || q.correct.length !== 1)
@@ -59,11 +75,15 @@ export async function gradebook(record) {
     } else review(items)
     const codes = new Set()
     for (const row of rows) {
+      if (written) verifyWrittenScores(items, row)
       if (
         typeof row?.code !== 'string' ||
         !/^[a-z0-9_-]{1,32}$/i.test(row.code) ||
         codes.has(row.code.toLowerCase()) ||
-        (paperChoices !== undefined ? row.source !== 'Paper' : !['Mobile', 'Paper'].includes(row.source)) ||
+        (!written &&
+          (paperChoices !== undefined
+            ? row.source !== 'Paper'
+            : !['Mobile', 'Paper'].includes(row.source))) ||
         !Array.isArray(row.answers) ||
         row.answers.length !== items.length ||
         row.answers.some((v) => !Number.isInteger(v) || v < -1 || v >= (paperChoices ?? 4))
@@ -87,6 +107,7 @@ export async function gradebook(record) {
       audio,
       rows,
       paperChoices,
+      ...(written ? { written: true } : {}),
       ...(group === undefined ? {} : { group: groupCode(group) }),
       roster: roster === undefined ? undefined : rosterCodes(roster),
       model: ['A', 'B', 'C', 'D'].includes(model) ? model : 'A',

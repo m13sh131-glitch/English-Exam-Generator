@@ -78,6 +78,7 @@ jobs:
           python tests/sheets.py
           python tests/groups.py
           python tests/tracing.py
+          python tests/written.py
           python tests/live.py
           python tests/offline.py
           python tests/archive.py

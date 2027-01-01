@@ -1,3 +1,4 @@
+import { checkWritten } from '../shared/written.js'
 import { validateSheets, decodeLayout, bindDrawing, sheetEditor, sheetCSS, drawSheet } from './sheets.js'
 import { specification, checkSpecification, totalMarks } from '../shared/assessment.js'
 import { snapshot, html, printPages, visualPDF } from './folio.js'
@@ -37,7 +38,8 @@ export function validateLayout(x) {
   validateSheets(x)
   return x
 }
-export async function check(p) {
+export async function check(p, allowWritten = false) {
+  if (p?.written && !allowWritten) throw Error('Invalid project.')
   if (
     !Number.isInteger(p?.grade) ||
     p.grade < 0 ||
@@ -48,9 +50,15 @@ export async function check(p) {
   )
     throw Error('Invalid project.')
   validateLayout(p.layout)
-  review(p.items)
+  if (p.written) checkWritten(p.items)
+  else review(p.items)
   for (const q of p.items)
-    if (!Number.isInteger(q.marks) || q.marks < 1 || q.marks > 100 || ![0, 1, 2, 3].includes(q.lines))
+    if (
+      !Number.isInteger(q.marks) ||
+      q.marks < 1 ||
+      q.marks > 100 ||
+      (!p.written && ![0, 1, 2, 3].includes(q.lines))
+    )
       throw Error('Invalid question settings.')
   await decodeImages(p.items)
   await decodeLayout(p.layout)
@@ -105,7 +113,10 @@ async function paginate(root, p, key) {
     block.draggable = true
     block.tabIndex = 0
     block.role = 'button'
-    block.innerHTML = `${q.section ? '<b>' + e(q.section) + '</b><br>' : ''}<span class="pts">[${q.marks}]</span><b>${i + 1}.</b> ${e(q.question)}${illustration(q)}${key ? '<br><b>' + 'ABCD'[q.options.indexOf(q.correct)] + ' · ' + e(q.correct) + '</b>' : '<div class="answers">' + q.options.map((o, k) => '<span>○ ' + 'ABCD'[k] + '. ' + e(o) + '</span>').join('') + '</div>' + '<div class="line"></div>'.repeat(q.lines)}`
+    if (p.written)
+      block.innerHTML = `<span class="pts">[${q.marks}]</span><b>${i + 1}. ${e(q.category)}</b><br>${e(q.question)}${key ? '<br><b>' + e(q.correct) + '</b>' : '<div class="line"></div>'.repeat(q.writingLines)}`
+    else
+      block.innerHTML = `${q.section ? '<b>' + e(q.section) + '</b><br>' : ''}<span class="pts">[${q.marks}]</span><b>${i + 1}.</b> ${e(q.question)}${illustration(q)}${key ? '<br><b>' + 'ABCD'[q.options.indexOf(q.correct)] + ' · ' + e(q.correct) + '</b>' : '<div class="answers">' + q.options.map((o, k) => '<span>○ ' + 'ABCD'[k] + '. ' + e(o) + '</span>').join('') + '</div>' + '<div class="line"></div>'.repeat(q.lines)}`
     if (q.newPage && i) {
       page()
       if (x.logo) await root.lastElementChild.querySelector('.mast img').decode()
@@ -146,15 +157,20 @@ function project(items, meta) {
     school: meta.school || '',
     teacher: meta.teacher || '',
     model: meta.model || 'A',
-    layout: meta.layout || { ...defaults },
-    items: items.map((q) => ({ marks: 1, lines: 0, ...q })),
+    written: meta.written === true,
+    layout: meta.layout || {
+      ...defaults,
+      ...(meta.written ? { instructions: 'Write your answers in the spaces provided.' } : {}),
+    },
+    items: meta.written ? items : items.map((q) => ({ marks: 1, lines: 0, ...q })),
   }
 }
 function plan(container, p) {
   return snapshot(container, style(p.layout), dimensions(p.layout))
 }
 async function output(p, key, pages, format, zip) {
-  review(p.items)
+  if (p.written) checkWritten(p.items)
+  else review(p.items)
   if (p.items.some((q) => q.status === 'Rejected')) throw Error('Revise rejected questions before exporting.')
   if (format === 'print') return printPages(pages)
   if (format === 'docx') return designedWord(p, pages, zip, key)
@@ -165,7 +181,7 @@ async function output(p, key, pages, format, zip) {
 
 export async function appliedLayout(items, meta, root, format, key, zip) {
   const p = structuredClone(project(items, meta))
-  await check(p)
+  await check(p, true)
   const container = document.createElement('div')
   if (root) {
     if (!root.isConnected) return

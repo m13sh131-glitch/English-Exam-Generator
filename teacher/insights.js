@@ -123,6 +123,7 @@ export function insights(root, classes, c, practice) {
  <div class="toolbar no-print"><label>Report for<select id="learner"><option value="">Whole class</option>${c.rows.map((r, i) => '<option value="' + i + '">' + e(r.code) + '</option>').join('')}</select></label><button id="csv">Scores CSV</button><button id="printReport">Print report / PDF</button></div><div id="reportBody"></div>
  <details class="no-print"><summary>Distractors and item discrimination</summary><p>Counts show each choice and blanks. The correlation compares each item with the remaining score. It is hidden for fewer than 10 responses or zero variance. Interpret small samples cautiously.</p>${s.questions.map(({ counts, r }, i) => '<p>Q' + (i + 1) + ' · ' + counts.map((v, j) => (j === counts.length - 1 ? 'Blank' : 'ABCDE'[j]) + ' ' + v).join(' · ') + ' · r ' + (r == null ? '—' : r.toFixed(2)) + '</p>').join('')}</details>`
   const $ = (id) => el.querySelector('#' + id)
+  if (c.written) el.querySelector('details.no-print').remove()
   // History only needs scores. Skip per-item correlation and distractor
   // analysis for every other activity.
   const history = classes.map((a) => {
@@ -149,7 +150,8 @@ export function insights(root, classes, c, practice) {
         ' items</div>'
       )
     })
-    const missed = c.paperChoices ? [] : c.items.filter((_, i) => mean(hits.map((h) => h[i])) < 0.8)
+    const missed =
+      c.paperChoices || c.written ? [] : c.items.filter((_, i) => mean(hits.map((h) => h[i])) < 0.8)
     $('reportBody').innerHTML =
       `<div id="reportPrint">${learner ? '' : rosterReport(c)}<h2>${e(c.title)} · ${learner ? e(learner.code) + ' · ' + pct(s.scores[+v]) : 'Class · ' + pct(s.average)}</h2><div class="grid">${tiles.join('')}</div><p>${weak.length ? 'Review ' + weak.map(e).join(', ') + '. Model one example, retry missed items and explain the answers.' : 'All recorded skills reached 80%.'} The 80% practice threshold is a teaching aid. Check item counts and context.</p>
  <h3>Activity history · newest first</h3><p>Compare only related activities. Matching uses the same student code.</p>${history
@@ -191,7 +193,7 @@ export function insights(root, classes, c, practice) {
           pct(s.scores[i]),
           result(c.items, r).score,
           result(c.items, r).max,
-          ...r.answers.map((a) => 'ABCDE'[a] || 'Blank'),
+          ...(c.written ? r.credit : r.answers.map((a) => 'ABCDE'[a] || 'Blank')),
         ]),
       ]),
       'text/csv',
