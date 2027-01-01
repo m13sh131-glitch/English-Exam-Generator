@@ -51,7 +51,7 @@ Use **Grown-ups** to return to the teacher interface, then **Parents** for a JSO
 
 ## Recover a workspace
 
-Save edits and close the other tabs using this workspace. Open **Backups → Download private backup**. Keep the file private and check the download. **Inspect backup** validates a file and lists the saved material. **Replace saved workspace** overwrites current records and recovery revisions. Save and verify the additional copy offered before the final confirmation. The 12 MB limit covers the entire file. Use individual exports for larger workspaces. Preferences and older revisions are excluded. See [recovery and retention](PRIVACY.md).
+Save edits and close the other tabs using this workspace. If an exam or game has changed in another tab, export your current draft before reloading. Reopen Saved Exams to see the most recent list. Open **Backups → Download private backup**. Keep the file private and check the download. **Inspect backup** validates a file and lists the saved material. **Replace saved workspace** overwrites current records and recovery revisions. Save and verify the additional copy offered before the final confirmation. The 12 MB limit covers the entire file. Use individual exports for larger workspaces. Preferences and older revisions are excluded. See [recovery and retention](PRIVACY.md).
 
 ## Students
 

@@ -3,7 +3,7 @@
 ## 8.0.0-beta.2 · Draft for owner review
 
 - Applied designs share measured pages across Studio, HTML, print, visual PDF and editable DOCX. Word may repaginate.
-- Added camera preview and capture, versioned external paper keys, roster participation, stale gradebook detection and validated workspace recovery. Retain a private backup before upgrading.
+- Added camera preview and capture, versioned external paper keys, roster participation, stale write protection for gradebooks, exams and games, ordered Planner changes and validated workspace recovery. Retain a private backup before upgrading.
 - Added opt-in local OCR for selected PDF pages, faster private classroom updates and Arabic controls for teacher and student workflows.
 - Added answer tiles, device dictation, reviewed vocabulary drafts and six original teaching sets.
 - Added single-instance Windows controls, native file dialogs and a verified unsigned x64 build path. Windows device testing is pending. See [evidence and limits](docs/V8-BETA2-REPORT.md).
