@@ -25,6 +25,13 @@
         </label>
         <button id="connect" data-label="Join class" class="primary"></button>
       </section>
+      <details>
+        <summary>Submit written response · تسليم الإجابة</summary>
+        <label>Inbox code · رمز التسليم<input id="pin" maxlength="12" /></label>
+        <label>Response JSON · ملف الإجابة<input type="file" id="responseFile" accept=".json" /></label>
+        <button id="handin">Send to teacher · إرسال للمعلم</button>
+        <p role="status" id="sent"></p>
+      </details>
       <div class="panel" id="game" hidden></div>
       <button id="leave" data-label="Forget session" hidden></button>
     </main>

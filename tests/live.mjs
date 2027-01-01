@@ -197,3 +197,19 @@ test('opt-in restart recovery requires the same teacher and seats, expires and d
   assert.equal(existsSync(file), false)
   rmdirSync(dir)
 })
+test('local written inbox never sends keys, strips forged scores and rejects duplicate codes', () => {
+  const host = classrooms('https://school/')
+  const id = '01234567-89ab-cdef-0123-456789abcdef'
+  const saved = host({ action: 'acceptFiles', id, lengths: [0, 5] }, true)
+  const row = {
+    action: 'handin',
+    pin: saved.pin,
+    response: { type: 'response8', id, answers: ['draft', 4], code: 'Z', credit: [9, 9] },
+  }
+  assert.deepEqual(host(row), { received: true })
+  assert.throws(() => host(row))
+  assert.throws(() => host({ ...saved, action: 'files' }))
+  assert.equal(host({ ...saved, action: 'files' }, true).responses[0].credit, undefined)
+  host({ ...saved, action: 'deleteFiles' }, true)
+  assert.throws(() => host({ ...saved, action: 'files' }, true))
+})

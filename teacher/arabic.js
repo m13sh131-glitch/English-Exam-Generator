@@ -193,6 +193,10 @@ Device voice|صوت الجهاز
 Repeat|التكرار
 Speed|السرعة
 ▶ Play|▶ تشغيل
+Open / refresh local inbox|فتح صندوق التسليم المحلي أو تحديثه
+Delete inbox|حذف صندوق التسليم
+Delete the inbox and all unmarked files?|هل تريد حذف صندوق التسليم وكل الملفات غير المصححة؟
+Start the live host or reopen the inbox.|شغّل الخادم المحلي أو أعد فتح الصندوق.
 New questions for these skills|أسئلة جديدة لهذه المهارات
 Review all pending drafts before use.|راجع كل المسودات المعلقة قبل الاستخدام.
 No fresh matches for this grade and skill.|لا توجد أسئلة جديدة لهذا الصف وهذه المهارة.

@@ -1,4 +1,5 @@
 import { WebSocketServer } from 'ws'
+import { validResponses } from '../shared/written.js'
 import { weight } from '../shared/assessment.js'
 import { randomInt, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
@@ -236,7 +237,7 @@ export function api(handle, host, teacher = false) {
       else return send(429, { error: 'Busy.' })
     }
     if (++rate.n > 45) return send(429, { error: 'Wait a few seconds.' })
-    const max = teacher ? 6000000 : 1024
+    const max = teacher ? 6000000 : req.url === '/handin' ? 128000 : 1024
     if (!req.headers['content-length'] || Number(req.headers['content-length']) > max)
       return send(413, { error: 'Request too large.' })
     try {
@@ -244,6 +245,8 @@ export function api(handle, host, teacher = false) {
       for await (const chunk of req) chunks.push(chunk)
       const data = JSON.parse(Buffer.concat(chunks).toString())
       if (!data || typeof data.action !== 'string') throw Error('Invalid request.')
+      if (!teacher && (req.url === '/handin') !== (data.action === 'handin'))
+        return send(403, { error: 'Invalid endpoint.' })
       if (!teacher && data.action === 'watch') {
         const state = await handle.watch(data, res)
         if (!res.destroyed) send(200, state)
@@ -272,6 +275,7 @@ export function classrooms(url, now = Date.now, file) {
     writeFileSync(next, JSON.stringify(data), { mode: 0o600, flag: 'wx', flush: true })
     renameSync(next, file)
   }
+  const inboxes = new Map()
   const rooms = new Map(),
     controls = new Map(),
     seats = new Map()
@@ -316,6 +320,7 @@ export function classrooms(url, now = Date.now, file) {
     persist()
   }
   function cleanup() {
+    for (const [key, box] of inboxes) if (box.until <= now()) inboxes.delete(key)
     for (const entry of rooms.values())
       if (entry.expires <= now()) {
         try {
@@ -334,6 +339,56 @@ export function classrooms(url, now = Date.now, file) {
   }
   function dispatch(body, teacher = false) {
     cleanup()
+    if (teacher && body.action === 'acceptFiles') {
+      if (
+        inboxes.size >= 8 ||
+        !/^[a-f0-9-]{36}$/.test(body.id) ||
+        !Array.isArray(body.lengths) ||
+        !body.lengths.length ||
+        body.lengths.length > 100 ||
+        body.lengths.some((n) => ![0, 2, 3, 4, 5].includes(n))
+      )
+        throw Error('Invalid inbox or limit reached.')
+      const pin = randomBytes(6).toString('hex'),
+        control = randomBytes(32).toString('hex')
+      inboxes.set(pin, {
+        id: body.id,
+        control,
+        items: body.lengths.map((length) => ({ options: { length } })),
+        until: now() + 7200000,
+        rows: new Map(),
+        size: 0,
+      })
+      return { url, pin, control }
+    }
+    if (teacher && ['files', 'deleteFiles'].includes(body.action)) {
+      const box = inboxes.get(body.pin)
+      if (!box || box.control !== body.control) throw Error('No inbox.')
+      if (body.action === 'deleteFiles') {
+        inboxes.delete(body.pin)
+        return { closed: true }
+      }
+      return { responses: [...box.rows.values()] }
+    }
+    if (!teacher && body.action === 'handin') {
+      const box = inboxes.get(body.pin),
+        { id, type, answers, code } = body.response || {}
+      if (
+        !box ||
+        id !== box.id ||
+        type !== 'response8' ||
+        typeof code !== 'string' ||
+        !/^[a-z0-9_-]{1,32}$/i.test(code) ||
+        !validResponses(box.items, answers)
+      )
+        throw Error('Check the task, inbox code and file.')
+      const size = Buffer.byteLength(JSON.stringify(answers))
+      if (box.rows.has(code.toLowerCase()) || box.rows.size >= 60 || box.size + size > 4000000)
+        throw Error('Already submitted or full.')
+      box.size += size
+      box.rows.set(code.toLowerCase(), { type, id, code, answers })
+      return { received: true }
+    }
     if (teacher) {
       if (body.action === 'create') {
         if (rooms.size >= 8) throw Error('Close an existing room first.')
@@ -460,7 +515,7 @@ export function start(ip) {
     ['/style.css', ['../style.css', 'text/css']],
   ])
   const server = serve(async (req, res) => {
-    if (req.headers.host === host && req.url === '/session') return student(req, res)
+    if (req.headers.host === host && ['/session', '/handin'].includes(req.url)) return student(req, res)
     if (req.headers.host !== host || req.method !== 'GET' || !files.has(req.url)) {
       res.writeHead(404)
       res.end()

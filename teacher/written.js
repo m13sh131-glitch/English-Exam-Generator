@@ -135,12 +135,75 @@ export function writtenPanel(root, activity, zip, save) {
     }
     download('student-task.json', payload)
   }
+  if (location.origin === 'http://127.0.0.1:8137') {
+    const storage = 'eth.inbox.' + activity.id
+    $('mixedImport').parentElement.insertAdjacentHTML(
+      'afterend',
+      '<button id="inbox">Open / refresh local inbox</button><button id="closeInbox">Delete inbox</button><p id="inboxInfo" role="status"></p><div id="incoming"></div>',
+    )
+    async function inbox(close) {
+      try {
+        let saved = JSON.parse(sessionStorage.getItem(storage) || 'null')
+        async function call(body) {
+          const response = await fetch('/live', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(6000),
+          })
+          if (!response.ok) {
+            if (response.status === 400) sessionStorage.removeItem(storage)
+            throw Error('Start the live host or reopen the inbox.')
+          }
+          return response.json()
+        }
+        if (close) {
+          if (!saved || !confirm('Delete the inbox and all unmarked files?')) return
+          await call({ ...saved, action: 'deleteFiles' })
+          sessionStorage.removeItem(storage)
+          $('inboxInfo').textContent = ''
+          $('incoming').replaceChildren()
+          return
+        }
+        if (!saved) {
+          saved = await call({
+            action: 'acceptFiles',
+            id: activity.id,
+            lengths: activity.items.map((q) => q.options.length),
+          })
+          sessionStorage.setItem(storage, JSON.stringify(saved))
+        }
+        const { responses } = await call({ ...saved, action: 'files' })
+        $('inboxInfo').textContent = saved.url + ' · ' + saved.pin + ' · 2h'
+        $('incoming').replaceChildren(
+          ...responses.map((row) => {
+            const button = document.createElement('button')
+            button.textContent = row.code
+            button.onclick = () => loadResponse(row)
+            return button
+          }),
+        )
+      } catch (error) {
+        if (root.isConnected) $('writtenStatus').textContent = error.message
+      }
+    }
+    $('inbox').onclick = () => inbox(false)
+    $('closeInbox').onclick = () => inbox(true)
+  }
   const fields = () => [...root.querySelectorAll('.scoreWritten')]
   $('mixedImport').onchange = async (ev) => {
     try {
       const f = ev.target.files[0]
       if (!f || f.size > 6000000) throw Error('Check the file size.')
-      const t = safeJSON(await f.text())
+      loadResponse(safeJSON(await f.text()))
+    } catch (error) {
+      $('writtenStatus').textContent = error.message
+    } finally {
+      ev.target.value = ''
+    }
+  }
+  function loadResponse(t) {
+    try {
       if (
         t.type !== 'response8' ||
         t.id !== activity.id ||
@@ -182,8 +245,6 @@ export function writtenPanel(root, activity, zip, save) {
       $('writtenStatus').textContent = 'Review every mark before confirming.'
     } catch (err) {
       $('writtenStatus').textContent = err.message
-    } finally {
-      ev.target.value = ''
     }
   }
   function clearSubmission() {

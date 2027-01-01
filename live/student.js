@@ -223,3 +223,23 @@ if (token) send()
 setInterval(() => {
   if (deadline && statusKey === 'Question') status('Question')
 }, 250)
+$('handin').onclick = async () => {
+  try {
+    const file = $('responseFile').files[0]
+    if (!file || file.size > 125000) throw Error()
+    const result = await fetch('/handin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'handin',
+        pin: $('pin').value.trim(),
+        response: JSON.parse(await file.text()),
+      }),
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!result.ok || !(await result.json()).received) throw Error()
+    $('sent').textContent = 'Received · تم الاستلام'
+  } catch {
+    $('sent').textContent = 'Check code, file or previous submission · تحقق من الرمز والملف والتسليم السابق'
+  }
+}

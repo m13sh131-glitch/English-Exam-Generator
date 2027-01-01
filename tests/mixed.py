@@ -32,6 +32,21 @@ with sync_playwright() as w:
     data=json.loads(response.value.path().read_bytes())
     data['credit']=[1,0]
     t.click('#markPanel summary')
+    if os.getenv('WITH_LIVE'):
+        t.click('#inbox')
+        expect(t.locator('#inboxInfo')).to_contain_text('2h')
+        pin=t.inner_text('#inboxInfo').split(' · ')[1]
+        lobby=b.new_page()
+        lobby.goto('http://127.0.0.1:8138/')
+        lobby.click('summary')
+        lobby.fill('#pin',pin)
+        lobby.set_input_files('#responseFile',dict(name='response.json',mimeType='application/json',buffer=json.dumps(data).encode()))
+        lobby.click('#handin')
+        expect(lobby.locator('#sent')).to_contain_text('Received')
+        t.click('#inbox')
+        t.click('#incoming button')
+        expect(t.locator('#mixedReview')).to_contain_text('apple <b>safe</b>')
+        t.click('#closeInbox')
     t.set_input_files('#mixedImport',dict(name='review.json',mimeType='application/json',buffer=json.dumps(data).encode()))
     expect(t.locator('#mixedReview')).to_contain_text('apple <b>safe</b>')
     expect(t.locator('.scoreWritten').last).to_have_value('1')

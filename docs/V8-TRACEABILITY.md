@@ -156,3 +156,13 @@ Checks · 44 Node tests, local FFmpeg speech, groups, assessment and live browse
 Open · Real general speech and AI inference require supplied models. Performance comparison follows final code.
 
 Next · Enable online submission of mixed response files before starting the supplemental module.
+
+### B04, B09 · Accept local written submissions through a teacher-controlled inbox
+
+On the loopback Live host open a written inbox. Students submit the saved response8 file with a separate inbox code on the student link. Teacher refreshes, reviews and confirms. Drop forged scores and reject duplicates.
+
+Checks · Seven live tests, WITH_LIVE=1 mixed.py and two-browser live.py passed.
+
+Open · Trusted group only. Limit 60 files, 125 KB each, four MB total per inbox and two hours in memory. A shared PIN does not authenticate a learner. Keep original files.
+
+Next · Build explicit phonics data and a local audio inventory. Remaining beta.4 verification and packaging follow integration.
