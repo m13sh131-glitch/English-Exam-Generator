@@ -405,3 +405,15 @@ Tests · Local Chromium 156 offline portability suite passed. Python fixtures co
 Remaining work and limitations · Earlier WebKit offline demo and native Save dialog timeouts remain under test. Controller readiness verified locally. Hosted evidence must be checked.
 
 Next step · Measure beta.2 versus beta.3 with an alternating benchmark, then check Windows, Firefox and WebKit job logs.
+
+### Measure paired beta workloads and test offline with the origin shut down
+
+Latest engineering commit `3f1f74f58fa5` · 19, 21, 25 · Compare cold and offline startup, search, generation, two exports, game opening, heap, transfer size and OMR on matching browser profiles. Stop the ephemeral origin for offline portability checks.
+
+Modified files · .github/workflows/test.yml .github/workflows/windows-desktop.yml docs/PERFORMANCE.md docs/V8-TRACEABILITY.md tests/compare.py tests/portability.py and this log.
+
+Tests · Five alternating pairs completed. Median bank filtering 48.9 to 28.7 ms. Generation 71.7 to 112.3 ms. Full-size OMR 190.6 to 249.4 ms exceeds the 120 ms budget. Chromium passed with the origin stopped.
+
+Remaining work and limitations · WebKit emulation intercepted the cached module request. Verify with the origin stopped. Benchmarks vary with host load. Open visual and other requirements remain in the matrix.
+
+Next step · Test hosted browser portability and reduce marker-search cost without changing full-resolution mark scoring. Add printable free-layout pages to the existing designer.
