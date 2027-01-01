@@ -582,3 +582,15 @@ Tests · npm run audit:bank verified 1661 corrections against the original IDs, 
 Remaining work and limitations · 75 unverified editorial candidates across grades. Zero independent educator approvals. All 4800 reviewed items remain a human-review and authorship gap. Corrections to drills do not increase that count.
 
 Next step · Solve independent assessment quotas, extend digital choices and private teacher-marked responses, then improve document rendering.
+
+### Solve simultaneous blueprint targets and exchange mixed written and choice tasks
+
+Latest engineering commit `144af5a2ca89` · B04. Bounded exact specification search, optional disjoint approved forms, illustrated and listening prompts, private written keys, two to five choices, task8 and response8 import with manual half credit.
+
+Modified files · .github/workflows/test.yml app.js docs/V8-TRACEABILITY.md shared/constraints.js shared/written.js student-sw.js student/task.js teacher/arabic.js teacher/design.js teacher/exports.js teacher/written.js tests/beta4.mjs tests/mixed.py and this log.
+
+Tests · npm test, integration, mixed, assessment, written and portability passed in Chromium. A failing five-choice import exposed a fixed four-option uniqueness check, now corrected.
+
+Remaining work and limitations · Online typed work, educator review and psychometric equivalence remain open.
+
+Next step · Attach free-position layers to ordinary exam pages and verify native text PDF.
