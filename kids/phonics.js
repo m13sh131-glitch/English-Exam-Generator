@@ -387,7 +387,7 @@ export async function openPhonics() {
           : 'لا يتصل بالحرف الذي يليه. يظهر في الوسط كما يظهر في الآخر إذا اتصل بما قبله.') +
         ' ' +
         notes[n] +
-        '</p><p>السكون يعني أن الحرف لا تتبعه حركة. نقرؤه مع ما قبله.</p>' +
+        '</p><p>السكون يعني أن الحرف لا تتبعه حركة. نقرؤه مع ما قبله.</p><button id="sukunPh">ورشة السُّكون</button>' +
         (l.extra.length
           ? '<details><summary>سكون متقدّم</summary>' +
             l.extra.map((w) => '<button data-sound="' + w.id + '">' + w.text + '</button>').join('') +
@@ -455,6 +455,10 @@ export async function openPhonics() {
       activity.textContent = 'تحدّي الاستماع · ' + w.text
       activity.onclick = () => games(w.id)
       root.querySelector('.worldPh').append(activity)
+    }
+    $('sukunPh').onclick = async () => {
+      const { sukun } = await import('./phonics-games.js')
+      if (demo.isConnected) sukun(context())
     }
     $('gamesPh').onclick = () => games()
     $('writePh').onclick = () => games(12)

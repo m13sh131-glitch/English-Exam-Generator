@@ -388,15 +388,8 @@ export function games(ctx, id) {
   if (id === 12) {
     task(
       'تتبّع النقاط من السهم. جرّب قلمك الحرّ أيضًا.',
-      '<div id="tracerPh"></div><details><summary>لوحة الكتابة الحرة</summary><label>النموذج<select id="samplePh">' +
-        [...l.shapes, core[6].text, ...closed.map((w) => w.text)]
-          .map((x, i) => '<option value="' + i + '">' + x + '</option>')
-          .join('') +
-        '</select></label><canvas width="720" height="260" id="inkPh" aria-label="لوحة الكتابة"></canvas>' +
-        btn('تراجع', 'id="undoInk"') +
-        btn('إعادة', 'id="redoInk"') +
-        btn('مسح', 'id="cleanInk"') +
-        btn('عرض', 'id="replayInk"') +
+      '<div id="tracerPh"></div><details><summary>لوحة الكتابة الحرة</summary>' +
+        inkTools([...l.shapes, core[6].text, ...closed.map((w) => w.text)]) +
         '</details>',
     )
     trace(
@@ -574,6 +567,7 @@ function freehand(canvas, $, settings) {
   let lines = [],
     redo = [],
     active,
+    pointer,
     job = 0
   function draw(limit = Infinity) {
     ctx.clearRect(0, 0, 720, 260)
@@ -589,18 +583,20 @@ function freehand(canvas, $, settings) {
       for (const pt of line) {
         if (limit-- <= 0) break
         ctx.lineTo(...pt)
+        if (line.length === 1) ctx.lineTo(pt[0] + 0.1, pt[1])
       }
       ctx.stroke()
     }
   }
   const stroke = (ev) => {
-    if (!active || active.length >= 1500) return
+    if (!active || pointer !== ev.pointerId || active.length >= 1500) return
     const b = canvas.getBoundingClientRect()
     active.push([((ev.clientX - b.left) * 720) / b.width, ((ev.clientY - b.top) * 260) / b.height])
     draw()
   }
   canvas.onpointerdown = (ev) => {
-    if (lines.length >= 100) return
+    if (active || lines.length >= 100 || ev.button !== 0) return
+    pointer = ev.pointerId
     job++
     canvas.setPointerCapture(ev.pointerId)
     active = []
@@ -609,7 +605,12 @@ function freehand(canvas, $, settings) {
     stroke(ev)
   }
   canvas.onpointermove = stroke
-  canvas.onpointerup = canvas.onpointercancel = () => (active = null)
+  canvas.onpointerup =
+    canvas.onpointercancel =
+    canvas.onlostpointercapture =
+      (ev) => {
+        if (pointer === ev.pointerId) active = null
+      }
   $('undoInk').onclick = () => {
     job++
     if (lines.length) redo.push(lines.pop())
@@ -622,6 +623,7 @@ function freehand(canvas, $, settings) {
   }
   $('samplePh').onchange = $('cleanInk').onclick = () => {
     job++
+    active = null
     lines = []
     redo = []
     draw()
@@ -642,4 +644,127 @@ function freehand(canvas, $, settings) {
     frame()
   }
   draw()
+}
+
+// Keep the preceding vowel and final consonant together in every spoken
+// example. Individual tiles are silent, including the tile carrying sukun.
+export function sukun(ctx) {
+  const { $, root, render, sound, lesson, index, track, settings } = ctx
+  const current = lessons[index]
+  const models = [
+    ...new Set([
+      current.sounds[6],
+      ...current.extra,
+      ...[1, 4, 23].map((i) => lessons[i].sounds[6]),
+      ...closed,
+    ]),
+  ]
+  render(
+    '<section class="phBox sukunLab"><h2>ورشة السُّكون</h2>' +
+      '<label>اختر مقطعًا أو كلمة<select id="closedSample">' +
+      models.map((item, i) => '<option value="' + i + '">' + e(item.text) + '</option>').join('') +
+      '</select></label><p>انطق المتحرّك أوّلًا، ثمّ قِف على السّاكن من دون إضافة حركة إليه.</p>' +
+      '<div class="phRow" id="closedSteps"></div><div class="phRow">' +
+      btn('', 'id="movingSound"') +
+      btn('', 'id="wholeSound" class="phMain"') +
+      '</div><h3>رتّب البطاقات من اليمين إلى اليسار</h3>' +
+      '<div id="closedTiles" class="phRow"></div><output id="assembledPh"></output>' +
+      '<p id="closedHint" role="status"></p>' +
+      btn('حاول مجدّدًا', 'id="resetClosed"') +
+      '<details id="writeClosed"><summary>اكتب المقطع أو الكلمة</summary>' +
+      inkTools(models.map((item) => item.text)) +
+      '</details>' +
+      btn('عُد إلى حرفي', 'id="backClosed"') +
+      '</section>',
+    'استمع إلى الفرق ثم ركّب المقطع واكتبه.',
+    undefined,
+    'closed',
+  )
+  $('backClosed').onclick = () => lesson()
+  freehand($('inkPh'), $, settings)
+  // Only one selector controls the listening model and the writing guide.
+  $('samplePh').closest('label').hidden = true
+  function chooseModel() {
+    sound.stop()
+    $('cue').textContent = ''
+    root.classList.remove('won')
+    const item = models[$('closedSample').selectedIndex]
+    const pieces = letters(item)
+    const closedIndex = pieces.findIndex((x) => x.includes('ْ'))
+    const carrier = pieces[closedIndex][0]
+    const moving = lessons.find((x) => x.letter === carrier).sounds[0]
+    const prefix = pieces.slice(0, closedIndex).join('')
+    const pair = prefix + pieces[closedIndex]
+    const rest = pieces.slice(closedIndex + 1).join('')
+    $('samplePh').selectedIndex = $('closedSample').selectedIndex
+    $('cleanInk').click()
+    $('closedSteps').innerHTML =
+      (item.pic ? art(item.pic) : '') +
+      '<div><b>' +
+      prefix +
+      '</b>المتحرّك</div><div><b>' +
+      pieces[closedIndex] +
+      '</b>السّاكن</div>' +
+      '<div><b><em>' +
+      pair +
+      '</em>' +
+      rest +
+      '</b>معًا</div>'
+    $('movingSound').textContent = 'متحرّك · ' + moving.text
+    $('movingSound').onclick = () => sound.play([moving])
+    $('wholeSound').textContent = 'استمع · ' + item.text
+    $('wholeSound').onclick = () => sound.play([item])
+    for (const id of ['wholeSound', 'closedSteps']) $(id).dataset.sound = item.id
+    $('movingSound').dataset.sound = moving.id
+    function reset() {
+      root.classList.remove('won')
+      $('assembledPh').textContent = ''
+      $('closedHint').textContent = 'ابدأ بالحرف المتحرّك.'
+      const deck = mix(pieces)
+      let pos = 0
+      if (deck.join('') === item.text) deck.reverse()
+      $('closedTiles').replaceChildren()
+      for (const piece of deck) {
+        const tile = document.createElement('button')
+        tile.textContent = piece
+        tile.onclick = () => {
+          if (tile.disabled) return
+          const correct = piece === pieces[pos]
+          if (!correct) {
+            $('closedHint').textContent =
+              pos === closedIndex ? 'ابحث عن الحرف الذي فوقه سكون.' : 'انظر إلى النموذج وحاول مرّة أخرى.'
+            track('result', item.id, false, piece)
+            sound.speak('retry')
+            return
+          }
+          tile.disabled = true
+          $('assembledPh').textContent += piece
+          pos++
+          if (pos === pieces.length) {
+            $('closedHint').textContent = 'أحسنت! اقرأ ما كتبت ثم جرّب بقلمك.'
+            track('result', item.id, true)
+            if (settings.rewards) root.classList.add('won')
+            sound.play([item])
+          } else $('closedHint').textContent = pos === closedIndex ? 'صِل المتحرّك بالساكن.' : 'أكمل الكلمة.'
+        }
+        $('closedTiles').append(tile)
+      }
+    }
+    $('resetClosed').onclick = reset
+    reset()
+  }
+  $('closedSample').onchange = chooseModel
+  chooseModel()
+}
+
+function inkTools(samples) {
+  return (
+    '<label>النموذج<select id="samplePh">' +
+    samples.map((x, i) => '<option value="' + i + '">' + e(x) + '</option>').join('') +
+    '</select></label><canvas width="720" height="260" id="inkPh" aria-label="لوحة الكتابة"></canvas>' +
+    btn('تراجع', 'id="undoInk"') +
+    btn('إعادة', 'id="redoInk"') +
+    btn('مسح', 'id="cleanInk"') +
+    btn('عرض', 'id="replayInk"')
+  )
 }

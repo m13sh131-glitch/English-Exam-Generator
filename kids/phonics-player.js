@@ -49,12 +49,20 @@ export function player(root, settings, lookup) {
     record = null
     release?.()
   }
-  function playBlob(blob, rate = 1) {
+  function playBlob(blob, rate = 1, highlights = []) {
     return new Promise((resolve) => {
       const ref = URL.createObjectURL(blob)
       const audio = (current = new Audio(ref))
       audio.volume = Number(settings.volume)
       audio.playbackRate = rate
+      audio.onplaying = () => {
+        if (current !== audio) return
+        for (const el of highlights) {
+          if (Number.isFinite(audio.duration))
+            el.style.setProperty('--stepTime', audio.duration / rate / 3 + 's')
+          el.classList.add('playing')
+        }
+      }
       let settled = false
       const timeout = setTimeout(() => end(false), 15000)
       function end(ok) {
@@ -167,10 +175,9 @@ export function player(root, settings, lookup) {
           const match = [...root.querySelectorAll('[data-sound]')].filter(
             (el) => el.dataset.sound === entry.id,
           )
-          match.forEach((el) => el.classList.add('playing'))
           root.classList.add('talking')
           status('استمع جيدًا')
-          if (!(await playBlob(blob, +settings.rate))) throw Error()
+          if (!(await playBlob(blob, +settings.rate, match))) throw Error()
           if (job !== serial) return false
           root.classList.remove('talking')
           heard(entry)

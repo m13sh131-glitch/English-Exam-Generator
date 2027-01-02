@@ -98,7 +98,7 @@ Run the Node file with `node --test tests/phonics.mjs`. Python filenames below u
 | P12 | New → Noura and guidance | phonics-art.js, phonics-player.js | Demo and offline lesson showed owl and written cues | Optional offline prompts and beak movement. No precise lip sync or human approval |
 | P13 | New → open progress map | phonics.js, phonics-teacher.js | phonics, phonics_teacher passed | Path arranged in groups. Assignments apply to the workspace |
 | P14 | 100 legacy settings → 20 additional activities | phonics-games.js | phonics_games completed, replayed and saved all 20 | Related choice games share controls. Random decks not exhaustive |
-| P15 | New → contextual sukun | phonics-data.js, phonics-games.js | Node checked six examples, games 6 and 17 passed | Additional dedicated writing and animated segmentation open |
+| P15 | New → contextual sukun | phonics-data.js, phonics-games.js | Node checked six examples, games 6 and 17 passed | Workshop includes 88 models, assembly and writing. Human review and timing checks remain |
 | P16 | Five words → eight and freehand | tracing.js, phonics-games.js | tracing, phonics_games passed replay, undo and keyboard | Contextual forms include examples, not full guided paths. Physical pen untested |
 | P17 | New → nine selectable levels | phonics.js, phonics-school.js | Browser lesson and saved settings checked | Teacher controls sequence. Adaptive pacing unvalidated |
 | P18 | Stars → optional collection and certificate | phonics.js, phonics-games.js, phonics-print.js | Game success, collection and certificate fixtures passed | Review appeal and badge variety with teachers |
@@ -142,3 +142,9 @@ Next · Connect the 14 coach phrases to offline listening, practice and feedback
 The same player handles Noura, local reference overrides, playback and recording exclusion. Narration and a short nonmusical reward effect have separate opt-in controls. A beak motion follows the speaking state and a lean indicates listening. Both respect reduced motion. The offline coach test verified captions, changing praise, replay interruption, mute and capture exclusion. The 20-game, five-state axe and teaching studio tests passed.
 
 Next · B07 changed and partially erased marks, then P15 and P16 animated sukun assembly and contextual writing.
+
+### P08, P15, P16 and P23 · Sukun workshop
+
+Every island now has a comparison, guided building with silent tiles, optional writing, undo, replay and a complete spoken syllable or word. tests/sukun.py exercised 28 launch points and 88 distinct examples, including six illustrated words, the first vowel, the closed consonant, joining, error feedback, narrow offline view and axe. The original 20 games and lessons passed. The animation divides playback into three teaching phases. It does not align individual phonemes. The writing model offers free practice without recognition or handwriting grading.
+
+Next · P22 verify both document writers on 784 combinations. Keep the complete coverage matrix and update the owner review files.

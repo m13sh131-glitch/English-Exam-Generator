@@ -939,3 +939,55 @@ body:has(#phonics) {
     transform: translateY(-3px) rotate(5deg);
   }
 }
+
+#phonics .sukunLab {
+  text-align: center;
+}
+#phonics .sukunLab .pic {
+  width: min(120px, 40vw);
+}
+#closedSteps {
+  padding: 18px 6px;
+}
+#closedSteps > div {
+  background: #f2eeff;
+  color: #31295c;
+  border-radius: 18px;
+  padding: 8px 18px;
+}
+#closedSteps b,
+#phonics #closedTiles button,
+#assembledPh {
+  display: block;
+  font:
+    700 clamp(36px, 7vw, 56px) / 1.7 PhNaskh,
+    serif;
+}
+#closedSteps em {
+  color: #943350;
+  font-style: normal;
+}
+#assembledPh {
+  min-height: 1.7em;
+  margin: 12px auto 0;
+  width: min(300px, 95%);
+  border-bottom: 3px dashed currentColor;
+}
+#closedSteps.playing > div {
+  animation: closedPart var(--stepTime, 0.2s) ease-in-out both;
+}
+#closedSteps.playing > div:nth-of-type(2) {
+  animation-delay: var(--stepTime, 0.2s);
+}
+#closedSteps.playing > div:nth-of-type(3) {
+  animation-delay: calc(2 * var(--stepTime, 0.2s));
+}
+@keyframes closedPart {
+  50% {
+    background: #ffdc78;
+    transform: translateY(-7px);
+  }
+  100% {
+    box-shadow: inset 0 -4px #7558cc;
+  }
+}

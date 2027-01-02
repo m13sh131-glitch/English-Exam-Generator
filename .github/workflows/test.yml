@@ -87,6 +87,7 @@ jobs:
           WITH_LIVE=1 python tests/mixed.py
           python tests/phonics.py
           python tests/phonics_coach.py
+          python tests/sukun.py
           python tests/phonics_games.py
           python tests/phonics_print.py
           python tests/phonics_teacher.py
