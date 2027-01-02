@@ -954,3 +954,15 @@ Tests · tests/sukun.py passed 28 worlds, 88 distinct models, two assembly tasks
 Remaining work and limitations · Teacher verification of script, audio and stroke direction remains. Highlights show sequence rather than measured phoneme boundaries. No claim of handwriting recognition.
 
 Next step · P22. Verify 28 letters by 14 sheets in two modes using docs/evidence/beta.4/print_samples.py. Run the full regression and package current Windows, PWA and evidence archives.
+
+### Create offline blind review packets and reconcile independent educator evidence
+
+Latest engineering commit `6a1b8f0ce694` · B03, B07, B20. Created a grade-specific local packet generator and a read-only decision importer with source and revision checks. Added a fresh-confirmation assertion in the offline scanner fixture after the first full regression exposed an old expectation.
+
+Modified files · .github/workflows/test.yml docs/BANK-AUDIT.md docs/EDUCATOR-REVIEW.md docs/V8-TRACEABILITY.md package.json scripts/audit-bank.mjs scripts/educator-review.mjs tests/educator.mjs tests/educator.py tests/offline.py and this log.
+
+Tests · 57 Node tests, 8,102-assignment audit, 1,735 unique review records, narrow offline interactive packet and response import passed. Corrected offline scanner, recovery and ZIP upgrade checks passed.
+
+Remaining work and limitations · One overlap between the editorial and correction queues. Zero formal approvals, 4,800 still required. Review codes cannot prove identity. Native, hosted and other local checks are in progress.
+
+Next step · Record all 784 P22 combinations, final regression and Windows evidence. Check the latest remote PR workflow before packaging.
