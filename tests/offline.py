@@ -53,7 +53,11 @@ with sync_playwright() as w:
  assert p.locator('#marks select').last.input_value()=='-2'
  p.fill('#paperCode','S1');p.check('#reviewed');p.click('#gradePaper')
  assert p.is_visible('#paperCode')
- p.locator('#marks select').last.select_option('-1');p.click('#gradePaper')
+ p.locator('#marks select').last.select_option('-1')
+ assert not p.is_checked('#reviewed'), 'Changing any row requires fresh confirmation'
+ p.click('#gradePaper')
+ assert not p.evaluate("JSON.parse(localStorage['eth.classes'])[0].rows.length")
+ p.check('#reviewed');p.click('#gradePaper')
  wait("JSON.parse(localStorage['eth.classes'])[0].rows.length===1")
  nav('Classroom')
  p.get_by_text('Activity roster').click()

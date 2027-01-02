@@ -88,6 +88,7 @@ jobs:
           python tests/phonics.py
           python tests/phonics_coach.py
           python tests/sukun.py
+          python tests/educator.py
           python tests/phonics_games.py
           python tests/phonics_print.py
           python tests/phonics_teacher.py

@@ -307,3 +307,9 @@ The original cutoffs accepted 60 ambiguous rows across the first 120 generated p
 Zero false accepts and zero rejected pages on these final generated sets. This is a controlled comparison, not a claim about real pencils or cameras. tests/multipage.py also forces a light second choice and requires a correction and renewed confirmation. Continue with the [physical validation protocol](OMR-PHYSICAL.md).
 
 Next · P15 and P16, then the full 28 by 14 by two print matrix.
+
+### B03, B07 and B20 · Independent review evidence
+
+The new [packet workflow](EDUCATOR-REVIEW.md) covers the union of 1,661 corrected assignments and 75 editorial candidates. Tests confirm the 1,735 distinct tokens, withheld keys, second-reader requirement, conflicting returns, changed tokens and optional citations. tests/educator.py exercised a local illustrated packet at 390 px and a synthetic response. No real reviews, approvals or independent counts were added. The offline OMR regression now proves that changing the selection after checking the confirmation box requires fresh confirmation.
+
+Next · Complete P22 matrix verification and reconcile native packaging and regression results with the draft head.

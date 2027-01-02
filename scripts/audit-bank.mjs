@@ -56,7 +56,7 @@ const candidates = new Set()
 const lines = [
   '# Question bank audit · beta.4',
   '',
-  'The beta.3 baseline contained 8,090 assignments. All 1,661 original flags have an ID, prior choices and key, correction, reason, explanation, source and pending decision in the [educator queue](evidence/beta.4/educator-queue.csv). Compare [original flags](evidence/beta.4/original-flags.json). Run `npm run audit:bank` for the same queue in JSON.',
+  'The beta.3 baseline contained 8,090 assignments. All 1,661 original flags have an ID, prior choices and key, correction, reason, explanation, source and pending decision in the [educator queue](evidence/beta.4/educator-queue.csv). Compare [original flags](evidence/beta.4/original-flags.json). Run `npm run audit:bank` for the same queue in JSON. The [independent educator workflow](EDUCATOR-REVIEW.md) prepares offline packets and compares returned decisions without applying approvals.',
   '',
   'Machine dispositions are 1,661 corrected, 0 replaced, 0 removed and 0 unchanged. All 1,661 still need educator review. The 1,584 duplicated grammar stems now have verb-specific contexts and explicit tense instructions. They remain templates. We standardized 54 picture choice sets for capitalization, clarified 16 length clues and revised seven prompts containing distractor words. Twelve new reading passages are original drafts.',
   '',
