@@ -60,3 +60,31 @@ test('each scene composes its own landscape and illustrated dictionary', () => {
     for (const w of l.words) assert.doesNotMatch(art(w.pic), /undefined|script|href|NaN/)
   }
 })
+
+import { connected, closedGuide } from '../kids/arabic-paths.js'
+import { forms, guides } from '../kids/tracing.js'
+test('28 contextual alphabets and 88 closed models use only legal joins and written marks', () => {
+  const expected = []
+  for (const l of lessons) {
+    const shapes = forms[l.base].split(' ')
+    assert.deepEqual(shapes, [...new Set(l.shapes)])
+    assert.equal(shapes.length, l.joins ? 4 : 2)
+    expected.push(...shapes.slice(1))
+  }
+  assert.deepEqual(Object.keys(connected).sort(), expected.sort())
+  assert.equal(expected.length, 72)
+  const examples = [...lessons.flatMap((l) => [l.sounds[6], ...l.extra]), ...closed]
+  assert.equal(examples.length, 88)
+  for (const item of examples) {
+    const model = closedGuide(item.text, guides)
+    assert.equal(model.link, closed.includes(item))
+    assert.ok(item.text.startsWith(model.pair) && model.pair.endsWith('ْ'))
+    assert.ok(model.strokes.every((p) => p.path?.startsWith('M')))
+    assert.equal(model.keys[1].startsWith('ـ'), model.link)
+    assert.equal(model.keys[1].endsWith('ـ'), model.link)
+    assert.equal(model.strokes.at(-1).x, 10)
+  }
+  assert.deepEqual(closedGuide('حَبْل', guides).keys, ['حـ', 'ـبـ'])
+  assert.deepEqual(closedGuide('أَبْ', guides).keys, ['أ', 'ب'])
+  assert.deepEqual(closedGuide('رَأْ', guides).keys, ['ر', 'أ'])
+})

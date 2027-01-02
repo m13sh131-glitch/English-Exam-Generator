@@ -40,6 +40,26 @@ with sync_playwright() as w:
                if(document.querySelector('#samplePh').selectedOptions[0].text!==option.text)throw Error('Writing model mismatch')
                const id=document.querySelector('#wholeSound').dataset.sound
                if(![l.sounds[6],...l.extra,...closed,...[1,4,23].map(k=>lessons[k].sounds[6])].some(x=>x.id===id&&x.text===option.text))throw Error('Reference mismatch')
+               if(!ids.has(id)){
+                 const root=document.querySelector('#pairGuide')
+                 const guide=s=>root.querySelector(s)
+                 const span=guide('.forms').textContent
+                 if(!span.startsWith(stages[0]+stages[1]))throw Error('Wrong pair '+span)
+                 if(span.endsWith('ـ')!==closed.some(w=>w.id===id))throw Error('Join '+span)
+                 for(const p of root.querySelectorAll('.stroke')){
+                   const r=p.getBBox(),m=p.transform.baseVal.consolidate().matrix
+                   const x=r.x+m.e,y=r.y+m.f
+                   if(p.getTotalLength()<=0||x<0||x+r.width>250||y<0||y+r.height>162)throw Error('Geometry '+span)
+                 }
+                 guide('#guidePen').click()
+                 if(guide('polyline').getAnimations().length)throw Error('Unexpected motion')
+                 for(let k=0;k<120&&!guide('.step').textContent.includes('أحسنت');k++)guide('#stepPen').click()
+                 if(!guide('.step').textContent.includes('أحسنت'))throw Error('Incomplete pair '+span)
+                 guide('#undoPen').click()
+                 guide('#redoPen').click()
+                 guide('#resetPen').click()
+                 if(!guide('#undoPen').disabled)throw Error('Reset failed')
+               }
                ids.add(id)
            }
            document.querySelector('#phBack').click()
@@ -63,6 +83,10 @@ with sync_playwright() as w:
         p.locator('#closedTiles button').filter(has_text=part).click()
     expect(p.locator('#assembledPh')).to_have_text('حَبْل')
     p.click('#writeClosed summary')
+    expect(p.locator('#pairGuide .forms')).to_have_text('حَبْـ')
+    p.focus('#stepPen')
+    p.keyboard.press('Enter')
+    assert p.locator('#pairGuide polyline').get_attribute('points')
     p.click('#inkPh')
     p.click('#undoInk')
     p.click('#redoInk')
@@ -73,5 +97,5 @@ with sync_playwright() as w:
     p.click('#backClosed')
     expect(p.locator('.cardsPh button')).to_have_count(7)
     assert not errors,errors
-    print('28 worlds, 88 distinct sukun models, joining, feedback, writing, narrow offline view and axe passed')
+    print('28 worlds, 88 distinct traced sukun models, joining, feedback, writing, narrow offline view and axe passed')
     b.close()

@@ -1,3 +1,4 @@
+import { connected, closedGuide } from './arabic-paths.js'
 // Guides use a 120 × 120 teaching grid. Each path is one ordered pen stroke.
 const bowl = 'M105 52 Q116 87 62 87 Q10 87 18 52'
 const teeth = 'M106 50 Q110 88 88 72 Q74 90 66 68 Q61 84 52 78 Q51 109 23 101 Q10 95 18 74'
@@ -107,21 +108,72 @@ export const joined = {
   تين: 'M109 45Q115 67 91 67Q82 67 82 49Q85 75 56 67Q50 66 51 51C74 104 1 112 15 63 M104 28h4 M90 28h4 M69 83h4 M56 83h4 M28 52h4',
   يد: 'M106 50Q114 73 74 72Q61 72 53 56Q82 91 18 82 M91 91h4 M76 91h4',
 }
+export function traceClosed(root, text) {
+  if (!/^[ء-يً-ْ]{4,14}$/u.test(text)) throw Error('Unknown syllable.')
+  const model = closedGuide(text, guides)
+  const intro = model.link
+    ? 'صِل الحرف الأوّل بالثاني، ثمّ مدّ الخط إلى الحرف التالي.'
+    : 'ارفع القلم بين الحرفين. لا يتصل الحرف الأول بما بعده.'
+  const heading =
+    '<p>' +
+    intro +
+    ' تتبّع الحركة ثم السّكون بعد الحروف.</p><div class="forms" dir="rtl">' +
+    model.pair +
+    (model.keys[1].endsWith('ـ') ? 'ـ' : '') +
+    '</div>'
+  const repeat = () => traceClosed(root, text)
+  drawGuide(root, model.pair, (s) => s.split('|')[1], heading, model.strokes, null, null, repeat, true)
+}
+
 export function trace(root, original, t, fail, done, char = original) {
   if (!Object.hasOwn(guides, original)) throw Error('Unknown guide.')
-  const choices = forms[original] ? [original, ...Object.keys(joined)] : [original, original.toLowerCase()]
+  const choices = forms[original]
+    ? [...forms[original].split(' '), ...Object.keys(joined)]
+    : [original, original.toLowerCase()]
   if (!choices.includes(char)) throw Error('Unknown practice form.')
-  const paths = (guides[char] || lowercase[char] || joined[char]).split(' M').map((s, i) => (i ? 'M' + s : s))
-  root.innerHTML = `<label class="repeat">${t('Practice form|نموذج التدريب')}<select id="penForm">${choices.map((c) => '<option ' + (c === char ? 'selected' : '') + '>' + c + '</option>').join('')}</select></label><div class="forms" dir="rtl">${forms[char] || char}</div><svg class="pen" viewBox="0 0 120 120" aria-label="${t('Trace|تتبّع')} ${char}" tabindex="0">
- <path d="M0 16H120M0 60H120M0 102H120" stroke="#d6d1f8" stroke-dasharray="3"/>
- ${paths.map((d) => `<path class="stroke" d="${d}" fill="none" stroke-linecap="round" stroke-width="9"/>`).join('')}
- <circle id="origin" fill="#218661" r="4"/><path id="arrow" d="M-3 -4L3 0L-3 4" stroke="#452fb7" stroke-width="2" fill="none"/>
- <polyline fill="none" stroke="#ed7443" stroke-width="4" stroke-linecap="round"/></svg>
- <div class="step" aria-live="polite"></div><button id="undoPen" disabled>${t('Undo stroke|تراجع عن الخط')}</button><button id="redoPen" disabled>${t('Redo stroke|إعادة الخط')}</button><label class="repeat">${t('Path tolerance|هامش التتبع')}<select id="tolerance"><option value="16">${t('Wide|واسع')}</option><option value="12" selected>${t('Standard|عادي')}</option><option value="7">${t('Precise|دقيق')}</option></select></label><button id="replayPen" disabled>${t('Replay last stroke|إعادة آخر خط')}</button><output id="coverage"></output><button id="guidePen">${t('Show direction|اعرض الاتجاه')}</button> <button id="stepPen">${t('Keyboard step|خطوة بلوحة المفاتيح')}</button>`
+  const paths = (guides[char] || lowercase[char] || connected[char] || joined[char])
+    .split(' M')
+    .map((s, i) => ({ path: i ? 'M' + s : s, x: 0 }))
+  const position = (c) =>
+    !connected[c]
+      ? ''
+      : c.endsWith('ـ')
+        ? c.startsWith('ـ')
+          ? t('Middle|وسط الكلمة')
+          : t('Beginning|أوّل الكلمة')
+        : t('End|آخر الكلمة')
+  const heading = `<label class="repeat">${t('Practice form|نموذج التدريب')}<select id="penForm">${choices.map((c) => '<option value="' + c + '" ' + (c === char ? 'selected' : '') + '>' + c + (position(c) ? ' · ' + position(c) : '') + '</option>').join('')}</select></label><div class="forms" dir="rtl">${forms[char] || char}</div>`
+  const repeat = () => trace(root, original, t, fail, done, char)
+  drawGuide(
+    root,
+    char,
+    t,
+    heading,
+    paths,
+    char === original ? fail : null,
+    char === original ? done : null,
+    repeat,
+    false,
+  )
   const form = root.querySelector('#penForm')
   form.onchange = () => {
     trace(root, original, t, fail, done, form.value)
     root.querySelector('#penForm').focus()
+  }
+}
+function drawGuide(root, char, t, heading, paths, fail, done, repeat, pair) {
+  const delta = pair ? 26 : 0
+  root.innerHTML =
+    heading +
+    `<svg class="pen" viewBox="0 0 ${pair ? '250 162' : '120 120'}" aria-label="${t('Trace|تتبّع')} ${char}" tabindex="0">
+ <path d="${pair ? 'M0 42H250M0 101H250M0 128H250' : 'M0 16H120M0 60H120M0 102H120'}" stroke="#d6d1f8" stroke-dasharray="3"/>
+ ${paths.map(({ path, x }) => `<path class="stroke" d="${path}" transform="translate(${x} ${delta})" fill="none" stroke-linecap="round" stroke-width="9"/>`).join('')}
+ <circle id="origin" fill="#218661" r="4"/><path id="arrow" d="M-3 -4L3 0L-3 4" stroke="#452fb7" stroke-width="2" fill="none"/>
+ <polyline fill="none" stroke="#ed7443" stroke-width="4" stroke-linecap="round"/></svg>
+ <div class="step" aria-live="polite"></div><button id="undoPen" disabled>${t('Undo stroke|تراجع عن الخط')}</button><button id="redoPen" disabled>${t('Redo stroke|إعادة الخط')}</button><label class="repeat">${t('Path tolerance|هامش التتبع')}<select id="tolerance"><option value="16">${t('Wide|واسع')}</option><option value="12" selected>${t('Standard|عادي')}</option><option value="7">${t('Precise|دقيق')}</option></select></label><button id="replayPen" disabled>${t('Replay last stroke|إعادة آخر خط')}</button><output id="coverage"></output><button id="guidePen">${t('Show direction|اعرض الاتجاه')}</button> <button id="stepPen">${t('Keyboard step|خطوة بلوحة المفاتيح')}</button> <button id="resetPen">${t('Start again|أعد المحاولة')}</button>`
+  root.querySelector('#resetPen').onclick = () => {
+    repeat()
+    root.querySelector('#stepPen').focus()
   }
   const undo = root.querySelector('#undoPen'),
     redo = root.querySelector('#redoPen')
@@ -147,7 +199,10 @@ export function trace(root, original, t, fail, done, char = original) {
     points = [],
     path,
     length
-  const at = (n) => path.getPointAtLength(Math.min(n, length))
+  const at = (n) => {
+    const pt = path.getPointAtLength(Math.min(n, length))
+    return { x: pt.x + paths[index].x, y: pt.y + delta }
+  }
   function start() {
     active = false
     points = []
@@ -162,14 +217,18 @@ export function trace(root, original, t, fail, done, char = original) {
     svg.querySelector('circle').style.visibility = svg.querySelector('#arrow').style.visibility =
       index === paths.length ? 'hidden' : 'visible'
     if (index === paths.length) {
-      if (char !== original) {
+      if (!done) {
+        if (pair) {
+          root.querySelector('.step').textContent = 'أحسنت! جرّب الآن الكتابة بيدك.'
+          return
+        }
         root.querySelector('.step').textContent = t(
           'Practice complete. Return to the original form to finish the round.|اكتمل التدريب. ارجع إلى النموذج الأصلي لإكمال الجولة.',
         )
         return
       }
       root.querySelectorAll('button').forEach((b) => (b.disabled = true))
-      form.disabled = true
+      root.querySelector('#penForm').disabled = true
       done()
       return
     }
@@ -246,7 +305,7 @@ export function trace(root, original, t, fail, done, char = original) {
     ) {
       report()
       active = false
-      if (char === original) fail()
+      fail?.()
       start()
       return
     }
@@ -274,7 +333,7 @@ export function trace(root, original, t, fail, done, char = original) {
     if (!active) return
     report()
     if (length < 8 || cursor >= length * 0.88) index++
-    else if (char === original) fail()
+    else fail?.()
     start()
   }
   root.querySelector('#guidePen').onclick = () => {

@@ -99,7 +99,7 @@ Run the Node file with `node --test tests/phonics.mjs`. Python filenames below u
 | P13 | New → open progress map | phonics.js, phonics-teacher.js | phonics, phonics_teacher passed | Path arranged in groups. Assignments apply to the workspace |
 | P14 | 100 legacy settings → 20 additional activities | phonics-games.js | phonics_games completed, replayed and saved all 20 | Related choice games share controls. Random decks not exhaustive |
 | P15 | New → contextual sukun | phonics-data.js, phonics-games.js | Node checked six examples, games 6 and 17 passed | Workshop includes 88 models, assembly and writing. Human review and timing checks remain |
-| P16 | Five words → eight and freehand | tracing.js, phonics-games.js | tracing, phonics_games passed replay, undo and keyboard | Contextual forms include examples, not full guided paths. Physical pen untested |
+| P16 | Isolated guides → 72 additional forms, eight words and 88 sukun guides | tracing.js, phonics-games.js | tracing, phonics_games passed replay, undo and keyboard | Guide geometry requires educator review. Physical pen untested |
 | P17 | New → nine selectable levels | phonics.js, phonics-school.js | Browser lesson and saved settings checked | Teacher controls sequence. Adaptive pacing unvalidated |
 | P18 | Stars → optional collection and certificate | phonics.js, phonics-games.js, phonics-print.js | Game success, collection and certificate fixtures passed | Review appeal and badge variety with teachers |
 | P19 | Generic planner → configurable phonics plans | phonics-school.js, phonics-teacher.js | phonics_teacher passed 40 plans and duplicate protection | Local class and planner integration. No automatic remote assignment |
@@ -168,3 +168,9 @@ The previous packaged run reached the final reward but reloaded with 19 games re
 Run `npm run package` then `python docs/evidence/beta.4/offline_games.py`. The [packaged run](evidence/beta.4/offline-games.txt) completed and restarted all twenty activities on every letter in a single offline profile. Each durable read and the final reload retained all 560 entries. Fixed ordering checks solvable routes. Random permutations, human input and physical power loss remain separate. A browser can ignore the unload warning.
 
 Next · B02 prompt recovery, then P16 contextual stroke paths.
+
+### P15, P16, P23, P26 · Position and joining
+
+kids/arabic-paths.js and kids/tracing.js add 72 guides beyond the isolated alphabet. tests/tracing.py exercised all 22 dual joiners and six right joiners, plus eight word paths, undo, redo and credit boundaries. tests/sukun.py checked the marked first two letters of 88 examples through their workshop selectors, including the six words where the second letter continues to the third. The 360 px view passed reduced-motion, keyboard, freehand and sampled axe checks. Four Node phonics tests passed. See the [workshop capture](screens/phonics-joining.png).
+
+These are authored practice paths. A qualified handwriting teacher needs to inspect direction, proportions, pen lifts and mark placement. There is no handwriting recognition. Next · P26. Exercise randomized decks and verify that an interrupted listening round cannot credit the next one.

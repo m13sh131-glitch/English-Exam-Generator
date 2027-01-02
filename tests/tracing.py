@@ -28,6 +28,11 @@ with sync_playwright() as pw:
         if(!$('.step').textContent.includes('complete'))throw Error('Redo failed')
       }
       for(const key in lowercase) draw(key.toUpperCase(),key)
+      const {connected}=await import('./kids/arabic-paths.js')
+      for(const key of Object.keys(connected)){
+        draw(key.replaceAll('ـ',''),key)
+        if($('#penForm').value!==key)throw Error('Unexpected form '+key)
+      }
       for(const key in joined)draw('ب',key)
       if(awarded)throw Error('Alternate practice must not complete assigned item')
       $('#penForm').value='ب'
@@ -36,5 +41,5 @@ with sync_playwright() as pw:
       return [Object.keys(lowercase).length,Object.keys(joined).length,awarded]
     }""")
     assert result==[26,8,1],result
-    print('26 lowercase, 8 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed')
+    print('26 lowercase, 72 positional forms, 8 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed')
     b.close()

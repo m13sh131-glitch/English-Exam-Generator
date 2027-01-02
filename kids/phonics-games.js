@@ -1,6 +1,6 @@
 import { lessons, closed, labels } from './phonics-data.js'
 import { art, owl, scene } from './phonics-art.js'
-import { trace } from './tracing.js'
+import { trace, traceClosed } from './tracing.js'
 import { escape as e } from '../engine.js'
 
 export const titles = [
@@ -672,6 +672,7 @@ export function sukun(ctx) {
       '<p id="closedHint" role="status"></p>' +
       btn('حاول مجدّدًا', 'id="resetClosed"') +
       '<details id="writeClosed"><summary>اكتب المقطع أو الكلمة</summary>' +
+      '<div id="pairGuide"></div><h3>جرّب الكتابة الحرّة</h3>' +
       inkTools(models.map((item) => item.text)) +
       '</details>' +
       btn('عُد إلى حرفي', 'id="backClosed"') +
@@ -689,6 +690,7 @@ export function sukun(ctx) {
     $('cue').textContent = ''
     root.classList.remove('won')
     const item = models[$('closedSample').selectedIndex]
+    traceClosed($('pairGuide'), item.text)
     const pieces = letters(item)
     const closedIndex = pieces.findIndex((x) => x.includes('ْ'))
     const carrier = pieces[closedIndex][0]

@@ -4,7 +4,7 @@ Use [draft #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2)
 
 ## Next engineering change
 
-P16 · Extend the existing tracing controls with contextual joining paths and the first two letters of the selected sukun model. Confirm isolated and connected cases, RTL, keyboard, reduced motion, freehand preservation and separate practice credit.
+P26 · Exercise randomized activities, especially rapid replay and changes during comparison audio. B03 · Add an independent semantic audit of the corrected material, starting with answer cues across parallel items. Keep formal approvals separate.
 
 ## Independent engineering backlog
 
@@ -13,7 +13,7 @@ P16 · Extend the existing tracing controls with contextual joining paths and th
 3. **B05–B08** · Move remaining direct visual shortcuts onto the native layout path. Compare reading order and vector tables on mixed 100-item exams. Extend object placement with text reflow around drawings. Improve multi-column tables, source-page linkage, OCR cancellation and limits. Expand beyond the two simulated residue sets and add opt-in protected batch recovery beyond the current tab.
 4. **B09–B12, B14, B19** · Add bounded restart fault injection, roster reconciliation and new parallel exercises. Extend branching and difficulty in existing activities. Separate camera, file, network and speech UI from the remaining engine interfaces. Verify approved optional speech and AI models only if installed. Keep all manual routes.
 5. **B13, B15, P23** · Review the [control inventory](evidence/beta.4/teacher-controls.json), following the Search questions placeholder fix. Include dynamic dialogs, empty states, errors, reports, help, accessible names and native menus across both languages. Preserve educational text. Expand axe beyond the sampled states and check focus after failures.
-6. **P03–P18** · Extend scene-specific animal and object motion, Noura's gestures, animated phoneme construction and contextual writing guides. Differentiate assisted and independent practice. Add random-deck and all-letter replay coverage, sukun transfer to unfamiliar words and per-student lesson progression. Keep free choice and optional rewards.
+6. **P03–P18** · Extend scene-specific animal and object motion, Noura's gestures, animated phoneme construction and full-word writing beyond the new two-letter models. Differentiate assisted and independent practice. Extend fixed-deck all-letter coverage to randomized decks, sukun transfer to unfamiliar words and per-student lesson progression. Keep free choice and optional rewards.
 7. **P19–P26** · Extend the card studio with multi-step lesson authoring and conflict-aware pack merges. Check the new private backups under physical disk pressure. Inspect the 784 print combinations in native Word and compare longer sessions on physical devices.
 8. **B17, B18, B20–B24, P27–P30** · Profile initial load, first game, generation, print encoding and large restores. Maintain regression history, refresh checksums after any build change, and preserve the two matrices and continuation record. Keep PR #2 in review. No new platform development or deployment.
 
