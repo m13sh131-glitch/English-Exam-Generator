@@ -10,7 +10,10 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as temp:
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.context.set_offline(True)
-    p.set_content(Path('artifacts/reviews/grade-1-part-1.html').read_text())
+    # Packet order changes as new reading assignments enter review.
+    illustrated = next(f for f in sorted(Path('artifacts/reviews').glob('grade-1-part-*.html'))
+                       if '<img ' in f.read_text())
+    p.set_content(illustrated.read_text())
     assert p.evaluate("document.images.length>0 && [...document.images].every(x=>x.complete&&x.naturalWidth)")
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     p.fill('#reviewer','FIXTURE_1')

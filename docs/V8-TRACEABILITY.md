@@ -345,3 +345,11 @@ The [extension audit](evidence/beta.4/spelling-review.csv) records 648 assignmen
 Checks · npm run audit:bank returned 8,102 valid and zero warnings under the current checks. npm test passed 59/59, including the original ledger, key preservation, privacy and exact token coverage. npm run integration, npm run package and the educator and assessment browser suites passed.
 
 Next · Complete integrated Windows, web and regression checks. Then audit the arithmetic reading drills for answer leakage and grade fit. Preserve distinct educator review decisions for each assignment.
+
+### B03, B04 and B20 · Reading evidence and balanced choices
+
+[All 1,920 legacy quantity drills](evidence/beta.4/reading-review.csv) previously echoed the only number in the prompt. It was always the smallest choice. shared/reading.js now gives each grade its own reading context with four relevant facts. Each evidence position and numeric rank is correct 40 times per grade. IDs and numeric keys are unchanged. Twelve practice formats cannot establish an independent count. No additional educator approvals are claimed.
+
+Tests initially found 80 grade 12 prompts exceeding the package limit and an illustration fixture that assumed packet 1. Shortened the grade 12 introduction, located the actual illustrated packet and added the full package validator to scripts/audit-bank.mjs. npm test passed 60/60. npm run audit:bank checked 8,102 items with zero current warnings. Integration, package and the offline educator browser passed with 4,295 records across 149 packets.
+
+Next · Verify the same build in both Windows toolchains and the packaged web archive. Separate generated material from qualified independent reviews. Then add a bounded history for roster edits with a two-tab conflict fixture.

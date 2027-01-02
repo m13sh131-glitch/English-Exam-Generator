@@ -106,3 +106,45 @@ test('spelling targets have a meaningful blank and the key and explanation remai
   assert.match(flags(old.get(ability.id)).join(), /appears/)
   assert.match(ability.question, /understand unfamiliar words/)
 })
+
+test('legacy reading practice preserves every key while balancing evidence positions and numeric ranks per grade', () => {
+  const source = 'Legacy template practice'
+  const prior = new Map(baseline.map((q) => [q.id, q]))
+  const all = bank.filter((q) => q.category === 'Reading' && q.source === source)
+  assert.equal(all.length, 1920)
+  for (let grade = 1; grade <= 12; grade++) {
+    const places = [0, 0, 0, 0],
+      ranks = [0, 0, 0, 0]
+    for (const q of all.filter((q) => q.grade === grade)) {
+      const old = prior.get(q.id)
+      assert.match(validationReport([old]).byItem[0].flags.join(), /Only one number/)
+      assert.equal(q.correct, old.correct)
+      assert.deepEqual(validationReport([q]).byItem[0].flags, [], q.id)
+      assert.ok(q.question.length <= 400, q.id)
+      const cited = [...q.question.matchAll(/\((\d+)\)/g)].map((m) => m[1])
+      assert.equal(cited.length, 4)
+      assert.deepEqual(new Set(cited), new Set(q.options))
+      assert.equal(new Set(cited).size, 4)
+      places[cited.indexOf(q.correct)]++
+      ranks[cited.filter((x) => Number(x) < Number(q.correct)).length]++
+      const evidence = q.explanation.match(/“([^”]+)”/)[1]
+      assert.ok(q.question.includes(evidence + ' (' + q.correct + ')'))
+      const task = makeTask({ items: [q] }).questions[0]
+      assert.ok(!('correct' in task) && !('explanation' in task))
+    }
+    assert.deepEqual(places, [40, 40, 40, 40])
+    assert.deepEqual(ranks, [40, 40, 40, 40])
+  }
+  // Independent lookup for a single prompt in each band, without consulting its explanation.
+  for (const [grade, question, source] of [
+    [1, 'How many pens?', 'pens'],
+    [4, 'shelf for poems?', 'poetry'],
+    [8, 'leave the competition?', 'withdraw'],
+    [11, 'how sites were selected?', 'the sampling protocol'],
+    [12, 'initial recruitment effort?', 'schools invited'],
+  ]) {
+    const matches = all.filter((q) => q.grade === grade && q.question.endsWith(question))
+    assert.equal(matches.length, 40)
+    for (const q of matches) assert.ok(q.question.includes(source + ' (' + q.correct + ')'))
+  }
+})

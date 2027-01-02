@@ -22,7 +22,8 @@ for (const q of [...bank].sort((a, b) => a.grade - b.grade)) {
   const sig = signature(q)
   const candidate = !q.image && !/template/i.test(q.source) && !seen.has(sig)
   if (candidate) seen.add(sig)
-  if (!candidate && !flags.has(q.id) && q.category !== 'Spelling') continue
+  const reading = q.category === 'Reading' && q.source === 'Legacy template practice'
+  if (!candidate && !flags.has(q.id) && q.category !== 'Spelling' && !reading) continue
   const picture = q.image ? imageURL(q.image) : ''
   const skill = classify(q).skill
   const token = hash([q, picture, skill])
@@ -117,6 +118,7 @@ export function reconcile(files) {
       candidate,
       corrected: flags.has(q.id),
       spelling: q.category === 'Spelling',
+      readingDrill: q.category === 'Reading' && q.source === 'Legacy template practice',
       proposedKey: q.correct,
       source: q.source,
       outcome,
@@ -205,7 +207,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     }
     console.log(byToken.size, 'blind items prepared in artifacts/reviews')
   } else {
-    if (args.length > 250) throw Error('Use at most 250 files per run.')
+    if (args.length > 400) throw Error('Use at most 400 files per run.')
     let size = 0
     const files = args.map((path) => {
       size += statSync(path).size

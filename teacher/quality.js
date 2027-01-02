@@ -161,6 +161,11 @@ export function validationReport(items) {
         .filter((note) => note.startsWith('Q' + (index + 1) + ' · '))
         .map((note) => note.split(' · ').slice(1).join(' · '))
       const stem = tokens(q.question)
+      if (q.category === 'Reading' && /^\d+$/.test(q.correct) && !q.image) {
+        const numbers = q.question.match(/\b\d+\b/g) || []
+        if (numbers.length === 1 && numbers[0] === q.correct)
+          flags.push('Only one number is supplied and it gives away the key. Check the reading skill.')
+      }
       if (q.category === 'Spelling' && typeof q.correct === 'string') {
         if (stem.has(normalize(q.correct))) flags.push('The spelling target appears in the prompt.')
         if (!q.image && /^choose the correctly spelled word[.!?]?$/i.test(q.question.trim()))

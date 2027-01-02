@@ -1,3 +1,4 @@
+import { readingDrill } from './reading.js'
 import { spellingItem } from './spelling.js'
 // Stable IDs preserve imports. Contextualized drills remain template practice.
 const verbs = {
@@ -16,6 +17,7 @@ const verbs = {
 }
 const cap = (s) => s[0].toUpperCase() + s.slice(1)
 export function revise(q) {
+  if (q.category === 'Reading' && q.source === 'Legacy template practice') return readingDrill(q)
   if (q.category === 'Spelling') return spellingItem(q)
   const match = /^(I|You|He|She|We|They)( will)? ___ (every day|tomorrow|yesterday)\.$/.exec(q.question)
   if (match && q.source === 'Legacy template practice') {

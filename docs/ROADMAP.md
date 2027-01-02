@@ -4,7 +4,7 @@ Use [draft #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2)
 
 ## Next engineering change
 
-B03 · Inspect the legacy reading drills where a quantity in the prompt is repeated in the key. Distinguish copying from inference and multi-step comprehension. Add grade-specific evidence and private explanations. Reuse the blind packets. Never count a variant as an independent approval.
+B02, B10 · Exercise an unsaved roster edit with two tabs in tests/groups.py. Add scoped undo, redo and draft recovery to the roster editor without changing gradebook marks or including private data in student files. Keep P16 teacher validation and P21 teaching pack conflict handling separate.
 
 ## Independent engineering backlog
 

@@ -6,6 +6,8 @@ Machine dispositions are 1,661 corrected, 0 replaced, 0 removed and 0 unchanged.
 
 A separate [spelling review](evidence/beta.4/spelling-review.csv) covers 648 assignments across grades 3–12. The additional checks detected 640 context-free prompts and a question that gave away “ability”. The other seven were revised for consistency. Each of 72 spelling targets now has a sentence, specific distractors and an explanation. The 640 legacy rows reuse 64 targets and remain drills. The eight editorial items are already included in the candidate count. No prior approval carries over to a revised question.
 
+The [reading audit](evidence/beta.4/reading-review.csv) identified 1,920 single-number drills. The only number in each original prompt was the key and was always the lowest choice. Each grade now uses a distinct setting with four relevant facts. In each grade all four ranks and all four evidence positions supply exactly 40 answers each. Among the 160 drills per grade, early readers locate details and advanced readers link a paraphrase to a source. These twelve formats do not supply 1,920 independent passages. The original IDs and numeric keys remain stable. Check difficulty and inference with educators.
+
 | Grade | Assignments | Flags corrected | Unreviewed editorial candidates | Verified independent | Gap to 400 | Remaining machine flags |
 |---|---|---|---|---|---|---|
 | KG | 44 | 0 | 0 | 0 | — | 0 |

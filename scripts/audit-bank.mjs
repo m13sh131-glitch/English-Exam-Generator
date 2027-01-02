@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { bank, baseline } from '../shared/content.js'
+import { review } from '../shared/packages.js'
 import { validate, signature } from '../engine.js'
 import { validationReport } from '../teacher/quality.js'
 import { classify } from '../shared/assessment.js'
@@ -53,9 +54,8 @@ writeFileSync(
   [cols.join(','), ...queue.map((r) => cols.map((k) => cell(r[k])).join(','))].join('\n') + '\n',
 )
 // Keep this extension separate from the immutable 1,661-assignment ledger.
-const spelling = bank
-  .filter((q) => q.category === 'Spelling')
-  .map((q) => {
+function auditExtension(name, select, count, warningCount) {
+  const rows = bank.filter(select).map((q) => {
     const original = old.get(q.id)
     assert.equal(q.correct, original.correct)
     const warnings = validationReport([original]).byItem[0].flags
@@ -70,15 +70,21 @@ const spelling = bank
       approval: 'Requires educator review',
     }
   })
-const spellingColumns = Object.keys(spelling[0])
-writeFileSync(
-  dir + 'spelling-review.csv',
-  [spellingColumns.join(','), ...spelling.map((r) => spellingColumns.map((k) => cell(r[k])).join(','))].join(
-    '\n',
-  ) + '\n',
+  const columns = Object.keys(rows[0])
+  writeFileSync(
+    dir + name + '-review.csv',
+    [columns.join(','), ...rows.map((r) => columns.map((k) => cell(r[k])).join(','))].join('\n') + '\n',
+  )
+  assert.equal(rows.length, count)
+  assert.equal(rows.filter((r) => r.warnings.length).length, warningCount)
+}
+auditExtension('spelling', (q) => q.category === 'Spelling', 648, 641)
+auditExtension(
+  'reading',
+  (q) => q.category === 'Reading' && q.source === 'Legacy template practice',
+  1920,
+  1920,
 )
-assert.equal(spelling.length, 648)
-assert.equal(spelling.filter((r) => r.warnings.length).length, 641)
 const candidates = new Set()
 const lines = [
   '# Question bank audit · beta.4',
@@ -88,6 +94,8 @@ const lines = [
   'Machine dispositions are 1,661 corrected, 0 replaced, 0 removed and 0 unchanged. All 1,661 still need educator review. The 1,584 duplicated grammar stems now have verb-specific contexts and explicit tense instructions. They remain templates. We standardized 54 picture choice sets for capitalization, clarified 16 length clues and revised seven prompts containing distractor words. Twelve new reading passages are original drafts.',
   '',
   'A separate [spelling review](evidence/beta.4/spelling-review.csv) covers 648 assignments across grades 3–12. The additional checks detected 640 context-free prompts and a question that gave away “ability”. The other seven were revised for consistency. Each of 72 spelling targets now has a sentence, specific distractors and an explanation. The 640 legacy rows reuse 64 targets and remain drills. The eight editorial items are already included in the candidate count. No prior approval carries over to a revised question.',
+  '',
+  'The [reading audit](evidence/beta.4/reading-review.csv) identified 1,920 single-number drills. The only number in each original prompt was the key and was always the lowest choice. Each grade now uses a distinct setting with four relevant facts. In each grade all four ranks and all four evidence positions supply exactly 40 answers each. Among the 160 drills per grade, early readers locate details and advanced readers link a paraphrase to a source. These twelve formats do not supply 1,920 independent passages. The original IDs and numeric keys remain stable. Check difficulty and inference with educators.',
   '',
   '| Grade | Assignments | Flags corrected | Unreviewed editorial candidates | Verified independent | Gap to 400 | Remaining machine flags |',
   '|---|---|---|---|---|---|---|',
@@ -99,6 +107,7 @@ for (let grade = 0; grade <= 12; grade++) {
   let independent = 0
   for (const q of rows) {
     assert.ok(validate(q), q.id)
+    review([q])
     const key = signature(q)
     assert.ok(!seen.has(key), q.id)
     seen.add(key)
