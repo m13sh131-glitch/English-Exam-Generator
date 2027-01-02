@@ -1002,3 +1002,15 @@ Tests · Packaged Chrome offline 28 × 20 fixed-deck wins and replays survived r
 Remaining work and limitations · Forced process termination can interrupt pending work. Other decks and physical devices remain open.
 
 Next step · B02. Start the overlapping prompt draft case in tests/written.py. Then P16 joined sukun guidance.
+
+### Recover private written drafts by activity and protect against stale saves
+
+Latest engineering commit `ee496671e8a9` · B02 and B04. Added explicit recovery and discard, a previous revision, 30-edit undo and redo, private conflict export, quota handling and a choice fingerprint. Existing gradebooks and exported workspaces remain separate.
+
+Modified files · app.js docs/PRIVACY.md docs/ROADMAP.md docs/V8-TRACEABILITY.md shared/vault.js student-sw.js teacher/prompt-drafts.js teacher/written.js tests/written.py and this log.
+
+Tests · 21 targeted Node tests, package, written, writers, mixed, reconcile and recovery passed. Offline conflict, partial fields, quota fault, transaction abort and retry passed.
+
+Remaining work and limitations · Downloaded drafts need manual re-entry. A crash between gradebook save and cleanup may retain a draft. Other editor history and physical disk pressure are open.
+
+Next step · P16. Extend the geometric tracer with joining forms and the first two marked letters of the selected sukun model. Check all 88 cases and retain isolated practice.
