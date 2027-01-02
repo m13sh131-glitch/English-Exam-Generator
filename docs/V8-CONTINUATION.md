@@ -906,3 +906,15 @@ Tests · npm run e2e forced a lock delay, loaded 1,166 pictures and passed image
 Remaining work and limitations · Real power loss and uncooperative clients remain outside the lock. Check the new hosted PR run.
 
 Next step · P06 and P12. Validate all compact MSA voice outputs, link hashes to targets and wire the new Noura cues without relying on browser voices.
+
+### Generate a local MSA bank and record individual pronunciation review targets
+
+Latest engineering commit `aaef3ba2a8ea` · P06, P12, P26, P27. Replaced all 418 references and produced 14 Noura prompts via checked local Nabra inputs. Preserved teacher recordings, added manifests with digests, license analysis and decoded signal measurements.
+
+Modified files · .github/workflows/voice-check.yml assets/phonics-audio.js docs/ARABIC-AUDIO-LICENSES.md docs/ARABIC-AUDIO-QUALITY-REPORT.md docs/ARABIC-PHONICS-AUDIO-AUDIT.md docs/ARABIC-PHONICS-GUIDE.md docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/LICENSES.md docs/evidence/beta.5/audio-manifest.json docs/evidence/beta.5/audio-signal.json scripts/phonics-audio.py scripts/voice-inputs.py student-sw.js tests/phonics.mjs tests/phonics.py and this log.
+
+Tests · 54 Node checks, phonics.py and phonics_teacher.py passed. All 432 files decoded, no old encoded clips reused. All 84 active span differences were positive, 125–251 ms.
+
+Remaining work and limitations · Zero qualified approvals. Seventy references have approximate emphasis. Voice timbre, Saudi suitability, pauses and every target require listener review. No automatic downloads or paid service.
+
+Next step · Integrate the fourteen prompts with the cancellable player in kids/phonics-player.js. Test offline narration, replay, stop, temporary capture and movement settings.
