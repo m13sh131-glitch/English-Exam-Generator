@@ -990,3 +990,15 @@ Tests · 57/57 Node and integration, local regression with two fixture correctio
 Remaining work and limitations · See ROADMAP.md. Zero independent curriculum or voice approvals. Physical devices, real classrooms, Word, accessibility, real local AI and general speech models, complete editor recovery and remaining fidelity work are open. The hosted installer is temporary and differs from the cross-build.
 
 Next step · B02. Add a two-tab test for unsaved per-activity prompts in tests/written.py and store recoverable revisions separately from marks in teacher/written.js. P16 follows with joined sukun stroke guidance. Keep draft PR #2 under review.
+
+### Wait for phonics progress before exit and verify all 560 offline games
+
+Latest engineering commit `8f547a3e3ee2` · B02, B20, P25 and P26. Recovered f308da8728e6. Surfaced pending saves, protected dialog exit and preserved teacher save errors.
+
+Modified files · docs/ARABIC-PHONICS-TRACEABILITY.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/offline-games.txt docs/evidence/beta.4/offline_games.py kids/phonics.css kids/phonics.js student-sw.js tests/phonics_games.py and this log.
+
+Tests · Packaged Chrome offline 28 × 20 fixed-deck wins and replays survived reload. Held lock delayed exit until commit. Teacher, backup and five-state axe fixtures passed.
+
+Remaining work and limitations · Forced process termination can interrupt pending work. Other decks and physical devices remain open.
+
+Next step · B02. Start the overlapping prompt draft case in tests/written.py. Then P16 joined sukun guidance.
