@@ -314,21 +314,27 @@ function studio() {
       toast(err.message)
     }
   }
-  $('save').onclick = async () => {
+  $('save').onclick = async ({ currentTarget }) => {
     if (!items.length) return toast('Generate an exam first.')
     try {
       review(items)
     } catch (err) {
       return toast(err.message)
     }
+    currentTarget.disabled = true
     try {
       await exams.replace([
         { items: structuredClone(items), meta: structuredClone(meta), date: new Date().toISOString() },
         ...exams.items,
       ])
+      // The teacher can open the library while this save waits for the
+      // workspace lock. Refresh only that view after the durable commit.
+      if (view === 'Saved Exams') savedView()
       toast('Exam saved on this device.')
     } catch (err) {
       toast(err.message)
+    } finally {
+      currentTarget.disabled = false
     }
   }
   const action = (id, fn) =>
@@ -669,7 +675,7 @@ document.addEventListener('click', async (ev) => {
   if (d.delete !== undefined) {
     try {
       await exams.replace(exams.items.filter((_, i) => i !== Number(d.delete)))
-      savedView()
+      if (view === 'Saved Exams') savedView()
     } catch (err) {
       toast(err.message)
     }

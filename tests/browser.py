@@ -105,10 +105,19 @@ with sync_playwright() as pw:
     p.fill('#size','105')
     p.click('#applyPic')
     assert p.locator('.exam-paper img').first.get_attribute('src').startswith('data:image/jpeg;')
+    # A pending save must refresh a library opened before the commit.
+    p.evaluate('''()=>new Promise(ready=>navigator.locks.request('eth.restore',()=>{
+        ready()
+        return new Promise(release=>window.finishBackup=release)
+    }))''')
     p.click('#save')
-    nav('Saved Exams');p.click('[data-open="0"]')
+    assert p.is_disabled('#save')
+    nav('Saved Exams')
+    assert not p.locator('[data-open="0"]').count()
+    p.evaluate('window.finishBackup()')
+    p.click('[data-open="0"]')
     assert p.locator('.exam-paper img').first.get_attribute('alt')=='School icon <safe>'
-    assert p.evaluate("[...document.querySelectorAll('.exam-paper img')].every(x=>x.complete&&x.naturalWidth)")
+    wait_for("[...document.querySelectorAll('.exam-paper img')].every(x=>x.complete&&x.naturalWidth)")
     data=json.loads(p.evaluate("localStorage.getItem('eth5')"))[0]['items']
     for sel in ['#print','#key','#docx','#docKey']:
         path=download(sel)

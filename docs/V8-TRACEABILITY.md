@@ -289,3 +289,9 @@ Next · Add a version-compatible private Arabic Phonics World record to both arc
 Current phonics records participate in the same IDB transaction and revision checks as the five original tools. Both versions of both archive formats passed tests/phonics_backup.py. The older 12,643,084-byte segmented test and recovery checks still pass.
 
 Next · Resolve the save and immediate navigation race in tests/browser.py exposed by hosted run 53236105455. Defer rendering a stale Saved Exams list or refresh on commit, even with a queued workspace lock.
+
+### B02, B20 · Saving during navigation
+
+tests/browser.py now holds the workspace lock while opening Saved Exams and verifies the saved illustration and alternative text after release. The view refreshes on commit. A later deletion cannot replace another open tool. Local Chromium completed 100 activities, exports, offline routes, RTL and accessibility checks.
+
+Next · P06 and P12. Keep the phonics backup fixtures and the queued navigation test in the full regression run.
