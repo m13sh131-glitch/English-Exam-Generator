@@ -870,3 +870,15 @@ Tests · Read both workflow pins, parsed YAML and Python, confirmed clean saved 
 Remaining work and limitations · No suitable audio approved. Saudi Miro V2 has a restrictive noncommercial license. Microsoft cloud redistribution terms and free access unconfirmed.
 
 Next step · Inspect compact MSA metadata and test generated speech and phonetic contrasts before choosing replacements.
+
+### Reconcile older gradebook edits after verifying a private recovery copy
+
+Latest engineering commit `b4f32f3b4c6e` · B02, B13, B20 and P22. Resume the two beta.4 matrices from 0936de5. Only the validated gradebook fingerprint is acknowledged. Added bilingual review and search placeholder switching. Allowed 30 seconds for hosted document downloads after timeout 53201113413.
+
+Modified files · .github/workflows/test.yml docs/ROADMAP.md docs/V8-TRACEABILITY.md shared/vault.js student-sw.js teacher/arabic.js teacher/workspace.js tests/phonics_print.py tests/reconcile.py and this log.
+
+Tests · Passed tests/reconcile.py (wrong file, cancellation, quota, two revision races, RTL, restart and retry), writers, restore_guard, divergent.py, integration and 14 PDF/DOCX pairs.
+
+Remaining work and limitations · Hashes cannot recover missing rows. Invalid or missing grades require a trusted backup. Native print review, physical storage failure and both matrices remain open.
+
+Next step · P25 and B02. Preserve omitted phonics records on older JSON and segmented restores. Add private backup disclosure and test both formats.
