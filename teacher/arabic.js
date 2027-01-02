@@ -443,6 +443,9 @@ Sheet ID unreadable or wrong activity. Check the printout or reset corners.|تع
 Check|تحقق
 Blank|فارغ
 I checked the activity code and all answers.|تحققت من رمز النشاط وجميع الإجابات.
+Inspect bubble shading|عرض تظليل الدوائر
+Each percentage below estimates ink coverage. Check the paper for erasures and corrections.|تقدّر كل نسبة مقدار التظليل داخل الدائرة. راجع آثار المحو والتصحيحات على الورقة.
+Go to first unchecked row|انتقل إلى أول صف يحتاج إلى مراجعة
 Review all rows and confirm first.|راجع جميع الصفوف وأكّد ذلك أولًا.
 Enter 1–40 letters within the selected choice range.|أدخل من حرف واحد إلى ٤٠ حرفًا ضمن نطاق الخيارات المحدد.
 Check student code and responses.|تحقق من رمز الطالب والإجابات.

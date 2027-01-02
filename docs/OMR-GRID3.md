@@ -11,8 +11,8 @@ Seed `Grid 3 / beta 3`. Each generated Grid 3 page (form B, cycling 40/40/20 row
 | blur | 125 | 0 | 3805 | 0 | 0 | 0 | 375 |
 | perspective | 125 | 0 | 3785 | 0 | 0 | 0 | 375 |
 | compression | 125 | 0 | 3785 | 0 | 0 | 0 | 375 |
-| mixed | 125 | 0 | 3805 | 0 | 0 | 0 | 375 |
+| mixed | 125 | 0 | 3795 | 0 | 10 | 0 | 375 |
 
-1000 sheets. False accepts 0. False rejects at the sheet level 0. Uncertain singles 0. Recognition median 14.43 ms, interquartile range 13.04–17.00 ms. Image construction and decoding excluded.
+1000 sheets. False accepts 0. False rejects at the sheet level 0. Uncertain singles 10. Recognition median 12.95 ms, interquartile range 11.58–13.77 ms. Image construction and decoding excluded.
 
 These are synthetic 540 × 760 images. They do not estimate physical scanner accuracy. Reproduce with `npm run bench:omr -- 1000 grid3`.

@@ -28,6 +28,10 @@ with sync_playwright() as w:
         for(let row=0;row<(index===2?20:40);row++){
           ctx.beginPath();ctx.arc(...bubble(row,4),13,0,7);ctx.fill()
         }
+        if(index===2){
+          ctx.fillStyle='#dedede'
+          ctx.beginPath();ctx.arc(...bubble(3,1),13,0,7);ctx.fill()
+        }
         data.items.add(new File([await new Promise(r=>cv.toBlob(r))],index+'.png',{type:'image/png'}))
       }
       const input=document.querySelector('#photo')
@@ -37,6 +41,18 @@ with sync_playwright() as w:
     def confirm(page,code):
         expect(p.locator('#marks h3')).to_contain_text('Page '+str(page))
         p.fill('#paperCode',code)
+        if page==3:
+            field=p.locator('#marks select').nth(3)
+            expect(field).to_have_value('-2')
+            expect(p.locator('#shading li')).to_have_count(20)
+            p.click('#nextMark')
+            expect(field).to_be_focused()
+            p.check('#reviewed')
+            p.click('#gradePaper')
+            expect(p.locator('#toast')).to_contain_text('Review all rows')
+            field.select_option('4')
+            expect(p.locator('#reviewed')).not_to_be_checked()
+            expect(p.locator('#nextMark')).to_be_hidden()
         p.check('#reviewed')
         p.click('#gradePaper')
     confirm(3,'S1')

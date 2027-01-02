@@ -1,4 +1,4 @@
-import {zip,workbook} from './shared/office.js'
+import { zip, workbook } from './shared/office.js'
 import { groupCode, related } from './shared/progress.js'
 import { validationReport } from './teacher/quality.js'
 import { weight, totalMarks, result as scoreRow } from './shared/assessment.js'
@@ -751,7 +751,7 @@ let active = classes[0]
 const uid = () => crypto.randomUUID()
 const changed = 'Gradebook changed in another tab. Keep your draft and reload before replacing data.'
 async function commitGradebook(expected, raw) {
-  const {commitLegacy} = await import('./shared/vault.js')
+  const { commitLegacy } = await import('./shared/vault.js')
   await commitLegacy('eth.classes', expected, raw)
   lastClasses = raw
 }
@@ -768,7 +768,7 @@ function writeClasses(list) {
 function appendResult(activity, row) {
   return workspaceLock(async () => {
     requireStableWorkspace()
-    const {currentLegacy} = await import('./shared/vault.js')
+    const { currentLegacy } = await import('./shared/vault.js')
     const raw = await currentLegacy('eth.classes')
     let latest = classes,
       target = activity
@@ -1865,7 +1865,19 @@ function scanner() {
       ' more photos.'
     marks.innerHTML =
       (pages > 1 ? '<h3>Page ' + (page + 1) + ' / ' + pages + ' · Form ' + e(c.model || 'A') + '</h3>' : '') +
-      '<label>Student code<input id="paperCode" maxlength="32"></label><div class="review">' +
+      '<label>Student code<input id="paperCode" maxlength="32"></label>' +
+      '<details><summary>Inspect bubble shading</summary><p data-safety>Each percentage below estimates ink coverage. Check the paper for erasures and corrections.</p><ol id="shading" start="' +
+      (page * 40 + 1) +
+      '">' +
+      rows
+        .map(
+          ({ fill }) =>
+            '<li dir="ltr">' +
+            fill.map((v, j) => letters[j] + ' ' + Math.round(100 * v) + '%').join(' · ') +
+            '</li>',
+        )
+        .join('') +
+      '</ol></details><button id="nextMark">Go to first unchecked row</button><div class="review">' +
       answers
         .map(
           (a, i) =>
@@ -1895,8 +1907,19 @@ function scanner() {
         .join('') +
       '</div><label class="choice"><input type="checkbox" id="reviewed">I checked the activity code and all answers.</label>' +
       button('gradePaper', 'Save reviewed result')
+    const reviewFields = [...marks.querySelectorAll('select')]
+    const unchecked = () => reviewFields.find((x) => x.value === '-2')
+    const nextMark = $('nextMark')
+    nextMark.hidden = !unchecked()
+    nextMark.onclick = () => unchecked()?.focus()
+    for (const field of reviewFields)
+      field.onchange = () => {
+        nextMark.hidden = !unchecked()
+        $('reviewed').checked = false
+      }
     run('gradePaper', async () => {
-      const result = [...marks.querySelectorAll('select')].map((x) => +x.value)
+      const result = reviewFields.map((x) => +x.value)
+      if (unchecked()) unchecked().focus()
       if (result.includes(-2) || !$('reviewed').checked) throw Error('Review all rows and confirm first.')
       const code = $('paperCode').value.trim()
       if (!validCode(code)) throw Error('Enter a valid student code.')

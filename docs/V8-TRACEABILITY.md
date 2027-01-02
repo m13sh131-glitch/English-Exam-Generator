@@ -249,7 +249,7 @@ Original brief B01–B24. The [Arabic supplement](ARABIC-PHONICS-TRACEABILITY.md
 | B04 | Seeded forms and written papers → simultaneous targets and mixed answers | shared/constraints.js, shared/written.js, teacher/written.js, student/task.js, live/host.mjs | beta4.mjs, assessment, written and WITH_LIVE=1 mixed passed contradictory inputs, private task, five choices, inbox, forged credit and half marks | Bounded search, limited parallel material, no psychometric calibration. Matching and composition are teacher marked |
 | B05 | Image download with text overlay → native print and converter plus fallback | teacher/folio.js, teacher/exports.js, scripts/text_pdf.py, shared/office.js | sheets, written, phonics_print and print_samples.py passed content, geometry, vector/Word checks on fixtures | Legacy direct visual paths, all-template reading order, native Word, PDF/UA and physical print remain open |
 | B06 | Extra drawing pages → ordinary reserved region | teacher/design.js, teacher/sheets.js, teacher/folio.js | sheets passed drag, layers, bounds, duplicate pages, undo and three exports | Free flow around ordinary positioned objects, arbitrary placement and native Word fidelity remain partial |
-| B07 | Grid 2 study → Grid 3 and incomplete-set resume | teacher/omr.js, app.js, scripts/omr-benchmark.mjs | npm run bench:omr -- 1000 grid3, scanner.mjs, multipage, offline passed. 3,000 rows deferred. No unsafe accepts in study | Same-tab resume. Erased marks, real cameras and field error rates unverified |
+| B07 | Grid 2 study → Grid 3 and incomplete-set resume | teacher/omr.js, app.js, scripts/omr-benchmark.mjs | npm run bench:omr -- 1000 grid3, scanner.mjs, multipage, offline passed. 3,000 rows deferred. No unsafe accepts in study | Same-tab resume. Erasures tested synthetically. Real cameras and field error rates unverified |
 | B08 | Text and OCR → bounded media and column handling | teacher/source.js, scripts/ocr.mjs | WITH_OCR=1 studio, bilingual and v8.mjs passed generated DOCX, PDF media and Arabic/English image fixtures | Complex tables, low-quality scans, full attribution linkage, cancellation and decoder pressure remain partial |
 | B09 | In-memory rooms → optional recovery, TLS and hand-in | live/host.mjs, teacher/live.js, server.mjs | live.mjs, live with WS and NO_WS=1 and node docs/evidence/beta.4/tls.mjs passed restart, 60 simulated clients, deadlines, expiry, scoped trust and isolation | Real school network and certificate provisioning external. Snapshots are sensitive plaintext. Inbox expires in memory |
 | B10 | Roster analytics and repeated revision → fresh skill drafts | shared/progress.js, teacher/insights.js, app.js | groups, assessment, written and beta4.mjs passed missing work, class separation, weighted results, credit and unused stems | Parallel approved exercises depend on educator review. No automatic identity reconciliation |
@@ -295,3 +295,15 @@ Next · Resolve the save and immediate navigation race in tests/browser.py expos
 tests/browser.py now holds the workspace lock while opening Saved Exams and verifies the saved illustration and alternative text after release. The view refreshes on commit. A later deletion cannot replace another open tool. Local Chromium completed 100 activities, exports, offline routes, RTL and accessibility checks.
 
 Next · P06 and P12. Keep the phonics backup fixtures and the queued navigation test in the full regression run.
+
+### B07 · Erasures and changed answers
+
+The original cutoffs accepted 60 ambiguous rows across the first 120 generated pages (9 partial, 51 changed). The initial adjustment still missed one changed answer with noise on 1,000 pages. Current independent conditions require more than 74% fill and less than 7% in the second choice for a definite answer. All uncertain rows require manual decisions. The review panel explains estimated shading and jumps to unresolved answers. Changing a choice clears confirmation.
+
+- [1,000 Grid 3 pages](OMR-GRID3.md) · 10 clear singles deferred.
+- [1,000 pages with erasures](OMR-ERASURES.md) · 9 clear singles deferred.
+- [Second seed, 1,000 pages](OMR-ERASURE-HOLDOUT.md) · 10 clear singles deferred.
+
+Zero false accepts and zero rejected pages on these final generated sets. This is a controlled comparison, not a claim about real pencils or cameras. tests/multipage.py also forces a light second choice and requires a correction and renewed confirmation. Continue with the [physical validation protocol](OMR-PHYSICAL.md).
+
+Next · P15 and P16, then the full 28 by 14 by two print matrix.

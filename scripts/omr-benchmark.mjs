@@ -3,7 +3,9 @@ import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { sheet, bubble, analyze } from '../teacher/omr.js'
 import { seeded } from '../teacher/quality.js'
 import { writeFileSync } from 'node:fs'
-const random = seeded('Grid 3 / beta 3')
+const holdout = process.argv[3] === 'erasure-holdout'
+const seed = holdout ? 'Grid 3 / independent erasures 01' : 'Grid 3 / beta 3'
+const random = seeded(seed)
 const id = '9ace5102-017a-49ca-a273-be3be6457abe'
 globalThis.document = { createElement: () => createCanvas(1, 1) }
 const n = Number(process.argv[2] ?? 1000)
@@ -17,7 +19,13 @@ const stats = Object.fromEntries(
 const times = []
 const dst = createCanvas(540, 760),
   ctx = dst.getContext('2d')
-const multi = process.argv[3] === 'grid3'
+const erasures = holdout || process.argv[3] === 'erasures'
+const multi = erasures || process.argv[3] === 'grid3'
+const residuals = {
+  erased: { review: 0, unsafe: 0 },
+  partial: { review: 0, unsafe: 0 },
+  changed: { review: 0, unsafe: 0 },
+}
 const count = multi ? 100 : 40,
   model = multi ? 'B' : 'A'
 const fixtures = Array.from({ length: multi ? 3 : 1 }, (_, page) => {
@@ -39,6 +47,24 @@ for (let i = 0; i < n; i++) {
       const [x, y] = bubble(k, choice)
       pen.arc(x + random() * 3 - 1.5, y + random() * 3 - 1.5, 11 + 3 * random(), 0, 7)
       pen.fill()
+    }
+    // Three additional ambiguous cases. Keep a dark segment of one mark
+    // or leave a faint residual next to a different, fully filled bubble.
+    if (erasures && k < 3) {
+      const [x, y] = bubble(k, j)
+      fill(j)
+      if (k === 0 || k === 2) {
+        const level = Math.floor(196 + random() * 30)
+        pen.fillStyle = 'rgb(' + [level, level, level].join(',') + ')'
+        pen.beginPath()
+        pen.arc(x, y, 13, 0, 2 * Math.PI)
+        pen.fill()
+      } else {
+        pen.fillStyle = '#f4f4f4'
+        pen.fillRect(x - 13, y - 12, 10 + random() * 5, 24)
+      }
+      if (k === 2) fill((j + 1) % 5)
+      return -1
     }
     if (k !== length - 1) fill(j, k === length - 2 ? '#a4a4a4' : '#102030')
     if (k === length - 3) fill((j + 1) % 5)
@@ -92,6 +118,10 @@ for (let i = 0; i < n; i++) {
   }
   if (scan)
     for (const [j, { answer }] of scan.rows.entries()) {
+      if (erasures && j < 3) {
+        const kind = ['erased', 'partial', 'changed'][j]
+        residuals[kind][answer < 0 ? 'review' : 'unsafe']++
+      }
       if (truth[j] === -1) group[answer < 0 ? 'review' : 'unsafe']++
       else group[answer === truth[j] ? 'accepted' : answer < 0 ? 'uncertain' : 'wrong']++
     }
@@ -138,4 +168,28 @@ if (multi) {
   )
   rows[rows.length - 2] = rows.at(-2).replace('bench:omr', 'bench:omr -- 1000 grid3')
 }
-if (n === 1000) writeFileSync(multi ? 'docs/OMR-GRID3.md' : 'docs/OMR-STUDY.md', rows.join('\n'))
+if (erasures) {
+  rows[0] += ' with erasure fixtures'
+  if (holdout) rows[0] += ' · second seed'
+  rows[2] = rows[2].replace('Grid 3 / beta 3', seed)
+  rows[2] = rows[2]
+    .replace('37 or 17', '34 or 14')
+    .replace('mark and one blank', 'mark, one blank and three erasure fixtures')
+  rows[rows.length - 2] = rows
+    .at(-2)
+    .replace('1000 grid3', holdout ? '1000 erasure-holdout' : '1000 erasures')
+  rows.push(
+    '## Residual mark cases',
+    '',
+    'Each accepted sheet contributes one of each. Erased means light grey residue. Partial removes a vertical slice of a dark mark. Changed combines light grey residue with a second dark choice. All three require explicit review. A faint trace may be indistinguishable from a blank in a real image.',
+    '',
+    '| Case | Sent for review | Unsafe accepts |',
+    '|---|---|---|',
+  )
+  for (const [name, { review, unsafe }] of Object.entries(residuals))
+    rows.push('| ' + [name, review, unsafe].join(' | ') + ' |')
+  rows.push('')
+  console.log(residuals)
+  if (n === 1000)
+    writeFileSync(holdout ? 'docs/OMR-ERASURE-HOLDOUT.md' : 'docs/OMR-ERASURES.md', rows.join('\n'))
+} else if (n === 1000) writeFileSync(multi ? 'docs/OMR-GRID3.md' : 'docs/OMR-STUDY.md', rows.join('\n'))

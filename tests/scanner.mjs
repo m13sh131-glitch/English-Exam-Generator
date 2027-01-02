@@ -141,3 +141,29 @@ test('Grid 3 encodes page, activity, form, choice count and total for long exams
   }
   assert.throws(() => paperItems(5, 'A'.repeat(101), true))
 })
+
+test('erasure residue beside a solid mark and incomplete fills require manual review', () => {
+  globalThis.document = { createElement: () => createCanvas(1000, 1414) }
+  const source = sheet({ title: 'Revision', id, items: Array(40).fill({}) })
+  const pen = source.getContext('2d')
+  for (const [i, j, color] of [
+    [0, 1, '#101010'],
+    [0, 2, '#dedede'],
+    [1, 2, '#484848'],
+    [2, 0, '#131313'],
+  ]) {
+    pen.fillStyle = color
+    pen.beginPath()
+    pen.arc(...bubble(i, j), 13, 0, 7)
+    pen.fill()
+  }
+  const { rows } = analyze(pen.getImageData(0, 0, 1000, 1414), id, 40)
+  assert.deepEqual(
+    rows.slice(0, 3).map((r) => r.answer),
+    [-2, -2, 0],
+  )
+  assert.deepEqual(
+    rows.slice(0, 3).map((r) => r.status),
+    ['Uncertain', 'Uncertain', 'Marked'],
+  )
+})

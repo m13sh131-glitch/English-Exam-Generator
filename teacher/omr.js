@@ -260,8 +260,10 @@ function readSheet(gray, w, h, found, id, count, pages, choices, model) {
       return Math.max(0, 1 - light(x, y, 9) / Math.max(1, background))
     })
     const [top, second] = [...fill].sort((a, b) => b - a)
+    // A mostly rubbed-out answer beside a solid mark can leave a large
+    // fill gap. Require dark coverage AND a clean runner-up independently.
     const status =
-      top < 0.12 ? 'Blank' : second > 0.45 ? 'Multiple' : top > 0.6 && second < 0.17 ? 'Marked' : 'Uncertain'
+      top < 0.07 ? 'Blank' : second > 0.45 ? 'Multiple' : top > 0.74 && second < 0.07 ? 'Marked' : 'Uncertain'
     return {
       status,
       answer: status === 'Marked' ? fill.indexOf(top) : -2,
