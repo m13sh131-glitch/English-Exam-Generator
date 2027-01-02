@@ -918,3 +918,15 @@ Tests · 54 Node checks, phonics.py and phonics_teacher.py passed. All 432 files
 Remaining work and limitations · Zero qualified approvals. Seventy references have approximate emphasis. Voice timbre, Saudi suitability, pauses and every target require listener review. No automatic downloads or paid service.
 
 Next step · Integrate the fourteen prompts with the cancellable player in kids/phonics-player.js. Test offline narration, replay, stop, temporary capture and movement settings.
+
+### Coordinate offline Noura prompts, listening gestures and recording privacy
+
+Latest engineering commit `e822a1d10c41` · P07, P08, P12, P18 and P25. Added preloading, contextual cues, rotating praise, isolated optional effects, listening pose, beak movement and microphone exclusion.
+
+Modified files · .github/workflows/test.yml docs/ARABIC-PHONICS-GUIDE.md docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md kids/phonics-art.js kids/phonics-games.js kids/phonics-player.js kids/phonics-school.js kids/phonics.css kids/phonics.js student-sw.js tests/phonics_coach.py and this log.
+
+Tests · phonics_coach.py, phonics_games.py, phonics_accessibility.py and phonics_teacher.py passed offline and local checks. All 20 activities and five axe states covered.
+
+Remaining work and limitations · Short cues supplement full written instructions. Speech remains synthetic and unreviewed. Gesture timing follows playback state only.
+
+Next step · B07. The new erasure benchmark exposed 60 unsafe accepts in 120 synthetic pages. Test conservative mark and second-choice thresholds, compare existing clean data, then P15 and P16.
