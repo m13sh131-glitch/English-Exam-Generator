@@ -4,7 +4,7 @@ Use [draft #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2)
 
 ## Next engineering change
 
-P26 · Exercise randomized activities, especially rapid replay and changes during comparison audio. B03 · Add an independent semantic audit of the corrected material, starting with answer cues across parallel items. Keep formal approvals separate.
+B03 · Inspect the legacy reading drills where a quantity in the prompt is repeated in the key. Distinguish copying from inference and multi-step comprehension. Add grade-specific evidence and private explanations. Reuse the blind packets. Never count a variant as an independent approval.
 
 ## Independent engineering backlog
 

@@ -22,7 +22,7 @@ for (const q of [...bank].sort((a, b) => a.grade - b.grade)) {
   const sig = signature(q)
   const candidate = !q.image && !/template/i.test(q.source) && !seen.has(sig)
   if (candidate) seen.add(sig)
-  if (!candidate && !flags.has(q.id)) continue
+  if (!candidate && !flags.has(q.id) && q.category !== 'Spelling') continue
   const picture = q.image ? imageURL(q.image) : ''
   const skill = classify(q).skill
   const token = hash([q, picture, skill])
@@ -116,6 +116,7 @@ export function reconcile(files) {
       grade: q.grade,
       candidate,
       corrected: flags.has(q.id),
+      spelling: q.category === 'Spelling',
       proposedKey: q.correct,
       source: q.source,
       outcome,

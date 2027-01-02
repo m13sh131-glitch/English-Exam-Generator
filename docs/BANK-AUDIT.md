@@ -4,6 +4,8 @@ The beta.3 baseline contained 8,090 assignments. All 1,661 original flags have a
 
 Machine dispositions are 1,661 corrected, 0 replaced, 0 removed and 0 unchanged. All 1,661 still need educator review. The 1,584 duplicated grammar stems now have verb-specific contexts and explicit tense instructions. They remain templates. We standardized 54 picture choice sets for capitalization, clarified 16 length clues and revised seven prompts containing distractor words. Twelve new reading passages are original drafts.
 
+A separate [spelling review](evidence/beta.4/spelling-review.csv) covers 648 assignments across grades 3–12. The additional checks detected 640 context-free prompts and a question that gave away “ability”. The other seven were revised for consistency. Each of 72 spelling targets now has a sentence, specific distractors and an explanation. The 640 legacy rows reuse 64 targets and remain drills. The eight editorial items are already included in the candidate count. No prior approval carries over to a revised question.
+
 | Grade | Assignments | Flags corrected | Unreviewed editorial candidates | Verified independent | Gap to 400 | Remaining machine flags |
 |---|---|---|---|---|---|---|
 | KG | 44 | 0 | 0 | 0 | — | 0 |

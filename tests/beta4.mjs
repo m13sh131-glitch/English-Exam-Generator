@@ -14,7 +14,7 @@ test('bank corrections preserve identifiers and verb agreement without counting 
   for (const q of baseline) {
     const next = map.get(q.id)
     assert.ok(next && next.grade === q.grade && next.status !== 'Approved')
-    if (!next.explanation || q.source !== 'Legacy template practice') continue
+    if (q.category !== 'Grammar' || !next.explanation || q.source !== 'Legacy template practice') continue
     const forms = lexicon.find((row) => row.includes(q.correct))
     const expected =
       forms[
@@ -78,4 +78,31 @@ test('targeted remediation omits used stems, preserves grade and exposes drafts'
   assert.equal(selected.length, 1)
   assert.equal(selected[0].question, next.question)
   assert.equal(selected[0].status, 'Pending')
+})
+
+import { validationReport } from '../teacher/quality.js'
+import { makeTask } from '../student/task.js'
+test('spelling targets have a meaningful blank and the key and explanation remain private', () => {
+  const all = bank.filter((q) => q.category === 'Spelling')
+  const old = new Map(baseline.map((q) => [q.id, q]))
+  assert.equal(all.length, 648)
+  assert.equal(new Set(all.map((q) => q.question)).size, 72)
+  assert.equal(all.filter((q) => q.source.includes('template')).length, 640)
+  const flags = (q) => validationReport([q]).byItem[0].flags
+  for (const q of all) {
+    assert.equal(old.get(q.id).correct, q.correct)
+    assert.equal(q.question.match(/___/g)?.length, 1)
+    assert.ok(q.explanation.includes(q.question.split('fits. ')[1].replace('___', q.correct)))
+    assert.equal(q.options.filter((x) => x === q.correct).length, 1)
+    assert.deepEqual(flags(q), [], q.id)
+    const student = makeTask({ items: [q] }).questions[0]
+    assert.ok(!('correct' in student) && !('explanation' in student))
+  }
+  const target = all.find((q) => q.correct === 'dog')
+  assert.match(flags(old.get(target.id)).join(), /context/)
+  assert.ok(!target.options.includes('do'))
+  assert.match(flags({ ...target, question: 'Which word is spelled DOG?' }).join(), /appears/)
+  const ability = all.find((q) => q.correct === 'ability')
+  assert.match(flags(old.get(ability.id)).join(), /appears/)
+  assert.match(ability.question, /understand unfamiliar words/)
 })

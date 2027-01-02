@@ -161,6 +161,11 @@ export function validationReport(items) {
         .filter((note) => note.startsWith('Q' + (index + 1) + ' · '))
         .map((note) => note.split(' · ').slice(1).join(' · '))
       const stem = tokens(q.question)
+      if (q.category === 'Spelling' && typeof q.correct === 'string') {
+        if (stem.has(normalize(q.correct))) flags.push('The spelling target appears in the prompt.')
+        if (!q.image && /^choose the correctly spelled word[.!?]?$/i.test(q.question.trim()))
+          flags.push('Give a context so another real word cannot also be correct.')
+      }
       if (!q.image && stem.size >= 5) {
         for (const [j, other] of seen) {
           if (Math.min(stem.size, other.size) < 0.75 * Math.max(stem.size, other.size)) continue

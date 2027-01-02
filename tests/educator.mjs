@@ -7,8 +7,8 @@ import { packet, reconcile } from '../scripts/educator-review.mjs'
 const file = (reviewer, ...decisions) => ({ format: 'eth-educator-review/1', reviewer, decisions })
 test('blind review packets cover the correction queue and independent candidates exactly once', () => {
   const rows = Array.from({ length: 12 }, (_, i) => packet(i + 1)).flat()
-  assert.equal(new Set(rows.map((r) => r.token)).size, 1735)
-  assert.equal(rows.length, 1735)
+  assert.equal(new Set(rows.map((r) => r.token)).size, 2375)
+  assert.equal(rows.length, 2375)
   for (const row of rows) {
     assert.equal(row.options.length, 4)
     for (const key of ['correct', 'id', 'explanation', 'answerIndex', 'source'])
@@ -29,6 +29,10 @@ test('blind review packets cover the correction queue and independent candidates
   const expected = JSON.parse(readFileSync('docs/evidence/beta.4/original-flags.json')).map((x) => x.id)
   assert.deepEqual(new Set(report.decisions.filter((r) => r.corrected).map((r) => r.id)), new Set(expected))
   assert.equal(report.decisions.filter((r) => r.candidate).length, 75)
+  assert.deepEqual(
+    new Set(report.decisions.filter((r) => r.spelling).map((r) => r.id)),
+    new Set(bank.filter((q) => q.category === 'Spelling').map((q) => q.id)),
+  )
   assert.equal(report.unseen, 0)
 })
 test('two distinct educator codes, stale content, disputed answers and missing evidence', () => {
