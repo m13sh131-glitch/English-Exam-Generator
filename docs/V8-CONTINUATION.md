@@ -978,3 +978,15 @@ Tests · 784 tagged A4 PDFs, 784 editable DOCX files, ZIP integrity, 28 workshop
 Remaining work and limitations · Native Word geometry, physical printing, human pronunciation and device trials remain open. See both traceability records.
 
 Next step · Check the 418-control offline playback evidence, local and hosted results, then package and checksum the review files. No merge or deployment.
+
+### Record beta.4 offline playback, performance and native acceptance evidence
+
+Latest engineering commit `c450c35170c6` · B01–B24 and P01–P30. Updated the reports, matrices, accessibility, privacy, security, installation, performance and recovery records. Product checkpoint 185776440c52, corrected hosted suite a9866b31f59b.
+
+Modified files · README.md SECURITY.md docs/ACCESSIBILITY.md docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/INSTALL.md docs/PERFORMANCE.md docs/PRIVACY.md docs/ROADMAP.md docs/V8-BETA4-REPORT.md docs/V8-BETA5-REPORT.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/animation.txt docs/evidence/beta.4/hosted.txt docs/evidence/beta.4/local-installer.txt docs/evidence/beta.4/performance-services.json docs/evidence/beta.4/performance.json docs/evidence/beta.4/playback.py docs/evidence/beta.4/playback.txt docs/evidence/beta.4/regression.txt docs/evidence/beta.4/teacher-controls.json and this log.
+
+Tests · 57/57 Node and integration, local regression with two fixture corrections, hosted 53238497085, Windows 53237620590, Firefox and WebKit job 164865239983, three dependency audits, full-browser recovery, 418 offline lesson playback IDs and digests, 784 PDF and 784 DOCX checks, 54 matrix rows and changed documentation links.
+
+Remaining work and limitations · See ROADMAP.md. Zero independent curriculum or voice approvals. Physical devices, real classrooms, Word, accessibility, real local AI and general speech models, complete editor recovery and remaining fidelity work are open. The hosted installer is temporary and differs from the cross-build.
+
+Next step · B02. Add a two-tab test for unsaved per-activity prompts in tests/written.py and store recoverable revisions separately from marks in teacher/written.js. P16 follows with joined sukun stroke guidance. Keep draft PR #2 under review.
