@@ -174,3 +174,9 @@ Next · B02 prompt recovery, then P16 contextual stroke paths.
 kids/arabic-paths.js and kids/tracing.js add 72 guides beyond the isolated alphabet. tests/tracing.py exercised all 22 dual joiners and six right joiners, plus eight word paths, undo, redo and credit boundaries. tests/sukun.py checked the marked first two letters of 88 examples through their workshop selectors, including the six words where the second letter continues to the third. The 360 px view passed reduced-motion, keyboard, freehand and sampled axe checks. Four Node phonics tests passed. See the [workshop capture](screens/phonics-joining.png).
 
 These are authored practice paths. A qualified handwriting teacher needs to inspect direction, proportions, pen lifts and mark placement. There is no handwriting recognition. Next · P26. Exercise randomized decks and verify that an interrupted listening round cannot credit the next one.
+
+### P06, P13, P20 and P26 · Randomized playback boundaries
+
+Alongside the 560 fixed-order completions, tests/phonics_games.py now uses the natural shuffle on a 390 px offline profile. Each of 28 worlds passed the closed-syllable choice, all six vowel sorts and the listening comparison. Interrupting comparison at the playing event and delivering a late audio event never enabled the replacement round. The normal replay recorded one heard sound and only the three intended game IDs per world. These 84 checks do not exhaust every random permutation.
+
+Next · Continue B03 spelling quality and final review of the integrated build. Retain the per-device and educator gates.

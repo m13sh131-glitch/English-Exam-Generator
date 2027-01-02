@@ -82,4 +82,81 @@ with sync_playwright() as w:
  assert p.evaluate("""async()=>{const x=(await (await import('./shared/vault.js')).get('phonics')).profiles[0].letters[1];return x.games.length===20&&x.writing===2}""")
  assert not errors, errors
  print('Blocked close, pending state and post-commit offline reload passed')
+ # Exercise a second profile with the normal shuffle and the network disabled.
+ natural=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
+ q=natural.new_page()
+ q.on('pageerror',lambda e:errors.append(str(e)[:140]))
+ q.goto('http://127.0.0.1:8137/')
+ q.get_by_text('Offline ready',exact=True).wait_for(state='attached')
+ natural.set_offline(True)
+ q.click('#launchPhonics')
+ q.wait_for_selector('.islet')
+ routes=q.evaluate("""async()=>{
+   const {lessons}=await import('./kids/phonics-data.js')
+   const $=s=>document.querySelector(s)
+   const click=s=>$(s).click()
+   const frame=()=>new Promise(requestAnimationFrame)
+   const wait=async f=>{
+     const until=performance.now()+10000
+     while(!f()){
+       if(performance.now()>until)throw Error('Control unavailable '+f)
+       await frame()
+     }
+   }
+   const play=HTMLMediaElement.prototype.play
+   const positions=new Set()
+   for(const [i,lesson] of lessons.entries()){
+     click('[data-world-ph="'+i+'"]')
+     click('#gamesPh')
+     await wait(()=>$('[data-game="6"]'))
+     click('[data-game="6"]')
+     const picks=[...document.querySelectorAll('[data-pick]')]
+     const closed=picks.filter(b=>b.textContent.includes('ْ'))
+     if(closed.length!==1||closed[0].textContent!==lesson.sounds[6].text)throw Error('Sukun '+i)
+     positions.add(closed[0].dataset.pick)
+     closed[0].click()
+     if(!$('#feedbackPh').textContent.includes('★'))throw Error('Closed choice '+i)
+     click('#listPh')
+     click('[data-game="16"]')
+     const seen=new Set()
+     for(let k=0;k<6;k++){
+       const card=$('#cargo').textContent.split(' · ')[0]
+       const n=lesson.sounds.findIndex(entry=>entry.text===card)
+       if(n<0||n>5||seen.has(n))throw Error('Basket '+i)
+       seen.add(n)
+       click(n<3?'#shortPh':'#longPh')
+     }
+     if(!$('#feedbackPh').textContent.includes('★'))throw Error('Ordering '+i)
+     click('#listPh')
+     click('[data-game="19"]')
+     // Switch rounds precisely when playback begins, then deliver a late event.
+     let interrupted=false
+     HTMLMediaElement.prototype.play=function(){
+       HTMLMediaElement.prototype.play=play
+       this.addEventListener('playing',()=>{
+         const stale=this.onended
+         click('#againPh')
+         stale.call(this)
+         interrupted=true
+       },{once:true})
+       return play.apply(this,arguments)
+     }
+     click('#listenPh')
+     await wait(()=>interrupted)
+     await frame()
+     if(!$('#compared').disabled)throw Error('Credited interrupted audio '+i)
+     click('#listenPh')
+     await wait(()=>!$('#compared').disabled)
+     click('#compared')
+     click('#myWorld')
+     click('#phBack')
+   }
+   await wait(()=>$('#phonics').getAttribute('aria-busy')==='false')
+   const d=await (await import('./shared/vault.js')).get('phonics')
+   const stats=Object.values(d.profiles[0].letters)
+   if(stats.length!==28||stats.some(x=>x.games.join()!= '6,16,19'||x.heard.length!==1||x.wrong))throw Error('Unexpected credit')
+   return positions.size
+ }""")
+ assert routes>1 and not errors,(routes,errors)
+ print('Normal shuffle, all 28 worlds, 84 completions and late playback events passed')
  b.close()
