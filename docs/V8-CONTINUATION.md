@@ -894,3 +894,15 @@ Tests · Offline phonics_backup, recovery including a 12,643,084-byte backup, an
 Remaining work and limitations · An older Hub cannot read a new archive containing a school. Use trusted private files. A separate hosted E2E failure occurred on immediate navigation after exam save in 53236105455.
 
 Next step · Queue the illustrated exam save behind a lock in tests/browser.py. Verify that Saved Exams shows the newly committed work even on immediate navigation. Then resume P06 and P12.
+
+### Refresh Saved Exams when a queued save finishes after navigation
+
+Latest engineering commit `f760595ed7fb` · B02, B20. Prevent duplicate clicks, update only the active library on commit and retain other open tools after delete.
+
+Modified files · app.js docs/V8-TRACEABILITY.md student-sw.js tests/browser.py and this log.
+
+Tests · npm run e2e forced a lock delay, loaded 1,166 pictures and passed image exports, 100 activities, RTL, axe checks, offline modes and persistence.
+
+Remaining work and limitations · Real power loss and uncooperative clients remain outside the lock. Check the new hosted PR run.
+
+Next step · P06 and P12. Validate all compact MSA voice outputs, link hashes to targets and wire the new Noura cues without relying on browser voices.
