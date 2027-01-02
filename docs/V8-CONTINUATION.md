@@ -1038,3 +1038,15 @@ Tests · restore_guard, written, accessibility passed. Stale writers cannot publ
 Remaining work and limitations · There is no atomic transaction spanning the draft store and the legacy gradebook. Browser eviction and forced shutdown remain risks.
 
 Next step · P26 rapid replay. B03 inspect all spelling keys, context-free prompts and answer cues. Keep assignment IDs and audit old and new wording.
+
+### Check shuffled phonics choices and delayed playback across all worlds
+
+Latest engineering commit `a40f508f4f03` · P06, P13, P20 and P26. Verified interrupted audio cannot complete the next comparison round.
+
+Modified files · docs/ARABIC-PHONICS-TRACEABILITY.md tests/phonics_games.py and this log.
+
+Tests · tests/phonics_games.py passed the established 20 activities, delayed exit, plus 84 naturally shuffled completions and 28 late playback callbacks.
+
+Remaining work and limitations · Three activities sampled with natural shuffle. Fixed coverage covers all 560 combinations, not every permutation.
+
+Next step · B03. Give every spelling target an explicit context and a private explanation. Include the affected records in blind review and preserve the original flag ledger.
