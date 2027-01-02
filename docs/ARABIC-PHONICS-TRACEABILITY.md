@@ -105,7 +105,7 @@ Run the Node file with `node --test tests/phonics.mjs`. Python filenames below u
 | P19 | Generic planner → configurable phonics plans | phonics-school.js, phonics-teacher.js | phonics_teacher passed 40 plans and duplicate protection | Local class and planner integration. No automatic remote assignment |
 | P20 | Class codes → phonics dashboard | shared/progress.js, phonics-school.js | phonics_teacher passed per-code view and CSV/XLSX | History capped. Multiple devices require reconciliation |
 | P21 | New → recording, picture and listening studio | phonics-teacher.js, phonics-player.js | phonics_teacher passed preview gate, imports, mock capture and activity | Limited activity types. Self-attested local approval |
-| P22 | Shared exports → 14 Arabic materials | phonics-print.js, teacher/exports.js, shared/office.js | phonics_print parsed 14 A4 PDFs and 14 editable DOCX files | All 28 charts and Baa set passed print_samples.py. Native Word and printer inspection open |
+| P22 | Shared exports → 14 Arabic materials | phonics-print.js, teacher/exports.js, shared/office.js | phonics_print parsed 14 A4 PDFs and 14 editable DOCX files | All 784 combinations passed print_samples.py. Native Word and printer inspection open |
 | P23 | Existing responsive shell → RTL child controls | phonics.css, phonics.js | phonics, phonics_accessibility, browser_zoom passed five axe states, widths and zoom | Screen reader, phone, tablet and pen trials open |
 | P24 | New → local reusable assets | phonics-art.js, phonics.css, student-sw.js | python docs/evidence/beta.4/animation.py measured 90 intervals per width | Headless timing only. Battery and GPU use unmeasured |
 | P25 | Hub vault → private and teaching files | shared/vault.js, phonics-teacher.js, student-sw.js | Offline playback, corrupt file rejection and restoration passed | Private backup now integrated. Prior versions and exports may retain data |
@@ -148,3 +148,9 @@ Next · B07 changed and partially erased marks, then P15 and P16 animated sukun 
 Every island now has a comparison, guided building with silent tiles, optional writing, undo, replay and a complete spoken syllable or word. tests/sukun.py exercised 28 launch points and 88 distinct examples, including six illustrated words, the first vowel, the closed consonant, joining, error feedback, narrow offline view and axe. The original 20 games and lessons passed. The animation divides playback into three teaching phases. It does not align individual phonemes. The writing model offers free practice without recognition or handwriting grading.
 
 Next · P22 verify both document writers on 784 combinations. Keep the complete coverage matrix and update the owner review files.
+
+### P22, P23, P26 and P29 · Full print coverage and demonstration
+
+The complete [print log](evidence/beta.4/print-matrix.txt) covers all 784 letter, worksheet and mode combinations in both formats. The local MP4 uses 639 captured browser frames and the exact 15 reference and cue files identified by observed playback events. Their starts are aligned to the recorded event times. It is a reconstructed soundtrack, with no student media. Decoding H.264 and AAC succeeded. The sukun test now waits for the actual workshop controls after a 20 ms assumption failed under load.
+
+Next · Record the 418-control playback sweep, complete the native and local regression report, and attach review archives and checksums.

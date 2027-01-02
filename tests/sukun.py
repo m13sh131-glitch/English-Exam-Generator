@@ -24,7 +24,11 @@ with sync_playwright() as w:
         for (const [i,l] of lessons.entries()){
            document.querySelector('[data-world-ph="'+i+'"]').click()
            document.querySelector('#sukunPh').click()
-           await new Promise(r=>setTimeout(r,20))
+           const deadline=performance.now()+7000
+           while(!document.querySelector('#closedSample')){
+               if(performance.now()>deadline)throw Error('Workshop did not load for world '+i)
+               await new Promise(requestAnimationFrame)
+           }
            const select=document.querySelector('#closedSample')
            for (const option of select.options){
                select.value=option.value
