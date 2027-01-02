@@ -1026,3 +1026,15 @@ Tests · Four Node phonics tests, all tracing paths, 88 sukun guides, reduced mo
 Remaining work and limitations · Teaching paths require handwriting review and physical pen trials. Word practice beyond the first closed pair remains freehand.
 
 Next step · P26. Verify comparison playback cannot grant credit to another randomized round after rapid replay. Then B03 semantic quality checks.
+
+### Retry written publication after recovery without bypassing revision checks
+
+Latest engineering commit `e05be98b92fb` · B02 and B20. Fixed the direct save retry blocked after a simulated restore interruption in hosted run 53277368069.
+
+Modified files · docs/V8-TRACEABILITY.md student-sw.js teacher/prompt-drafts.js tests/restore_guard.py tests/written.py and this log.
+
+Tests · restore_guard, written, accessibility passed. Stale writers cannot publish. Draft cleared after successful gradebook save.
+
+Remaining work and limitations · There is no atomic transaction spanning the draft store and the legacy gradebook. Browser eviction and forced shutdown remain risks.
+
+Next step · P26 rapid replay. B03 inspect all spelling keys, context-free prompts and answer cues. Keep assignment IDs and audit old and new wording.
