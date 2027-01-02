@@ -912,3 +912,30 @@ body:has(#phonics) {
 #phonics .coach .owl {
   flex-shrink: 0;
 }
+
+#phonics.talking .coach .beak {
+  animation: beakSpeak 0.24s ease-in-out infinite alternate;
+}
+#phonics.listening .coach .owl {
+  animation: listenTilt 1.15s ease-in-out infinite alternate;
+}
+#phonics.listening .wave i {
+  background: #15775f;
+  height: 12px;
+}
+@keyframes beakSpeak {
+  from {
+    transform: scaleY(0.56);
+  }
+  to {
+    transform: translateY(2px) scaleY(1.25);
+  }
+}
+@keyframes listenTilt {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(5deg);
+  }
+}

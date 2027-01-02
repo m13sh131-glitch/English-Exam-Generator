@@ -131,7 +131,7 @@ export async function openPhonics() {
     root.close()
     root.remove()
   }
-  function render(content, instruction, back = map) {
+  function render(content, instruction, back = map, cue = 'listen') {
     sound.clear()
     root.classList.remove('won')
     root.innerHTML =
@@ -142,7 +142,7 @@ export async function openPhonics() {
       '<div><strong tabindex="-1">' +
       e(instruction) +
       '</strong><span id="cue" role="status"></span></div><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button id="silence">إيقاف الصوت</button>' +
-      (settings.hints ? '<button id="say">اسمع التعليمات</button>' : '') +
+      (settings.hints ? '<button id="say">اسمع نُورَة</button>' : '') +
       '</div>' +
       content +
       '</div>'
@@ -157,7 +157,7 @@ export async function openPhonics() {
       sound.stop()
       $('cue').textContent = ''
     }
-    if ($('say')) $('say').onclick = () => sound.speak(instruction)
+    if ($('say')) $('say').onclick = () => sound.speak(cue)
     root.scrollTop = 0
     root.querySelector('.coach strong').focus({ preventScroll: true })
     if (failed) report('توجد تعديلات غير محفوظة. احفظ نسخة محلية.')
@@ -260,6 +260,7 @@ export async function openPhonics() {
         '</section>',
       'أهلًا! أنا نُورَة. اختر جزيرة لِنَلْعَب معًا.',
       null,
+      'hello',
     )
     $('chooseCode').onclick = () => choose($('kidCode').value)
     $('levelPh').onchange = () => {
@@ -294,7 +295,8 @@ export async function openPhonics() {
           still: 'تقليل الحركة',
           contrast: 'تباين عالٍ',
           rewards: 'مكافآت',
-          hints: 'إرشادات صوتية اختيارية',
+          hints: 'صوت نُورَة · إرشادات آلية غير مُراجَعة',
+          effects: 'مؤثّرات خفيفة عند النجاح',
         })
           .map(
             ([key, name]) =>
@@ -395,6 +397,7 @@ export async function openPhonics() {
       'المس الحرف أو إحدى الصور ثم ردّد معي.',
     )
     root.querySelector('.phPage').classList.add('lessonPh')
+    sound.speak('learn')
     const demo = $('demoPh')
     function show(s) {
       selected = s

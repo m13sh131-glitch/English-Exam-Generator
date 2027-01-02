@@ -458,7 +458,7 @@ export const owl =
   c(44, 58, 26, white) +
   c(84, 58, 26, white) +
   g('blink', c(44, 58, 14, ink, 17) + c(84, 58, 14, ink, 17) + c(49, 51, 5, white) + c(89, 51, 5, white)) +
-  p('M53 70L64 82L75 70L64 64', gold) +
+  g('beak', p('M53 70L64 82L75 70L64 64', gold)) +
   g('', star, 'translate(51 80) scale(.21)') +
   '</svg>'
 const landscapes = [

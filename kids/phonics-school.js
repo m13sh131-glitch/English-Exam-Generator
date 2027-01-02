@@ -93,7 +93,9 @@ export async function validateSchool(data) {
     !Number.isFinite(s.volume) ||
     s.volume < 0 ||
     s.volume > 1 ||
-    ['still', 'auto', 'hints', 'contrast', 'rewards'].some((k) => s[k] != null && typeof s[k] !== 'boolean')
+    ['still', 'auto', 'hints', 'effects', 'contrast', 'rewards'].some(
+      (k) => s[k] != null && typeof s[k] !== 'boolean',
+    )
   )
     invalid()
   validatePlans(data.plans)

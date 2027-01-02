@@ -16,21 +16,30 @@ export function player(root, settings, lookup) {
     record,
     permission = 0,
     sample,
-    release
+    release,
+    capturing = false,
+    praise = 0,
+    effect
+  const bank = () => import('../assets/phonics-audio.js')
+  // Warm up on opening the module, without playing anything or requesting a device.
+  bank().catch(() => {})
   const status = (text) => {
     const el = root.querySelector('#cue')
     if (el) el.textContent = text
   }
-  function stop() {
+  function stop(keepReplay = false) {
     serial++
     current?.pause()
     finish?.(false)
-    root.classList.remove('talking')
+    effect?.close().catch(() => {})
+    effect = null
+    root.classList.remove('talking', 'listening')
     root.querySelectorAll('.playing').forEach((el) => el.classList.remove('playing'))
-    root.querySelector('audio')?.pause()
-    if (window.speechSynthesis?.speaking) speechSynthesis.cancel()
+    if (!keepReplay) root.querySelectorAll('audio').forEach((el) => el.pause())
+    if (capturing) root.classList.add('listening')
   }
   function clear() {
+    capturing = false
     stop()
     permission++
     if (record?.state === 'recording') record.stop()
@@ -75,7 +84,73 @@ export function player(root, settings, lookup) {
         resolve(false)
       }
     })
+  // A coach cue is part of the same cancellation job as the reference.
+  async function cue(id, job) {
+    if (!settings.hints) return true
+    try {
+      const phrase = (await bank()).prompts[id]
+      if (job !== serial || capturing) return false
+      status(phrase.text)
+      root.classList.add('talking')
+      const played = await playBlob(unpack({ type: 'audio/mpeg', data: phrase.audio }))
+      if (job !== serial) return false
+      root.classList.remove('talking')
+      // A denied coach cue must not make the underlying lesson unusable.
+      if (!played) status('يمكنك متابعة الدرس من دون صوت نورة')
+      return true
+    } catch {
+      if (job !== serial) return false
+      root.classList.remove('talking')
+      status('تعذّر تشغيل صوت نورة')
+      return true
+    }
+  }
+  function speak(id) {
+    if (!settings.hints || capturing) return
+    stop()
+    return cue(id, serial)
+  }
+  // Optional soft rustle on success. No network, looping or persistent audio context.
+  function rustle() {
+    if (!settings.effects || !settings.volume || capturing || !window.AudioContext) return
+    try {
+      const ctx = (effect = new AudioContext())
+      const sample = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.28), ctx.sampleRate)
+      const wave = sample.getChannelData(0)
+      let noise = 0
+      for (let i = 0; i < wave.length; i++) {
+        noise = noise * 0.92 + 0.08 * (Math.random() * 2 - 1)
+        wave[i] = noise * 0.18 * settings.volume * Math.sin((Math.PI * i) / wave.length) ** 2
+      }
+      const source = ctx.createBufferSource()
+      source.buffer = sample
+      source.connect(ctx.destination)
+      const close = () => {
+        if (effect === ctx) {
+          effect = null
+          ctx.close().catch(() => {})
+        }
+      }
+      source.onended = close
+      setTimeout(close, 800)
+      source.start()
+    } catch {
+      effect?.close().catch(() => {})
+      effect = null
+    }
+  }
+  async function celebrate() {
+    if (capturing) return
+    stop()
+    const id = ['good', 'great', 'super', 'progress', 'found'][praise++ % 5]
+    const job = serial
+    if ((await cue(id, job)) && job === serial) rustle()
+  }
   async function play(entries, guide = false, heard = () => {}) {
+    if (capturing) {
+      status('أنهِ التسجيل أولًا ثم استمع')
+      return false
+    }
     stop()
     const job = serial
     for (const entry of entries) {
@@ -85,15 +160,9 @@ export function player(root, settings, lookup) {
           const local = lookup(entry.id)
           const blob = local?.approved
             ? unpack(local)
-            : new Blob(
-                [
-                  Uint8Array.from(
-                    atob((await import('../assets/phonics-audio.js')).default[entry.id]),
-                    (ch) => ch.charCodeAt(0),
-                  ),
-                ],
-                { type: 'audio/mpeg' },
-              )
+            : new Blob([Uint8Array.from(atob((await bank()).default[entry.id]), (ch) => ch.charCodeAt(0))], {
+                type: 'audio/mpeg',
+              })
           if (job !== serial) return false
           const match = [...root.querySelectorAll('[data-sound]')].filter(
             (el) => el.dataset.sound === entry.id,
@@ -107,10 +176,13 @@ export function player(root, settings, lookup) {
           heard(entry)
           if (guide) {
             if (!(await pause(300))) return false
+            if (!(await cue('repeat', job)) || job !== serial) return false
+            root.classList.add('listening')
             for (let sec = +settings.pause; sec > 0; sec--) {
               status('الآن ردد خلفي · ' + sec)
               if (!(await pause(1000))) return false
             }
+            root.classList.remove('listening')
           }
           match.forEach((el) => el.classList.remove('playing'))
         } catch {
@@ -131,6 +203,11 @@ export function player(root, settings, lookup) {
     const [begin, end, erase] = container.querySelectorAll('button'),
       audio = container.querySelector('audio'),
       msg = container.querySelector('span')
+    audio.onplay = () => {
+      if (capturing || !container.isConnected) return audio.pause()
+      stop(true)
+      status('استمع إلى تسجيلك')
+    }
     release = () => {
       audio.pause()
       audio.removeAttribute('src')
@@ -149,6 +226,8 @@ export function player(root, settings, lookup) {
     }
     begin.onclick = async () => {
       clear()
+      capturing = true
+      root.classList.add('listening')
       const ticket = permission
       begin.disabled = true
       try {
@@ -165,6 +244,8 @@ export function player(root, settings, lookup) {
           clearTimeout(timer)
           input.getTracks().forEach((t) => t.stop())
           if (ticket !== permission || !container.isConnected) return
+          capturing = false
+          root.classList.remove('listening')
           const blob = new Blob(parts, { type: rec.mimeType })
           end.disabled = true
           begin.disabled = false
@@ -191,23 +272,15 @@ export function player(root, settings, lookup) {
       }
     }
   }
-  function speak(text) {
-    stop()
-    const voice = window.speechSynthesis?.getVoices().find((v) => v.localService && v.lang.startsWith('ar'))
-    if (!voice) return status('لا يوجد صوت إرشاد عربي محلي')
-    const u = new SpeechSynthesisUtterance(text)
-    u.voice = voice
-    u.lang = voice.lang
-    u.volume = +settings.volume
-    speechSynthesis.speak(u)
-  }
   return {
     play,
     mic,
     stop,
     clear,
     speak,
+    celebrate,
     preview: (blob) => {
+      if (capturing) return false
       stop()
       return playBlob(blob)
     },

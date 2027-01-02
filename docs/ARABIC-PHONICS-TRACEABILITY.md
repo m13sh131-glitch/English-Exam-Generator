@@ -95,7 +95,7 @@ Run the Node file with `node --test tests/phonics.mjs`. Python filenames below u
 | P09 | General child theme → dedicated art | phonics-art.js, phonics.css | Six browser captures inspected | Limited ambient interactions and character poses |
 | P10 | New → 28 scene configurations | phonics-art.js, phonics-data.js | Node rendered distinct scenes, phonics opened all | Shared landscape components. More scene-specific objects open |
 | P11 | No dictionary → 140 illustrated words | phonics-art.js, phonics-data.js | Node renders and UI picture counts passed | Symbolic art and shared motion remain. Check meaning individually |
-| P12 | New → Noura and guidance | phonics-art.js, phonics-player.js | Demo and offline lesson showed owl and written cues | Some gestures share poses. Spoken help requires a local voice |
+| P12 | New → Noura and guidance | phonics-art.js, phonics-player.js | Demo and offline lesson showed owl and written cues | Optional offline prompts and beak movement. No precise lip sync or human approval |
 | P13 | New → open progress map | phonics.js, phonics-teacher.js | phonics, phonics_teacher passed | Path arranged in groups. Assignments apply to the workspace |
 | P14 | 100 legacy settings → 20 additional activities | phonics-games.js | phonics_games completed, replayed and saved all 20 | Related choice games share controls. Random decks not exhaustive |
 | P15 | New → contextual sukun | phonics-data.js, phonics-games.js | Node checked six examples, games 6 and 17 passed | Additional dedicated writing and animated segmentation open |
@@ -136,3 +136,9 @@ Next · Check the illustrated exam save race in B02, then P06 and P12. Compare l
 All 418 references were regenerated locally and 14 guidance prompts added. See [signal measurements and review gaps](ARABIC-AUDIO-QUALITY-REPORT.md). No human approval, Saudi dialect or precise emphatic articulation is asserted. No older audio fallback.
 
 Next · Connect the 14 coach phrases to offline listening, practice and feedback. Cancel speech during recordings and on navigation. Keep separate user controls and test real decoding.
+
+### P07, P08, P12, P18 and P25 · Offline Noura
+
+The same player handles Noura, local reference overrides, playback and recording exclusion. Narration and a short nonmusical reward effect have separate opt-in controls. A beak motion follows the speaking state and a lean indicates listening. Both respect reduced motion. The offline coach test verified captions, changing praise, replay interruption, mute and capture exclusion. The 20-game, five-state axe and teaching studio tests passed.
+
+Next · B07 changed and partially erased marks, then P15 and P16 animated sukun assembly and contextual writing.

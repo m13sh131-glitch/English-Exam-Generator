@@ -61,6 +61,8 @@ export function games(ctx, id) {
           .join('') +
         '</div></section>',
       'اختر لعبة. يمكنك المحاولة متى شئت!',
+      undefined,
+      'ready',
     )
     $('myWorld').onclick = () => lesson()
     root.querySelectorAll('[data-game]').forEach((el) => (el.onclick = () => games(ctx, +el.dataset.game)))
@@ -81,6 +83,8 @@ export function games(ctx, id) {
         btn('الدرس', 'id="myWorld"') +
         '</div></section>',
       instruction,
+      undefined,
+      id === 12 ? 'write' : id === 6 || id === 17 ? 'closed' : id === 19 ? 'listen' : 'choose',
     )
     $('againPh').onclick = again
     $('listPh').onclick = menu
@@ -89,7 +93,10 @@ export function games(ctx, id) {
   function judge(ok, target, answer, final = true) {
     if (done) return
     track('result', target, ok, answer)
-    if (!ok) mistakes++
+    if (!ok) {
+      mistakes++
+      sound.speak('retry')
+    }
     $('feedbackPh').textContent = ok ? (final ? 'أحسنت يا بطل!' : 'رائع! استمر') : 'هيا نحاول مرة أخرى!'
     if (ok && final) win()
   }
@@ -97,7 +104,7 @@ export function games(ctx, id) {
     if (done) return
     done = true
     if (typeof id === 'number') track('games', id)
-    sound.stop()
+    sound.celebrate()
     $('feedbackPh').textContent = mistakes ? 'ممتاز! واصلت المحاولة.' : 'رائع! اكتمل النشاط.'
     if (settings.rewards) {
       root.classList.add('won')
