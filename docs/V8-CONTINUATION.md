@@ -882,3 +882,15 @@ Tests · Passed tests/reconcile.py (wrong file, cancellation, quota, two revisio
 Remaining work and limitations · Hashes cannot recover missing rows. Invalid or missing grades require a trusted backup. Native print review, physical storage failure and both matrices remain open.
 
 Next step · P25 and B02. Preserve omitted phonics records on older JSON and segmented restores. Add private backup disclosure and test both formats.
+
+### Include saved phonics profiles and teacher recordings in private workspace backups
+
+Latest engineering commit `ae70d27ef1ac` · B02, P25, P26. Added consent, counts, school validation, stale restore protection and earlier format compatibility. Updated both matrices.
+
+Modified files · .github/workflows/test.yml docs/ARABIC-PHONICS-TRACEABILITY.md docs/PRIVACY.md docs/V8-TRACEABILITY.md shared/archive.js shared/vault.js student-sw.js teacher/arabic.js teacher/workspace.js tests/phonics_backup.py and this log.
+
+Tests · Offline phonics_backup, recovery including a 12,643,084-byte backup, and phonics_teacher passed. The separate gradebook test and labels audit also passed.
+
+Remaining work and limitations · An older Hub cannot read a new archive containing a school. Use trusted private files. A separate hosted E2E failure occurred on immediate navigation after exam save in 53236105455.
+
+Next step · Queue the illustrated exam save behind a lock in tests/browser.py. Verify that Saved Exams shows the newly committed work even on immediate navigation. Then resume P06 and P12.
