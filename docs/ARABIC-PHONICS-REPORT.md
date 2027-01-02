@@ -10,7 +10,7 @@ Open عالم الحروف العربية in Library or Kids Zone, or use `?phon
 ![Duck pond and seven cards](screens/phonics-pond.png)
 [Phone layout](screens/phonics-phone.png) · [Activities](screens/phonics-games.png) · [Guided writing](screens/phonics-pen.png) · [Teacher tools](screens/phonics-tools.png)
 
-The accompanying 25.15-second silent recording, `Arabic-Phonics-World-beta.4.mp4`, shows an actual Chromium session including the map, Baa, a word, balloons, tracing and teacher tools. It contains no microphone track. The recorder reported a late frame acknowledgement after tab closure. FFmpeg encoded the captured frames and the output was decoded independently. The screenshots and recording use test data.
+The 37.96-second demo, `Arabic-Phonics-World-beta.4.mp4`, uses actual Chromium frames. The audio was reconstructed from the exact files and timing of 15 observed playback events. It contains no learner recordings. The [offline playback log](evidence/beta.4/playback.txt) covers every unique lesson reference in a separate test.
 
 ## Coverage and acceptance
 

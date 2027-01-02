@@ -49,6 +49,11 @@ python tests/renderer_recovery.py
 CRASH_BROWSER=1 python tests/renderer_recovery.py
 python tests/browser_zoom.py
 WITH_LIVE=1 python tests/mixed.py
+python tests/reconcile.py
+python tests/educator.py
+python tests/phonics_backup.py
+python tests/phonics_coach.py
+python tests/sukun.py
 python tests/phonics.py
 python tests/phonics_games.py
 python tests/phonics_teacher.py

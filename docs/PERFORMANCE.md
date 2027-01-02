@@ -1,17 +1,17 @@
 # Browser performance comparison
 
-Chromium 156.0.8078.79, Linux loopback, 5 alternating pairs. Commits `13c3bfef5304` and `bafe7d86d86e`. Each sample uses a new browser context at 1440 × 960. Run `python tests/compare.py`. Values are medians [lower, upper quartile] in milliseconds unless indicated. Budgets are local investigation thresholds, not user-facing promises.
+Chromium 156.0.8078.79, Linux loopback, 5 alternating pairs. Commits `13c3bfef5304` and `a9866b31f59b`. Each sample uses a new browser context at 1440 × 960. Run `python tests/compare.py`. Values are medians [lower, upper quartile] in milliseconds unless indicated. Budgets are local investigation thresholds, not user-facing promises.
 
 | Workload | beta.3 | beta.4 | Budget | Result |
 |---|---|---|---|---|
-| Library | 484.00 [469.20, 609.70] | 508.90 [495.90, 515.60] | 1200 | within |
-| Offline reload | 138.80 [136.60, 181.70] | 135.40 [130.20, 140.00] | 900 | within |
-| 20 bank filters | 12.00 [10.70, 21.70] | 12.10 [12.00, 15.10] | 350 | within |
-| Generate 100 | 44.60 [42.60, 50.00] | 47.20 [42.80, 53.80] | 1500 | within |
-| Designed PDF | 196.61 [165.93, 312.81] | 223.11 [206.76, 259.36] | 4000 | within |
-| Editable DOCX | 51.25 [47.62, 58.14] | 35.26 [32.06, 36.31] | 2500 | within |
-| Open game | 17.60 [17.50, 19.80] | 26.30 [26.10, 26.60] | 1000 | within |
-| OMR sheet | 76.60 [68.20, 81.80] | 64.10 [63.00, 69.20] | 120 | within |
+| Library | 603.10 [535.80, 734.50] | 581.70 [575.90, 603.50] | 1200 | within |
+| Offline reload | 146.40 [138.80, 149.80] | 130.50 [119.70, 132.00] | 900 | within |
+| 20 bank filters | 10.80 [10.50, 12.10] | 12.30 [11.10, 12.50] | 350 | within |
+| Generate 100 | 42.60 [42.60, 43.00] | 35.30 [34.40, 39.40] | 1500 | within |
+| Designed PDF | 165.96 [161.84, 233.26] | 233.75 [177.97, 239.53] | 4000 | within |
+| Editable DOCX | 41.89 [39.22, 48.31] | 29.14 [23.55, 30.48] | 2500 | within |
+| Open game | 19.90 [18.90, 24.60] | 16.70 [14.80, 17.00] | 1000 | within |
+| OMR sheet | 72.50 [53.00, 72.90] | 66.20 [58.50, 70.90] | 120 | within |
 | Subresources (KiB) | 125.62 [125.62, 125.62] | 126.11 [126.11, 126.11] | 160 | within |
 | Heap (MiB) | 2.70 [2.70, 2.70] | 2.70 [2.70, 2.70] | 8 | within |
 
@@ -19,19 +19,21 @@ Library and offline reload measure navigation load events. Offline reload follow
 
 ## Services and large workspace
 
-Run `python tests/compare_services.py` with Tesseract English data. The local host sample measures 60 simulated subscribers. The backup uses 150 synthetic plans. Medians and inclusive quartiles are reported in ms unless the row says bytes. The raw [browser](evidence/beta.4/performance.json) and [service](evidence/beta.4/performance-services.json) samples preserve both revisions. Tooling and the audit ran during part of the service series, so compare small differences cautiously.
+Run `python tests/compare_services.py` with Tesseract English data. The local host sample measures 60 simulated subscribers. The backup uses 150 synthetic plans. Medians and inclusive quartiles are reported in ms unless the row says bytes. The raw [browser](evidence/beta.4/performance.json) and [service](evidence/beta.4/performance-services.json) samples preserve both revisions. A separate offline playback sweep overlapped browser and service measurements, so compare small differences cautiously.
 
 | Workload | beta.3 | beta.4 | Budget | Result |
 |---|---|---|---|---|
-| Host 60 seats | 1.94 [1.17, 3.20] | 1.06 [1.03, 1.14] | 100 | within |
+| Host 60 seats | 1.54 [1.13, 1.68] | 0.97 [0.86, 1.17] | 100 | within |
 | JSON bytes | 13980.00 [13980.00, 13980.00] | 13980.00 [13980.00, 13980.00] | — | size |
-| English OCR | 381.67 [314.36, 419.11] | 372.98 [326.25, 485.60] | 2000 | within |
-| Save 150 plans | 755.50 [531.20, 782.80] | 580.70 [556.70, 639.50] | 3000 | within |
-| Restore 150 plans | 324.30 [298.70, 337.90] | 357.40 [336.00, 447.10] | 5000 | within |
+| English OCR | 259.26 [250.16, 277.97] | 249.61 [242.51, 264.54] | 2000 | within |
+| Save 150 plans | 538.70 [517.30, 609.10] | 461.10 [422.80, 528.80] | 3000 | within |
+| Restore 150 plans | 302.70 [284.60, 316.80] | 324.80 [259.50, 341.50] | 5000 | within |
 | File bytes | 10524426.00 [10524426.00, 10524426.00] | 10524426.00 [10524426.00, 10524426.00] | — | size |
 
-The library and generation medians increased 24.9 and 2.6 ms. The designed visual PDF increased 26.5 ms and game opening increased 8.7 ms. Median OMR and Word times fell 12.5 and 15.99 ms. Filtering was near parity and the cold library heap estimate was unchanged. Grade indexing and reuse of normalized tokens avoid repeating work, but these measurements cannot isolate their effect. All medians met the local thresholds. The slower cases remain optimization targets. Profile first-open module parsing, layout and image encoding separately before changing caches. Preserve the validation, revision and accessibility checks.
+Every timed workload was within its local budget. Median designed PDF export increased by 67.79 ms, 20 filters by 1.5 ms and restoring 150 plans by 22.1 ms. The quartiles overlap. Repeat isolated trials before attributing a cause. Profile font and page encoding separately from download latency and measure restore validation separately from the transaction.
 
-## Phonics
+## Arabic Phonics World
 
-[Script](evidence/beta.4/animation.py) · [Output](evidence/beta.4/animation.txt). Chromium 156 on Linux, two disposable contexts with motion enabled. The map appeared in 1467 ms at 1366 × 960 and 1345 ms at 390 × 844. After selecting the door, both samples had 90 frame intervals with 16.7 ms median, 16.8 ms p95 and zero intervals above 50 ms. Approximate JS heap was 7.44 MB and encoded subresources were 2,281,628 bytes per sample. The service worker also caches the allowlist. Frame callbacks do not measure presentation quality on real phones, energy use, GPU load or long-session memory growth.
+Run the [animation probe](evidence/beta.4/animation.py) against the local server on port 8137. At widths 1366 and 390, the [headless Chromium sample](evidence/beta.4/animation.txt) reached the map in 1663 and 1287 ms. Each sample measured 90 frame intervals. Both had a median of 16.7 ms, with 95th percentiles of 16.7 and 16.8 ms and zero intervals above 50 ms. Approximate heap was 9.8 MB. Encoded subresources reached 3,445,356 bytes, up from 2,281,628 in the earlier beta.4 sample.
+
+Run `python -u docs/evidence/beta.4/playback.py` with that server available. Once offline caching completed the [playback test](evidence/beta.4/playback.txt) disabled the network and played the 418 unique references at normal speed in 333.28 s. Median click to playing event took 17.7 ms and the 95th percentile took 103.7 ms. Every file digest matched its displayed reference. No player blob URLs remained on return to the map. The largest end-of-world heap sample was 10,673,765 bytes. These samples do not measure physical speaker latency, battery use or sustained GPU load.

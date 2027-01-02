@@ -89,7 +89,7 @@ Run the Node file with `node --test tests/phonics.mjs`. Python filenames below u
 | P03 | Alphabet tracing → interactive lessons | phonics-data.js, phonics.js | phonics opened 28 × 7, five pictures and four positions per lesson | Check ligatures on physical devices |
 | P04 | No inventory → 196 core and 54 extra | phonics-data.js | Node passed hamza, joins, sukun and inventory | Qualified language review open |
 | P05 | New → RTL cards | phonics.js, phonics.css | phonics passed card geometry and Baa playback | Inspect diacritics across fonts and devices |
-| P06 | No references → playable, pending review | assets/phonics-audio.js, scripts/phonics-audio.py, phonics-player.js | phonics passed 418 signals and 84 durations | 0 human approvals. Verified MSA voices needed |
+| P06 | No references → playable, pending review | assets/phonics-audio.js, scripts/phonics-audio.py, phonics-player.js | 418 offline playback IDs and hashes, 14 cues decoded, 84 length pairs | 0 human approvals. Verified MSA voices needed |
 | P07 | Generic microphone → guided repetition | phonics-player.js, phonics.js | phonics passed prompts, permission denial, fake device and discard | Real microphones and voice availability vary |
 | P08 | New → timed highlights and motion | phonics.js, phonics.css | phonics and demo show selected patterns | Only selected constructions observed. More detailed transitions open |
 | P09 | General child theme → dedicated art | phonics-art.js, phonics.css | Six browser captures inspected | Limited ambient interactions and character poses |
@@ -109,7 +109,7 @@ Run the Node file with `node --test tests/phonics.mjs`. Python filenames below u
 | P23 | Existing responsive shell → RTL child controls | phonics.css, phonics.js | phonics, phonics_accessibility, browser_zoom passed five axe states, widths and zoom | Screen reader, phone, tablet and pen trials open |
 | P24 | New → local reusable assets | phonics-art.js, phonics.css, student-sw.js | python docs/evidence/beta.4/animation.py measured 90 intervals per width | Headless timing only. Battery and GPU use unmeasured |
 | P25 | Hub vault → private and teaching files | shared/vault.js, phonics-teacher.js, student-sw.js | Offline playback, corrupt file rejection and restoration passed | Private backup now integrated. Prior versions and exports may retain data |
-| P26 | Older suites → Node and five browser suites | tests/phonics*.py, tests/portability.py | Chromium detailed, Firefox, WebKit and Edge offline smoke passed | No full matrix of devices, words and activities |
+| P26 | Older suites → Node, browser suites and exhaustive reference playback | tests/phonics*.py, tests/portability.py | Chromium detailed, Firefox, WebKit and Edge offline smoke passed | No full matrix of devices, words and activities |
 | P27 | Existing → maintained | docs/LICENSES.md, lockfiles | Local assets, public standard runners and free tools | No paid speech, inference, deployment or signing |
 | P28 | Existing log → two matrices | docs/V8-CONTINUATION.md | git log and branch checkpoints | Next step in final log |
 | P29 | Earlier deliverables → review package | scripts/package.py, docs/evidence/beta.4 | Local ZIP checks, demo decode and Windows runner | Temporary native artifact. Pending education and field checks above |
@@ -154,3 +154,9 @@ Next · P22 verify both document writers on 784 combinations. Keep the complete 
 The complete [print log](evidence/beta.4/print-matrix.txt) covers all 784 letter, worksheet and mode combinations in both formats. The local MP4 uses 639 captured browser frames and the exact 15 reference and cue files identified by observed playback events. Their starts are aligned to the recorded event times. It is a reconstructed soundtrack, with no student media. Decoding H.264 and AAC succeeded. The sukun test now waits for the actual workshop controls after a 20 ms assumption failed under load.
 
 Next · Record the 418-control playback sweep, complete the native and local regression report, and attach review archives and checksums.
+
+### P06, P24, P26, P29 · Playback and performance
+
+The [offline run](evidence/beta.4/playback.txt) played every reference at normal speed. All 418 unique lesson button IDs, player IDs and blob digests matched. Navigation released all observed playback URLs. See [measurements and reproduction steps](PERFORMANCE.md). The updated [hosted checks](evidence/beta.4/hosted.txt) include the sukun workshop, new cues and old backups. Human sign-off remains zero. Native Word pagination and sustained device checks are still open.
+
+Next · P16. After B02, add a contextual stroke example for a joined sukun pair to the existing workshop and test isolated, connected, non-joining, keyboard and reduced-motion cases before extending it across letters. Keep the freehand route available.

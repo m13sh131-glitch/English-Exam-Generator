@@ -23,6 +23,12 @@
       "About"
     ]
   },
+  "Accept reviewed gradebook": {
+    "lookup": "اعتماد السجل بعد المراجعة",
+    "views": [
+      "Backups"
+    ]
+  },
   "Add at least four pairs": {
     "lookup": "إضافة أربعة أزواج على الأقل",
     "views": [
@@ -306,6 +312,12 @@
       "Backups"
     ]
   },
+  "Download this gradebook": {
+    "lookup": "تنزيل سجل الدرجات المعروض",
+    "views": [
+      "Backups"
+    ]
+  },
   "Draft questions": {
     "lookup": "صياغة الأسئلة",
     "views": [
@@ -494,6 +506,12 @@
   },
   "Inspect backup": {
     "lookup": "فحص النسخة الاحتياطية",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Inspect gradebook conflict": {
+    "lookup": "فحص تعارض سجل الدرجات",
     "views": [
       "Backups"
     ]
@@ -913,6 +931,12 @@
       "Exam Studio"
     ]
   },
+  "Review an older gradebook edit": {
+    "lookup": "مراجعة تعديل قديم لسجل الدرجات",
+    "views": [
+      "Backups"
+    ]
+  },
   "Review and save paper": {
     "lookup": "مراجعة الاختبار وحفظه",
     "views": [
@@ -999,7 +1023,7 @@
     ]
   },
   "Search questions": {
-    "lookup": "Search questions",
+    "lookup": "البحث في الأسئلة",
     "views": [
       "Question Bank"
     ]
@@ -1175,6 +1199,12 @@
       "Listening"
     ]
   },
+  "Try a sample class": {
+    "lookup": "جرّب فصلًا توضيحيًا",
+    "views": [
+      "Library"
+    ]
+  },
   "Unit": {
     "lookup": "الوحدة",
     "views": [
@@ -1193,6 +1223,12 @@
       "Planner"
     ]
   },
+  "Use only if an older app changed marks. Close older clients first. Only the present gradebook is available here. Check your other backups for missing marks.": {
+    "lookup": "استخدم هذا الخيار فقط إذا تغيّرت الدرجات في إصدار قديم. أغلق الإصدارات القديمة أولًا. يظهر السجل الحالي فقط. راجع النسخ الأخرى بحثًا عن درجات مفقودة.",
+    "views": [
+      "Backups"
+    ]
+  },
   "Use reviewed questions": {
     "lookup": "استخدام الأسئلة المراجعة",
     "views": [
@@ -1204,6 +1240,12 @@
     "lookup": "تقرير التحقق",
     "views": [
       "Exam Studio"
+    ]
+  },
+  "Verify downloaded copy": {
+    "lookup": "التحقّق من النسخة المنزّلة",
+    "views": [
+      "Backups"
     ]
   },
   "Week containing": {

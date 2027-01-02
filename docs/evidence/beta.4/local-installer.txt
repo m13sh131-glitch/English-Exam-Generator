@@ -1,12 +1,8 @@
 Local unsigned Linux cross-build · npm run cross:windows
-NSIS and inner 7z archive integrity checks, embedded ASAR byte comparison, file and SHA-256 checks
-Verified x64 executable and packaged files. Installer checksum 5c23f3cfa48eb575c46d59a835de78a0ff7735fe5830bf4e1410e3806766d1a2  English-Teacher-Hub-Setup-8.0.0-beta.4.exe
+Verified x64 executable and packaged files. Installer checksum c8b95b1a4c7d9cf66046fed21e203ff026db4bc3cf12453c2464ce9373ca70dc  English-Teacher-Hub-Setup-8.0.0-beta.4.exe
 SubType = NSIS-3 Unicode
 Everything is Ok
 Everything is Ok
 Installer ASAR matches source-verified ASAR.
 desktop-stage/dist/win-unpacked/English Teacher Hub.exe: PE32+ executable for MS Windows 10.00 (GUI), x86-64, 15 sections
-English-Teacher-Hub-Setup-8.0.0-beta.4.exe: OK
-English-Teacher-Hub-8.0.0-beta.4-desktop-source.zip: OK
-English-Teacher-Hub-8.0.0-beta.4-web.zip: OK
 English-Teacher-Hub-Setup-8.0.0-beta.4.exe: OK

@@ -1,0 +1,30 @@
+1 13 played 11.43 s 10650455 heap bytes
+2 28 played 23.8 s 9831556 heap bytes
+3 43 played 36.8 s 10213158 heap bytes
+4 58 played 49.19 s 9652975 heap bytes
+5 73 played 61.66 s 10072002 heap bytes
+6 88 played 73.43 s 9856453 heap bytes
+7 103 played 85.71 s 9853920 heap bytes
+8 118 played 98.26 s 9885863 heap bytes
+9 133 played 109.89 s 10123510 heap bytes
+10 148 played 121.15 s 9947257 heap bytes
+11 163 played 132.91 s 9930451 heap bytes
+12 178 played 144.27 s 9934792 heap bytes
+13 193 played 156.4 s 9738654 heap bytes
+14 208 played 169.03 s 10189328 heap bytes
+15 223 played 181.52 s 10482912 heap bytes
+16 238 played 193.01 s 10207410 heap bytes
+17 253 played 204.61 s 10673765 heap bytes
+18 268 played 216.83 s 10024821 heap bytes
+19 283 played 229.69 s 10230660 heap bytes
+20 298 played 241.33 s 10023304 heap bytes
+21 313 played 253.05 s 9727101 heap bytes
+22 328 played 264.6 s 10145624 heap bytes
+23 343 played 275.96 s 9910027 heap bytes
+24 358 played 287.81 s 10219211 heap bytes
+25 373 played 299.1 s 10177683 heap bytes
+26 388 played 310.69 s 10171880 heap bytes
+27 403 played 322.0 s 9785336 heap bytes
+28 418 played 333.28 s 9957997 heap bytes
+156.0.8078.79 offline. All 418 playback events, digests and displayed IDs matched. No outstanding player blob URLs after navigation.
+Button to playing event median and p95, ms 17.7 103.7

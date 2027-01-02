@@ -4,12 +4,9 @@
 
 The two beta.4 phases ended at 3ba4af0150dd on feature/v8-intelligent-education. Both the remote ref and draft PR #2 matched. The working tree was clean, with no comments on the PR and green CI 53197666739. Main remained at e63f151cce6b. The owner rejected the 418 synthetic references and authorized universal iOS and iPadOS development. The [beta.4 acceptance record](V8-BETA4-REPORT.md), [phonics report](ARABIC-PHONICS-REPORT.md), original matrices and [roadmap](ROADMAP.md) remain the baseline.
 
-## Order of work
+## Current scope
 
-1. Check small voice inputs and usage rights. No speech service, paid APIs, billing, automatic large model downloads or signing secrets.
-2. Replace the references, verify playback and improve Noura and child interactions.
-3. Bundle the shared app locally and build native Apple adapters. Verify the device archive and simulator targets separately.
-4. Verify Windows upgrade, PWA, backups and the regression suite. Keep any unverified work explicit. No merge, public deployment or release.
+The latest continuation request returned to the original 24-section beta.4 brief and its 30-section Arabic supplement. The package version stays at 8.0.0-beta.4. The [current report](V8-BETA4-REPORT.md) and the two matrices track the continued work. The compact voice experiment led to 418 new references and 14 coach cues in the shared app. See [quality](ARABIC-AUDIO-QUALITY-REPORT.md) and [licenses](ARABIC-AUDIO-LICENSES.md). Human review is outstanding. The Apple-specific work and a beta.5 release remain unbuilt. No signing, deployment or publication occurred.
 
 ### 01–04, 30–31 · Recover beta.4 and gate compact Arabic voice evaluation on the published license
 

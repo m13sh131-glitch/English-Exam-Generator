@@ -16,11 +16,15 @@ Select **العربية** for Arabic controls and right-to-left navigation. Some
 
 ## Arabic Phonics World · عالم الحروف العربية
 
-Launch from Library, Kids Zone or [the local map](http://127.0.0.1:8137/?phonics). Choose one of 28 destinations for seven sound cards, illustrated vocabulary, games and tracing. All 418 bundled audio references require human review. Use the teacher studio to replace them and **save a separate private phonics backup**. Keep both backups away from learners.
+Launch from Library, Kids Zone or [the local map](http://127.0.0.1:8137/?phonics). Choose one of 28 destinations for seven sound cards, illustrated vocabulary, games and tracing. The sukun workshop combines paired listening, building and writing. All 418 bundled references and 14 optional Noura prompts require human review. Use the teacher studio to replace references. New private workspace backups include saved phonics data after confirmation. The separate phonics backup is also available. Keep both private.
 
 [دليل المعلّم](docs/ARABIC-PHONICS-GUIDE.md) · [Activity and print guide](docs/ARABIC-PHONICS-REPORT.md) · [Audio audit](docs/ARABIC-PHONICS-AUDIO-AUDIT.md)
 
 ![Baa cards and pond](docs/screens/phonics-pond.png)
+
+## Review teaching materials
+
+[Independent review packets](docs/EDUCATOR-REVIEW.md) support local blind readings and reconciliation. The [question audit](docs/BANK-AUDIT.md) shows the open verification gap. Backups can now reconcile an older gradebook edit after you verify the downloaded copy. See [private data and recovery](docs/PRIVACY.md).
 
 ## Try a sample class
 
