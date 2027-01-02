@@ -966,3 +966,15 @@ Tests · 57 Node tests, 8,102-assignment audit, 1,735 unique review records, nar
 Remaining work and limitations · One overlap between the editorial and correction queues. Zero formal approvals, 4,800 still required. Review codes cannot prove identity. Native, hosted and other local checks are in progress.
 
 Next step · Record all 784 P22 combinations, final regression and Windows evidence. Check the latest remote PR workflow before packaging.
+
+### Verify every Arabic worksheet mode and capture the offline workshop
+
+Latest engineering commit `543ff9a0e293` · P22, P23, P26, P29. Exercised 28 letters by 14 materials by both color modes, updated screenshots, recorded the offline demo with observed playback timings and hardened the workshop test after the fixed delay failed under load.
+
+Modified files · docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/evidence/beta.4/print-matrix.txt docs/evidence/beta.4/print_samples.py docs/screens/phonics-games.png docs/screens/phonics-map.png docs/screens/phonics-pen.png docs/screens/phonics-phone.png docs/screens/phonics-pond.png docs/screens/phonics-sukun.png docs/screens/phonics-tools.png tests/sukun.py and this log.
+
+Tests · 784 tagged A4 PDFs, 784 editable DOCX files, ZIP integrity, 28 workshop routes and the 639-frame recording with 15 playback events passed. Windows runner 53237620590 passed.
+
+Remaining work and limitations · Native Word geometry, physical printing, human pronunciation and device trials remain open. See both traceability records.
+
+Next step · Check the 418-control offline playback evidence, local and hosted results, then package and checksum the review files. No merge or deployment.
