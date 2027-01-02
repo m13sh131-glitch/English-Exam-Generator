@@ -1,4 +1,4 @@
-Web ZIP SHA256 8be6a5257bed7b7cbcf17e7a3bbcb522f697b56994e7d63db462b09cc0131607
+Web ZIP SHA256 77689b97bc0ae84e5ff616343f4fb26d3166e4ec159d438c42c06209bec35202
 Chromium 156.0.8078.79 fixed deck, reduced motion, one offline profile
 World 1 20 wins and replays verified, progress stored
 World 2 20 wins and replays verified, progress stored

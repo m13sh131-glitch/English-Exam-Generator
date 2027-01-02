@@ -1,23 +1,23 @@
-Selected job output from public GitHub Actions runs. The Windows and alternate browser jobs used 185776440c52. The standalone Chromium sibling stopped on an obsolete scanner assertion. The later PR run at a9866b31f59b includes the corrected test and passed.
-Windows artifact 18441765220 expires 2027-01-05 02:50:48 UTC. ZIP SHA-256 1705981ed00995532fb8752508ca8da1a6e14a633358ce40898ad166473eb92e.
+Selected output for product build 0fd929d2a8c1, feature/v8-intelligent-education. All three workflow runs completed successfully.
+Unsigned Windows archive 18458286400 expires 2027-01-05 at 09:33:36 UTC. ZIP SHA-256 7bf4195011cfc4adcaef5179f76381f30c0f6a98f1d0431c958b36e78a53a665.
 
-https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53237620590/job/164865234570
-Verified x64 executable and packaged files. Installer checksum bc2f37ab8de7e4401e2abd851df42fc4dfa70778885a101a63e5c92595ef69cf  English-Teacher-Hub-Setup-8.0.0-beta.4.exe
+https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53278520213/job/164995619541
+Verified x64 executable and packaged files. Installer checksum 64f778804a922a3b98edcaae0c1864e3c7e996d1fbc93035fbe5fe885f8d155d  English-Teacher-Hub-Setup-8.0.0-beta.4.exe
 Upgraded, started offline, retained V7 record and saved and verified PDF header and DOCX using the native dialog
 edge 159.0.4402.55 Arabic map, seven patterns, offline game and handwriting passed
 edge 159.0.4402.55 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
 
-https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53237623656/job/164865239983
+https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53278522632/job/164995704740
 firefox 153.0 Arabic map, seven patterns, offline game and handwriting passed
 firefox 153.0 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
 webkit 26.5 Arabic map, seven patterns, offline game and handwriting passed
 webkit 26.5 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
 
-https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53238497085/job/164868098708
-ℹ pass 57
+https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53278525296/job/164995684302
+ℹ pass 60
 100 activity completions and restarts passed
 Revision guards, previous version and startup rollback after simulated interruption passed
-Large segmented backup bytes, save ms, restore ms and record counts [12643084, 153.89999999999418, 212, 150, 30]
+Large segmented backup bytes, save ms, restore ms and record counts [12643084, 175.09999999999127, 220.90000000000873, 150, 30]
 Interrupted restore blocked four legacy writers and a partial snapshot. Recovery and draft retry passed.
 Shared lock, simultaneous submissions, duplicate conflict and draft retry passed
 Private phonics disclosure, old/new JSON and segmented backups, invalid data and stale restore passed
@@ -28,15 +28,19 @@ chromium 159.0.8154.112 Arabic map, seven patterns, offline game and handwriting
 chromium 159.0.8154.112 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
 Grid drag, bounds, layers, page copies, undo, templates, restore and 3 independent student exports passed
 Two classes, three activities, scoped histories, private roster reuse, missing work, CSV, deletion and backup passed
-26 lowercase, 8 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed
+26 lowercase, 72 positional forms, 8 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed
 Written responses, two editions across HTML, DOCX, PDF, half marks, restore and analytics passed
+Offline prompt draft, overlapping tabs, cancellation, undo, redo, aborted transaction, quota error, retry, publication and discard passed
 Mixed task privacy, 5 choices, safe written response, manual scores and ignored forged credits passed
 Touch layouts, local microphone permission denial, mock capture and deletion passed
 418 references and 14 Noura MP3 buffers decoded with signal and 84 short/long duration pairs ordered
 Offline reload, playback and missing clip fallback passed
 Offline voice, captions, two praise cues, reduced motion, interruption, capture, replay and mute passed
-28 worlds, 88 distinct sukun models, joining, feedback, writing, narrow offline view and axe passed
+28 worlds, 88 distinct traced sukun models, joining, feedback, writing, narrow offline view and axe passed
+4295 blind items prepared in artifacts/reviews
 Offline illustrated packet, narrow layout, validation, response download and reconciliation passed
+Blocked close, pending state and post-commit offline reload passed
+Normal shuffle, all 28 worlds, 84 completions and late playback events passed
 Class reporting, XLSX, eight weeks, 40 daily plans and planner deduplication passed
 Isolated mock reviewer only. Content, mic, import, playback gate, recovery and checksum rejection passed
 Two-browser live join, submit, reload, reveal, CSV and closure passed

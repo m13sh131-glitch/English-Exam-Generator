@@ -1,79 +1,82 @@
-Local V8.0.0-beta.4 review. Test data only. See docs/INSTALL.md for prerequisites.
-Product checkpoint 185776440c52. The last test-only correction was 543ff9a0e293.
-The 55-test run preceded two independent educator fixtures. The 57-test run follows below.
+Beta.4 integrated check. Disposable synthetic data. Reproduction steps in docs/INSTALL.md.
+The local sequence began on the spelling revision ac8fe1a5e96f. Reading changes followed during
+the suite. The subsequent reading, packaging, upgrade and browser results below supplement it.
+GitHub Actions repeated the full PR suite at 0fd929d2a8c1 with 60/60 Node checks.
 
 Exam and answer key generated successfully.
 Python CLI and balanced answer check passed
 
-added 12 packages in 8s
-
 > english-teacher-hub@8.0.0-beta.4 test
-> node --test tests.mjs tests/core.mjs tests/v8.mjs tests/beta4.mjs tests/phonics.mjs tests/contracts.mjs tests/scanner.mjs tests/live.mjs
+> node --test tests.mjs tests/core.mjs tests/v8.mjs tests/beta4.mjs tests/educator.mjs tests/phonics.mjs tests/contracts.mjs tests/scanner.mjs tests/live.mjs
 
-✔ all grades have at least 400 valid items (18.259383ms)
-✔ unique IDs (0.803463ms)
-✔ ordered answers (38.967815ms)
-✔ balanced answers (41.81072ms)
-✔ invalid counts rejected (0.568173ms)
-✔ bank corrections preserve identifiers and verb agreement without counting drills as approvals (24.161376ms)
-✔ independent targets agree across all seven dimensions, infeasibility is explicit (5.114915ms)
-✔ general local speech input is 16 kHz, mono, signed 16-bit PCM (0.688292ms)
-✔ targeted remediation omits used stems, preserves grade and exposes drafts (0.582027ms)
-✔ question extension keeps its exact key in each generated form (2.772983ms)
-✔ validator extension is advisory, repeatable and non-mutating (6.733822ms)
-✔ exporter extension consumes the authorized snapshot only (0.805695ms)
-✔ activity extension adapts choices and labels while retaining the answer (0.472164ms)
-✔ resource extension checks round-trip, source integrity and version (21.200492ms)
-✔ AI adapter example limits context, omits learners and validates structured results (1.15453ms)
-✔ manifest gives every picture a unique label, geometry, source and license (39.256166ms)
-✔ illustrated items and shuffling retain the pictured answer or missing letter (46.027833ms)
-✔ distinct game objectives, bilingual instructions, valid levels and solutions (4.5574ms)
-✔ progress unlocks, adapts and keeps cumulative evidence (0.295904ms)
-✔ packages reject unsafe inputs and duplicate keys (5.54578ms)
-✔ Windows workflow stages all local resources and disables privileged desktop access (35.106107ms)
-✔ register the entire tracing alphabet and check computed arithmetic and time keys (0.928086ms)
-✔ desktop save dialog accepts local exports and focuses the existing profile (5.689621ms)
-✔ Windows installer uses the original icon with a full resolution set (0.476256ms)
-✔ lobby, team grading, answers, expiry and reconnect (67.600699ms)
-✔ local transport requires same origin, bounded requests and limits bursts (130.327976ms)
-✔ 60 waiting seats receive a round, immediate answers and close without leaking keys (64.619753ms)
-✔ separate teacher capabilities, student scopes, weighted results and expiry (97.496204ms)
-{"medianMs":12.196731999999997,"p95Ms":12.870943000000011,"jsonBytes":19800,"rssBytes":87777280}
-✔ 60 loopback WebSocket readers, no early keys, bad actions closed and HTTP fallback (153.106902ms)
-✔ opt-in restart recovery requires the same teacher and seats, expires and deletes (138.996783ms)
-✔ local written inbox never sends keys, strips forged scores and rejects duplicate codes (2.327323ms)
-✔ complete alphabet, seven patterns, contextual sukun and distinct vocabulary (1.487965ms)
-✔ every clip has an explicit unverified manifest entry and long samples last longer (34.781839ms)
-✔ each scene composes its own landscape and illustrated dictionary (5.994524ms)
-✔ synthetic registration, mark rejection and ID mismatch (1494.780858ms)
-✔ external paper grids bind the number of choices, rows and second ID band (1143.573709ms)
-✔ Grid 3 encodes page, activity, form, choice count and total for long exams (741.771436ms)
-✔ erasure residue beside a solid mark and incomplete fills require manual review (36.154323ms)
-✔ snapshots keep independent revisions and reject damage and prototype fields (17.248206ms)
-✔ 100 blueprint sizes produce reproducible aligned keys, exposure and balance (131.485402ms)
-✔ source ranges, quality flags and traceability (4.484046ms)
-✔ analytics handles blanks, variability and small samples (2.42769ms)
-✔ loopback prompt contract limits and model response validation (4.063265ms)
-✔ gradebook round-trip preserves frozen items and rejects bad submissions (27.697417ms)
-✔ private rosters match case-insensitively and survive a gradebook restore (3.056428ms)
-✔ vocabulary model contracts and grapheme-safe tiles (15.019076ms)
-✔ each bundled resource validates, round-trips and carries reuse information (43.5146ms)
-✔ stale, malformed and quota-blocked libraries keep the last good data (3.587813ms)
-✔ review flags similar stems, ambiguous alternatives, spelling, age and inconsistent answers (4.259252ms)
-✔ weighted forms, manual half marks, limits and corrected discrimination (2.247085ms)
-✔ OCR separates lines, flags uncertain words and rejects unsafe raster sizes (0.490336ms)
-✔ fixed Arabic control inventory and volatile demonstration records (1.99967ms)
-✔ worksheet geometry and content are validated before drawing (2.421772ms)
-✔ group reports pool submitted marks and keep unrelated students separate (0.835468ms)
-✔ teacher marked responses require a key, distinct pairs and all credits (0.788104ms)
-ℹ tests 55
+✔ all grades have at least 400 valid items (21.578372ms)
+✔ unique IDs (1.818181ms)
+✔ ordered answers (20.505495ms)
+✔ balanced answers (35.452688ms)
+✔ invalid counts rejected (0.801375ms)
+✔ bank corrections preserve identifiers and verb agreement without counting drills as approvals (46.902926ms)
+✔ independent targets agree across all seven dimensions, infeasibility is explicit (5.726909ms)
+✔ general local speech input is 16 kHz, mono, signed 16-bit PCM (0.606508ms)
+✔ targeted remediation omits used stems, preserves grade and exposes drafts (0.856059ms)
+✔ spelling targets have a meaningful blank and the key and explanation remain private (61.367001ms)
+✔ question extension keeps its exact key in each generated form (2.148093ms)
+✔ validator extension is advisory, repeatable and non-mutating (4.860316ms)
+✔ exporter extension consumes the authorized snapshot only (0.584412ms)
+✔ activity extension adapts choices and labels while retaining the answer (0.942855ms)
+✔ resource extension checks round-trip, source integrity and version (15.485469ms)
+✔ AI adapter example limits context, omits learners and validates structured results (0.861936ms)
+✔ manifest gives every picture a unique label, geometry, source and license (28.155477ms)
+✔ illustrated items and shuffling retain the pictured answer or missing letter (72.957342ms)
+✔ distinct game objectives, bilingual instructions, valid levels and solutions (5.337955ms)
+✔ progress unlocks, adapts and keeps cumulative evidence (0.433437ms)
+✔ packages reject unsafe inputs and duplicate keys (10.202238ms)
+✔ Windows workflow stages all local resources and disables privileged desktop access (50.603473ms)
+✔ register the entire tracing alphabet and check computed arithmetic and time keys (1.070072ms)
+✔ desktop save dialog accepts local exports and focuses the existing profile (2.098263ms)
+✔ Windows installer uses the original icon with a full resolution set (0.534659ms)
+✔ blind review packets cover the correction queue and independent candidates exactly once (22.103102ms)
+✔ two distinct educator codes, stale content, disputed answers and missing evidence (2.186828ms)
+✔ lobby, team grading, answers, expiry and reconnect (29.002891ms)
+✔ local transport requires same origin, bounded requests and limits bursts (128.188116ms)
+✔ 60 waiting seats receive a round, immediate answers and close without leaking keys (33.717847ms)
+✔ separate teacher capabilities, student scopes, weighted results and expiry (67.85456ms)
+{"medianMs":7.9259629999999675,"p95Ms":8.391136000000017,"jsonBytes":19800,"rssBytes":88309760}
+✔ 60 loopback WebSocket readers, no early keys, bad actions closed and HTTP fallback (96.363919ms)
+✔ opt-in restart recovery requires the same teacher and seats, expires and deletes (22.736464ms)
+✔ local written inbox never sends keys, strips forged scores and rejects duplicate codes (2.8033ms)
+✔ complete alphabet, seven patterns, contextual sukun and distinct vocabulary (1.543001ms)
+✔ every clip has an explicit unverified manifest entry and long samples last longer (16.088166ms)
+✔ each scene composes its own landscape and illustrated dictionary (5.485371ms)
+✔ 28 contextual alphabets and 88 closed models use only legal joins and written marks (2.220788ms)
+✔ synthetic registration, mark rejection and ID mismatch (1316.344609ms)
+✔ external paper grids bind the number of choices, rows and second ID band (858.465061ms)
+✔ Grid 3 encodes page, activity, form, choice count and total for long exams (436.001668ms)
+✔ erasure residue beside a solid mark and incomplete fills require manual review (51.87368ms)
+✔ snapshots keep independent revisions and reject damage and prototype fields (21.178672ms)
+✔ 100 blueprint sizes produce reproducible aligned keys, exposure and balance (66.50107ms)
+✔ source ranges, quality flags and traceability (2.958452ms)
+✔ analytics handles blanks, variability and small samples (0.89308ms)
+✔ loopback prompt contract limits and model response validation (1.164634ms)
+✔ gradebook round-trip preserves frozen items and rejects bad submissions (14.685828ms)
+✔ private rosters match case-insensitively and survive a gradebook restore (2.225437ms)
+✔ vocabulary model contracts and grapheme-safe tiles (12.231053ms)
+✔ each bundled resource validates, round-trips and carries reuse information (16.757722ms)
+✔ stale, malformed and quota-blocked libraries keep the last good data (3.880843ms)
+✔ review flags similar stems, ambiguous alternatives, spelling, age and inconsistent answers (4.43376ms)
+✔ weighted forms, manual half marks, limits and corrected discrimination (2.654052ms)
+✔ OCR separates lines, flags uncertain words and rejects unsafe raster sizes (0.455017ms)
+✔ fixed Arabic control inventory and volatile demonstration records (2.975216ms)
+✔ worksheet geometry and content are validated before drawing (1.930459ms)
+✔ group reports pool submitted marks and keep unrelated students separate (2.534921ms)
+✔ teacher marked responses require a key, distinct pairs and all credits (0.815081ms)
+ℹ tests 59
 ℹ suites 0
-ℹ pass 55
+ℹ pass 59
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 6615.468013
+ℹ duration_ms 5407.156754
 
 > english-teacher-hub@8.0.0-beta.4 integration
 > node integration.mjs
@@ -93,8 +96,8 @@ Workbook reopened, 3 and 41 rows
 > node scripts/desktop.mjs
 
 Desktop resources staged
-artifacts/English-Teacher-Hub-8.0.0-beta.4-web.zip 93 files 3946808 bytes
-artifacts/English-Teacher-Hub-8.0.0-beta.4-desktop-source.zip 99 files 4013171 bytes
+artifacts/English-Teacher-Hub-8.0.0-beta.4-web.zip 96 files 3958146 bytes
+artifacts/English-Teacher-Hub-8.0.0-beta.4-desktop-source.zip 102 files 4024509 bytes
 
 > english-teacher-hub@8.0.0-beta.4 assets
 > node scripts/assets.mjs && node scripts/shelves.mjs
@@ -105,8 +108,18 @@ artifacts/English-Teacher-Hub-8.0.0-beta.4-desktop-source.zip 99 files 4013171 b
 > node scripts/catalog.mjs
 
 Build and catalog complete
-found 0 vulnerabilities
-found 0 vulnerabilities
+
+> english-teacher-hub@8.0.0-beta.4 audit:bank
+> node scripts/audit-bank.mjs
+
+8102 valid, 1661 corrected, 0 new warnings, 75 editorial candidates
+artifacts/audit-desktop-runtime.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0, 'total': 0}
+artifacts/audit-web-tools.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0, 'total': 0}
+artifacts/audit-desktop.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0, 'total': 0}
+node_modules/boolean 3.2.0 Package no longer supported. Contact Support at https://www.npmjs.com/support for more
+node_modules/glob 7.2.3 Old versions of glob are not supported, and contain widely publicized security vulnera
+node_modules/inflight 1.0.6 This module is not supported, and leaks memory. Do not use it. Check out lru-cache if
+node_modules/rimraf 2.6.3 Rimraf versions prior to v4 are no longer supported
 
 > english-teacher-hub@8.0.0-beta.4 e2e
 > python tests/browser.py
@@ -122,37 +135,20 @@ Simulated vocabulary review, answer tiles, undo and local dictation fallback pas
 Catalog, duplicate rejection, HTML reveal, PPTX and deck reinstall passed
 Two-browser live join, submit, reload, reveal, CSV and closure passed
 Two-browser live join, submit, reload, reveal, CSV and closure passed
-
-The first pass stopped at tests/offline.py line 57. It expected an edited row to retain
-prior confirmation. The revised fixture requires a fresh confirmation and verifies the
-previous click did not save a result. The local run resumed at the corrected fixture.
-
+Running offline
 External Grid 2, synthetic camera, capture and navigation cleanup, permission refusal and late grant passed
 Offline tabs blocked stale exam and game saves and deletes without losing the editable draft
 Private workspace restore, tamper rejection, quota rollback and unrelated-key retention passed
 Teacher RTL switching, offline persistence, mixed content, search, child return and 15 layouts passed
 Scoped migration, offline scanner worker, review gate, filters, CSV, targeted revision and responsive routes passed
+Running archive
 Web ZIP passed offline routes and designer recovery entry under a Pages subpath
+Running upgrade
 Created a V7 illustrated exam, saved game, graded task and practice history
 Same-origin upgrade retained four legacy stores and the student task
 Offline workspace recovery retained all four original values byte for byte
-Library []
-Exam Studio []
-Backups []
-Resources []
-156.0.8078.79 [[386.79999999701977, 129134, 2823329], [319.20000000298023, 129134, 2823329], [336.3999999910593, 129134, 2823329], [475.69999998807907, 129134, 2823329], [326.29999999701977, 129134, 2823329], [328, 129134, 2823285], [459.40000000596046, 129134, 2823329]] [336.3999999910593, 129134, 2823329]
-Running reconcile
-Verified exact copy, cancel, both intervening writes, quota, offline restart and draft retry
-Running phonics_backup
-Private phonics disclosure, old/new JSON and segmented backups, invalid data and stale restore passed
-Running phonics_coach
-Offline voice, captions, two praise cues, reduced motion, interruption, capture, replay and mute passed
-
-The sukun test found a null selector after its fixed 20 ms delay under load. It now
-waits for the real controls. The remaining suites resumed at this fixture.
-
-Running sukun
-28 worlds, 88 distinct sukun models, joining, feedback, writing, narrow offline view and axe passed
+Running perf
+156.0.8078.79 [[626.5, 129134, 2823329], [520.9000000059605, 129134, 2823329], [505.79999999701977, 129134, 2823329], [350.09999999403954, 129134, 2823329], [542.7000000029802, 129134, 2823329], [573.9000000059605, 129134, 2823329], [651.7999999970198, 129134, 2823329]] [542.7000000029802, 129134, 2823329]
 Running writers
 Shared lock, simultaneous submissions, duplicate conflict and draft retry passed
 Running mixed
@@ -161,7 +157,7 @@ Running renderer_recovery
 Interrupted legacy value and marker [] True
 Chromium renderer terminated mid-restore. Verified partial data, then recovered original state on cold offline restart.
 Running phonics
-Map load including initial click, ms 997
+Map load including initial click, ms 1019
 All 28 lessons opened
 Touch layouts, local microphone permission denial, mock capture and deletion passed
 418 references and 14 Noura MP3 buffers decoded with signal and 84 short/long duration pairs ordered
@@ -207,6 +203,8 @@ Round 19 رائع! اكتمل النشاط.
 ★ []
 Round 20 رائع! اكتمل النشاط.
 ★ []
+Blocked close, pending state and post-commit offline reload passed
+Normal shuffle, all 28 worlds, 84 completions and late playback events passed
 Running phonics_accessibility
  axe passed
 [data-world-ph="1"] axe passed
@@ -238,7 +236,7 @@ Running multipage
 Running recovery
 Independent offline Planner tabs preserved the newer week and unsaved text
 Revision guards, previous version and startup rollback after simulated interruption passed
-Large segmented backup bytes, save ms, restore ms and record counts [12643084, 698.9000000059605, 449.70000000298023, 150, 30]
+Large segmented backup bytes, save ms, restore ms and record counts [12643084, 375.3999999910593, 390.29999999701977, 150, 30]
 Running restore_guard
 Interrupted restore blocked four legacy writers and a partial snapshot. Recovery and draft retry passed.
 Interleaved gradebook change at marker publication preserved the competing row and cleared the marker.
@@ -246,14 +244,14 @@ Running bilingual
 Welcome to school
 مرحبا بكم في المدرسة Image · OCR 95 / 100 · Review before use
 Running speech
-Browser PCM and local ASR, milliseconds [['red blue green yellow', 1125.7999999970198], ['red blue green yellow', 326.70000000298023], ['red blue green yellow', 258.09999999403954]]
+Browser PCM and local ASR, milliseconds [['red blue green yellow', 715.1000000089407], ['red blue green yellow', 382.5], ['red blue green yellow', 399.6000000089407]]
 Mock capture, actual ASR red blue green yellow
 Running groups
 Two classes, three activities, scoped histories, private roster reuse, missing work, CSV, deletion and backup passed
 Running sheets
 Grid drag, bounds, layers, page copies, undo, templates, restore and 3 independent student exports passed
 Running tracing
-26 lowercase, 8 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed
+26 lowercase, 72 positional forms, 8 joined Arabic examples, geometry, keyboard undo/redo and separate practice credit passed
 Running portability
 chromium 156.0.8078.79 Arabic map, seven patterns, offline game and handwriting passed
 chromium 156.0.8078.79 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
@@ -261,6 +259,7 @@ Running written
 student page 1 · print versus PDF layout 0.998, ink ratio 1.031
 teacher page 1 · print versus PDF layout 0.999, ink ratio 1.028
 Written responses, two editions across HTML, DOCX, PDF, half marks, restore and analytics passed
+Offline prompt draft, overlapping tabs, cancellation, undo, redo, aborted transaction, quota error, retry, publication and discard passed
 Running accessibility
 en Library []
 en Exam Studio []
@@ -272,112 +271,146 @@ ar Exam Studio []
 ar Backups []
 ar Resources []
 ar Classroom []
-FULL-REGRESSION-PASSED
+Running reconcile
+Verified exact copy, cancel, both intervening writes, quota, offline restart and draft retry
+Running phonics_backup
+Private phonics disclosure, old/new JSON and segmented backups, invalid data and stale restore passed
+Running phonics_coach
+Offline voice, captions, two praise cues, reduced motion, interruption, capture, replay and mute passed
+Running sukun
+28 worlds, 88 distinct traced sukun models, joining, feedback, writing, narrow offline view and axe passed
+Running educator
+4295 blind items prepared in artifacts/reviews
+Offline illustrated packet, narrow layout, validation, response download and reconciliation passed
+Running browser_zoom
+2 Library [2, 640, 640]
+2 RTL blueprint [2, 640, 640]
+2 Map [2, 640, 640]
+2 Lesson [2, 640, 640]
+4 Library [4, 320, 320]
+4 RTL blueprint [4, 320, 320]
+4 Map [4, 320, 320]
+4 Lesson [4, 320, 320]
+Interrupted legacy value and marker None False
 
-Final complete Node run, independent queue and packet test
+The first forced browser crash ended with a failed assertion at tests/renderer_recovery.py
+line 86. A second run also showed no local mutation and no marker. Neither is evidence of
+partial recovery. A diagnostic run and an extended-delay run each demonstrated the actual
+durable marker, partial mutation and uncommitted journal. A strengthened fixture now
+uses a cached scriptless writer so an automatically reopened Hub tab cannot run repair ahead of inspection. Both updated modes verified the matching journal before startup and its removal on recovery.
 
-> english-teacher-hub@8.0.0-beta.4 audit:bank
-> node scripts/audit-bank.mjs
+Interrupted legacy value and marker [] True
+Chromium renderer terminated mid-restore. Verified matching journal, cold offline rollback and journal cleanup.
+Interrupted legacy value and marker [] True
+Chromium browser terminated mid-restore. Verified matching journal, cold offline rollback and journal cleanup.
 
-8102 valid, 1661 corrected, 0 new warnings, 75 editorial candidates
+Final application revision, tests, student exports and packaging
 
 > english-teacher-hub@8.0.0-beta.4 test
 > node --test tests.mjs tests/core.mjs tests/v8.mjs tests/beta4.mjs tests/educator.mjs tests/phonics.mjs tests/contracts.mjs tests/scanner.mjs tests/live.mjs
 
-✔ all grades have at least 400 valid items (17.040424ms)
-✔ unique IDs (33.903505ms)
-✔ ordered answers (40.714555ms)
-✔ balanced answers (74.702746ms)
-✔ invalid counts rejected (2.090603ms)
-✔ bank corrections preserve identifiers and verb agreement without counting drills as approvals (76.84787ms)
-✔ independent targets agree across all seven dimensions, infeasibility is explicit (6.832797ms)
-✔ general local speech input is 16 kHz, mono, signed 16-bit PCM (5.094318ms)
-✔ targeted remediation omits used stems, preserves grade and exposes drafts (1.102854ms)
-✔ question extension keeps its exact key in each generated form (6.906972ms)
-✔ validator extension is advisory, repeatable and non-mutating (15.337351ms)
-✔ exporter extension consumes the authorized snapshot only (1.018852ms)
-✔ activity extension adapts choices and labels while retaining the answer (0.576651ms)
-✔ resource extension checks round-trip, source integrity and version (75.040364ms)
-✔ AI adapter example limits context, omits learners and validates structured results (6.135069ms)
-✔ manifest gives every picture a unique label, geometry, source and license (70.582154ms)
-✔ illustrated items and shuffling retain the pictured answer or missing letter (121.337824ms)
-✔ distinct game objectives, bilingual instructions, valid levels and solutions (5.488849ms)
-✔ progress unlocks, adapts and keeps cumulative evidence (0.576601ms)
-✔ packages reject unsafe inputs and duplicate keys (9.796801ms)
-✔ Windows workflow stages all local resources and disables privileged desktop access (73.662809ms)
-✔ register the entire tracing alphabet and check computed arithmetic and time keys (1.06654ms)
-✔ desktop save dialog accepts local exports and focuses the existing profile (2.226697ms)
-✔ Windows installer uses the original icon with a full resolution set (0.683833ms)
-✔ blind review packets cover the correction queue and independent candidates exactly once (23.852059ms)
-✔ two distinct educator codes, stale content, disputed answers and missing evidence (1.750077ms)
-✔ lobby, team grading, answers, expiry and reconnect (34.008312ms)
-✔ local transport requires same origin, bounded requests and limits bursts (159.03076ms)
-✔ 60 waiting seats receive a round, immediate answers and close without leaking keys (68.659829ms)
-✔ separate teacher capabilities, student scopes, weighted results and expiry (126.060833ms)
-{"medianMs":8.424071000000026,"p95Ms":9.041789999999992,"jsonBytes":19800,"rssBytes":88158208}
-✔ 60 loopback WebSocket readers, no early keys, bad actions closed and HTTP fallback (131.368435ms)
-✔ opt-in restart recovery requires the same teacher and seats, expires and deletes (22.415085ms)
-✔ local written inbox never sends keys, strips forged scores and rejects duplicate codes (1.631302ms)
-✔ complete alphabet, seven patterns, contextual sukun and distinct vocabulary (1.60586ms)
-✔ every clip has an explicit unverified manifest entry and long samples last longer (22.641907ms)
-✔ each scene composes its own landscape and illustrated dictionary (13.265802ms)
-✔ synthetic registration, mark rejection and ID mismatch (1865.026666ms)
-✔ external paper grids bind the number of choices, rows and second ID band (2821.787746ms)
-✔ Grid 3 encodes page, activity, form, choice count and total for long exams (1308.638307ms)
-✔ erasure residue beside a solid mark and incomplete fills require manual review (104.367508ms)
-✔ snapshots keep independent revisions and reject damage and prototype fields (74.513033ms)
-✔ 100 blueprint sizes produce reproducible aligned keys, exposure and balance (187.996804ms)
-✔ source ranges, quality flags and traceability (16.316748ms)
-✔ analytics handles blanks, variability and small samples (5.4475ms)
-✔ loopback prompt contract limits and model response validation (3.480928ms)
-✔ gradebook round-trip preserves frozen items and rejects bad submissions (26.188554ms)
-✔ private rosters match case-insensitively and survive a gradebook restore (31.504655ms)
-✔ vocabulary model contracts and grapheme-safe tiles (32.841585ms)
-✔ each bundled resource validates, round-trips and carries reuse information (110.81191ms)
-✔ stale, malformed and quota-blocked libraries keep the last good data (6.839157ms)
-✔ review flags similar stems, ambiguous alternatives, spelling, age and inconsistent answers (10.900142ms)
-✔ weighted forms, manual half marks, limits and corrected discrimination (11.297651ms)
-✔ OCR separates lines, flags uncertain words and rejects unsafe raster sizes (1.935808ms)
-✔ fixed Arabic control inventory and volatile demonstration records (23.068645ms)
-✔ worksheet geometry and content are validated before drawing (2.610618ms)
-✔ group reports pool submitted marks and keep unrelated students separate (0.947449ms)
-✔ teacher marked responses require a key, distinct pairs and all credits (4.460514ms)
-ℹ tests 57
+✔ all grades have at least 400 valid items (29.713893ms)
+✔ unique IDs (1.17527ms)
+✔ ordered answers (19.281745ms)
+✔ balanced answers (22.619581ms)
+✔ invalid counts rejected (0.458691ms)
+✔ bank corrections preserve identifiers and verb agreement without counting drills as approvals (75.559101ms)
+✔ independent targets agree across all seven dimensions, infeasibility is explicit (6.519882ms)
+✔ general local speech input is 16 kHz, mono, signed 16-bit PCM (0.468855ms)
+✔ targeted remediation omits used stems, preserves grade and exposes drafts (0.552979ms)
+✔ spelling targets have a meaningful blank and the key and explanation remain private (56.174419ms)
+✔ legacy reading practice preserves every key while balancing evidence positions and numeric ranks per grade (173.019319ms)
+✔ question extension keeps its exact key in each generated form (2.739865ms)
+✔ validator extension is advisory, repeatable and non-mutating (8.084789ms)
+✔ exporter extension consumes the authorized snapshot only (0.847724ms)
+✔ activity extension adapts choices and labels while retaining the answer (0.918773ms)
+✔ resource extension checks round-trip, source integrity and version (20.70259ms)
+✔ AI adapter example limits context, omits learners and validates structured results (1.341384ms)
+✔ manifest gives every picture a unique label, geometry, source and license (18.497146ms)
+✔ illustrated items and shuffling retain the pictured answer or missing letter (165.804631ms)
+✔ distinct game objectives, bilingual instructions, valid levels and solutions (21.360193ms)
+✔ progress unlocks, adapts and keeps cumulative evidence (0.436646ms)
+✔ packages reject unsafe inputs and duplicate keys (68.573763ms)
+✔ Windows workflow stages all local resources and disables privileged desktop access (295.784052ms)
+✔ register the entire tracing alphabet and check computed arithmetic and time keys (12.854287ms)
+✔ desktop save dialog accepts local exports and focuses the existing profile (2.166383ms)
+✔ Windows installer uses the original icon with a full resolution set (0.562709ms)
+✔ blind review packets cover the correction queue and independent candidates exactly once (109.232236ms)
+✔ two distinct educator codes, stale content, disputed answers and missing evidence (11.43266ms)
+✔ lobby, team grading, answers, expiry and reconnect (214.956738ms)
+✔ local transport requires same origin, bounded requests and limits bursts (1132.110606ms)
+✔ 60 waiting seats receive a round, immediate answers and close without leaking keys (278.036286ms)
+✔ separate teacher capabilities, student scopes, weighted results and expiry (326.401567ms)
+{"medianMs":20.553743999999824,"p95Ms":21.233863999999812,"jsonBytes":19800,"rssBytes":84828160}
+✔ 60 loopback WebSocket readers, no early keys, bad actions closed and HTTP fallback (439.265273ms)
+✔ opt-in restart recovery requires the same teacher and seats, expires and deletes (46.73729ms)
+✔ local written inbox never sends keys, strips forged scores and rejects duplicate codes (2.28596ms)
+✔ complete alphabet, seven patterns, contextual sukun and distinct vocabulary (1.542929ms)
+✔ every clip has an explicit unverified manifest entry and long samples last longer (29.63ms)
+✔ each scene composes its own landscape and illustrated dictionary (7.760999ms)
+✔ 28 contextual alphabets and 88 closed models use only legal joins and written marks (3.682754ms)
+✔ synthetic registration, mark rejection and ID mismatch (2503.8147ms)
+✔ external paper grids bind the number of choices, rows and second ID band (1096.318422ms)
+✔ Grid 3 encodes page, activity, form, choice count and total for long exams (520.391537ms)
+✔ erasure residue beside a solid mark and incomplete fills require manual review (27.96484ms)
+✔ snapshots keep independent revisions and reject damage and prototype fields (27.663179ms)
+✔ 100 blueprint sizes produce reproducible aligned keys, exposure and balance (156.551015ms)
+✔ source ranges, quality flags and traceability (5.994062ms)
+✔ analytics handles blanks, variability and small samples (1.590794ms)
+✔ loopback prompt contract limits and model response validation (2.183973ms)
+✔ gradebook round-trip preserves frozen items and rejects bad submissions (29.119661ms)
+✔ private rosters match case-insensitively and survive a gradebook restore (2.570398ms)
+✔ vocabulary model contracts and grapheme-safe tiles (12.126672ms)
+✔ each bundled resource validates, round-trips and carries reuse information (21.362154ms)
+✔ stale, malformed and quota-blocked libraries keep the last good data (22.758699ms)
+✔ review flags similar stems, ambiguous alternatives, spelling, age and inconsistent answers (6.24467ms)
+✔ weighted forms, manual half marks, limits and corrected discrimination (3.691664ms)
+✔ OCR separates lines, flags uncertain words and rejects unsafe raster sizes (0.676303ms)
+✔ fixed Arabic control inventory and volatile demonstration records (3.374755ms)
+✔ worksheet geometry and content are validated before drawing (2.4884ms)
+✔ group reports pool submitted marks and keep unrelated students separate (1.458008ms)
+✔ teacher marked responses require a key, distinct pairs and all credits (1.338218ms)
+ℹ tests 60
 ℹ suites 0
-ℹ pass 57
+ℹ pass 60
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 11096.981979
-1735 blind items prepared in artifacts/reviews
+ℹ duration_ms 11792.71205
+
+> english-teacher-hub@8.0.0-beta.4 integration
+> node integration.mjs
+
+Gradebook revision guard rejected stale localStorage with no Web Locks
+Warning: Please use the `legacy` build in Node.js environments.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Task round trip, 40 JPEG marks, duplicate rejection, workbook export, PDF extraction passed
+
+> english-teacher-hub@8.0.0-beta.4 package
+> npm run desktop && python scripts/package.py
+
+
+> english-teacher-hub@8.0.0-beta.4 desktop
+> node scripts/desktop.mjs
+
+Desktop resources staged
+artifacts/English-Teacher-Hub-8.0.0-beta.4-web.zip 97 files 3960846 bytes
+artifacts/English-Teacher-Hub-8.0.0-beta.4-desktop-source.zip 103 files 4027209 bytes
+4295 blind items prepared in artifacts/reviews
 Offline illustrated packet, narrow layout, validation, response download and reconciliation passed
+150 review entries 784222
+All 432 hashed audio files verified 3167258
+Updated print set passed all 1,568 combinations 188414168
+DOCX 100 complete stems, no private explanations
+Native pages 14 visual pages 14
+Tagged PDF 100 complete stems, no private explanations
+Visual PDF 100 complete stems, no private explanations
 
-Additional security, inventory and cold restart checks
-
-> english-teacher-hub@8.0.0-beta.4 audit:bank
-> node scripts/audit-bank.mjs
-
-8102 valid, 1661 corrected, 0 new warnings, 75 editorial candidates
-artifacts/audit-desktop-runtime.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0, 'total': 0}
-artifacts/audit-web-tools.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0, 'total': 0}
-artifacts/audit-desktop.json {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0, 'total': 0}
-node_modules/boolean 3.2.0 Package no longer supported. Contact Support at https://www.npmjs.com/support for more
-node_modules/glob 7.2.3 Old versions of glob are not supported, and contain widely publicized security vulnera
-node_modules/inflight 1.0.6 This module is not supported, and leaks memory. Do not use it. Check out lru-cache if
-node_modules/rimraf 2.6.3 Rimraf versions prior to v4 are no longer supported
-
-> english-teacher-hub@8.0.0-beta.4 verify:windows
-> node scripts/windows.mjs
-
-Verified x64 executable and packaged files. Installer checksum c8b95b1a4c7d9cf66046fed21e203ff026db4bc3cf12453c2464ce9373ca70dc  English-Teacher-Hub-Setup-8.0.0-beta.4.exe
-
-20 routes, 207 English strings, 3 unchanged by lookup
-['A small pet that purrs = cat', 'ABCD ABCD', 'The garden']
-Interrupted legacy value and marker None True
-Chromium browser terminated mid-restore. Verified partial data, then recovered original state on cold offline restart.
-
-Package checks
-64 review entries 355031
-All 432 hashed audio files verified 3084269
-Updated print set passed all 1,568 combinations 188331189
+Packaged game and V7 migration results
+World 28 20 wins and replays verified, progress stored
+560 completions and restarts. All persisted across offline reload.
+Created a V7 illustrated exam, saved game, graded task and practice history
+Same-origin upgrade retained four legacy stores and the student task
+Offline workspace recovery retained all four original values byte for byte

@@ -107,3 +107,7 @@ After a Windows build, return to the repository root and run `npm run verify:win
 On Linux with Node 24, run `npm ci --ignore-scripts`, `npm run desktop`, `npm ci --prefix desktop-stage --ignore-scripts` and `npm run cross:windows` from the root. Give npm and the builder writable caches. The cross-build uses the pinned electron-builder 26.18.0 NSIS reader to extract the uninstaller instead of executing it through Wine. Its process-local adapter checks the builder version and expected path. Recheck this code on any builder upgrade. The native Windows build uses the stock builder. Both keep publishing and signing disabled.
 
 Try a second launch, Ctrl+P in Designer, a cancelled download and a local export in an isolated Windows profile. The existing window should regain focus. The File menu also opens Downloads. Keep the app sandbox enabled. Test installation, profile retention and removal on a real Windows host before distribution.
+
+## Additional beta.4 review checks
+
+With the regular test dependencies, run `npm run package` then `python docs/evidence/beta.4/offline_games.py`. The latter serves only the extracted ZIP on loopback, shuts down the origin and verifies the final 560 game records after reload. With the Hub server on port 8137 run `python docs/evidence/beta.4/long_paper.py` to rebuild the 100-item PDF and DOCX proof. Run `python docs/evidence/beta.4/playback.py` to play each reference in the headless offline player at normal speed. None of these checks provides educator approval.

@@ -22,6 +22,10 @@ Launch from Library, Kids Zone or [the local map](http://127.0.0.1:8137/?phonics
 
 ![Baa cards and pond](docs/screens/phonics-pond.png)
 
+## Recover a written draft
+
+Open Classroom and expand Written assessment. A saved draft requires review before editing. Select a different activity slot when needed. Undo and redo are available within this session. Drafts include private rubrics and stay outside workspace backups. Use the private download if a write fails. See [data retention](docs/PRIVACY.md).
+
 ## Review teaching materials
 
 [Independent review packets](docs/EDUCATOR-REVIEW.md) support local blind readings and reconciliation. The [question audit](docs/BANK-AUDIT.md) shows the open verification gap. Backups can now reconcile an older gradebook edit after you verify the downloaded copy. See [private data and recovery](docs/PRIVACY.md).

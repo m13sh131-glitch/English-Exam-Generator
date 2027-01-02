@@ -180,3 +180,9 @@ These are authored practice paths. A qualified handwriting teacher needs to insp
 Alongside the 560 fixed-order completions, tests/phonics_games.py now uses the natural shuffle on a 390 px offline profile. Each of 28 worlds passed the closed-syllable choice, all six vowel sorts and the listening comparison. Interrupting comparison at the playing event and delivering a late audio event never enabled the replacement round. The normal replay recorded one heard sound and only the three intended game IDs per world. These 84 checks do not exhaust every random permutation.
 
 Next · Continue B03 spelling quality and final review of the integrated build. Retain the per-device and educator gates.
+
+### P16, P25, P26 and P29 · Integrated review at 0fd929d2a8c1
+
+The [offline web test](evidence/beta.4/offline-games.txt) retained all 28 × 20 results after reload. The [hosted run](evidence/beta.4/hosted.txt) also verified 84 shuffled completions, 72 positional forms and the 88 marked sukun examples. Firefox, WebKit and Edge passed selected offline checks. The [new demo](evidence/beta.4/demo.txt) uses 444 Chromium frames over 48.35 seconds and synthetic audio aligned with the 16 observed playback events. Encoded H.264 duration is 49.08 seconds. See the [joining screenshot](screens/phonics-joining.png) and [Windows build and hashes](V8-BETA4-REPORT.md#delivery-for-owner-review).
+
+The recording and geometry gates still require qualified human review. After the B02/B10 roster work, start P21 in tests/phonics_teacher.py with an incoming teaching pack that conflicts with a locally replaced recording. Preserve both sources for explicit review and verify that private learner data stays out of the pack.
