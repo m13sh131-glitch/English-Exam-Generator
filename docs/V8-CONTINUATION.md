@@ -930,3 +930,15 @@ Tests · phonics_coach.py, phonics_games.py, phonics_accessibility.py and phonic
 Remaining work and limitations · Short cues supplement full written instructions. Speech remains synthetic and unreviewed. Gesture timing follows playback state only.
 
 Next step · B07. The new erasure benchmark exposed 60 unsafe accepts in 120 synthetic pages. Test conservative mark and second-choice thresholds, compare existing clean data, then P15 and P16.
+
+### Route faint second marks and partial erasures to teacher review
+
+Latest engineering commit `3397ab80ac90` · B07, B13, B20. Added two erasure seeds, stricter ink conditions, shading detail and keyboard access to unresolved rows. Answer changes invalidate previous confirmation.
+
+Modified files · app.js docs/OMR-ERASURE-HOLDOUT.md docs/OMR-ERASURES.md docs/OMR-GRID3.md docs/V8-TRACEABILITY.md scripts/omr-benchmark.mjs student-sw.js teacher/arabic.js teacher/omr.js tests/multipage.py tests/scanner.mjs and this log.
+
+Tests · 4 scanner checks, the weighted 100-answer browser fixture and three 1,000-page runs passed. No unsafe accepts or rejected sheets in the final runs. 29 clear singles needed review. 6,000 synthetic erasure cases deferred.
+
+Remaining work and limitations · Physical pencils, camera variation and cross-session batch recovery need further work. See OMR-ERASURES, OMR-ERASURE-HOLDOUT and OMR-PHYSICAL.
+
+Next step · Finish the offline sukun building and writing lab. Run tests/sukun.py plus the original lesson and game suites. Then extend the print matrix.
