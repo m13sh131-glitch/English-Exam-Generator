@@ -109,6 +109,11 @@ with sync_playwright() as w:
     with second.expect_download() as recovered:
         second.click('#copyDraft')
     assert json.loads(recovered.value.path().read_bytes())['title']=='Different draft'
+    second.fill('.writtenPrompt','This must not publish')
+    second.fill('.writtenKey','Private')
+    second.click('#saveWritten')
+    expect(second.locator('#writingMessage')).to_contain_text('another tab')
+    assert second.evaluate("localStorage.getItem('eth.classes')") is None
     second.close()
     first.reload()
     first.locator('[data-view="Classroom"]').first.click()

@@ -331,3 +331,9 @@ The Classroom editor autosaves title, script, mark fields, prompt type, question
 The offline tests/written.py fixture passed two-tab conflict, reloading partial fields, cancellation, undo and redo, transaction abort, simulated quota exception, retry, save and discard. writers, mixed, reconcile and recovery passed, including segmented backup and stale gradebook handling. See [privacy](PRIVACY.md). A crash between final paper creation and draft cleanup can leave a redundant draft. Confirm the list before saving again. Physical low storage and automatic recovery in the other editors remain open.
 
 Next · P16. Reuse the geometric tracer for joining forms and the first two marked letters of each sukun model. Exercise non-joining shapes, keyboard steps, reduced motion and review credit.
+
+### B02, B20 · Publishing after interrupted restore
+
+Hosted run 53277368069 exposed a retry failure. A teacher who tried to save during a workspace restore could not save again after recovery until another field changed. Review and save now rechecks the exact draft revision on every confirmed attempt. tests/restore_guard.py passed the original two-tab scenario and verified cleanup after publication. tests/written.py verified that a stale draft still cannot publish. Ten English and Arabic axe and classroom keyboard states passed.
+
+Next · P26 rapid replay and B03. The old standalone spelling prompt can present a second valid word, for example “do” next to “dog”. Add semantic clues, specific distractors and blind review coverage without counting repeated templates as independent questions.

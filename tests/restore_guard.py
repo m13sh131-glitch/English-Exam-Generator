@@ -57,6 +57,7 @@ with sync_playwright() as w:
     assert owner.evaluate("!localStorage['eth.restore.pending'] && !localStorage.eth5")
     other.click('#saveWritten')
     expect(other.locator('#writtenEdition')).to_be_visible()
+    assert other.evaluate("async()=>!(await(await import('./shared/vault.js')).get('writtenDraft:'))")
     expect(other.locator('#work')).to_contain_text('Retain my work')
     print('Interrupted restore blocked four legacy writers and a partial snapshot. Recovery and draft retry passed.')
     # Inject a legacy client's update between the first baseline check and

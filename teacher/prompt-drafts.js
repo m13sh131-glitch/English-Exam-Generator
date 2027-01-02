@@ -230,13 +230,13 @@ export function promptDrafts(root, add, scope, current, audio) {
       lock(true)
       try {
         await tail
-        if (failed)
-          throw Error(
-            t('Keep your draft and resolve the save error first.', 'احتفظ بالمسودة وعالج خطأ الحفظ أولًا.'),
-          )
-        // An untouched recovered draft may have changed remotely since it opened.
+        // Retry transient failures (e.g. an interrupted workspace restore)
+        // with the same revision. Stale tabs still fail the atomic comparison.
+        if (!valid(latest)) throw Error(t('Check the draft fields.', 'راجع حقول المسودة.'))
         try {
           await db.save(latest)
+          failed = false
+          message(t('Draft saved on this device.', 'حُفظت المسودة على هذا الجهاز.'))
         } catch (err) {
           error(err)
           throw err
