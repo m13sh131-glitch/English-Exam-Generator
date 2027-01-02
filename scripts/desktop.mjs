@@ -3,6 +3,7 @@ const stage = 'desktop-stage'
 mkdirSync(stage, { recursive: true })
 const files = [
   'index.html',
+  'generator.html',
   'style.css',
   'app.js',
   'engine.js',
@@ -24,7 +25,7 @@ const files = [
   'teacher',
 ]
 for (const file of files) cpSync(file, stage + '/' + file, { recursive: true })
-for (const file of ['main.cjs', 'package.json', 'package-lock.json'])
+for (const file of ['app.ico', 'main.cjs', 'preload.cjs', 'native.cjs', 'package.json', 'package-lock.json'])
   cpSync('desktop/' + file, stage + '/' + file)
 if (
   JSON.parse(readFileSync('package.json')).version !==

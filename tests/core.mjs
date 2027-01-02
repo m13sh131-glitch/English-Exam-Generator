@@ -150,3 +150,42 @@ test('register the entire tracing alphabet and check computed arithmetic and tim
     assert.equal(+r.answer, (c - a) * 60 + d - b)
   }
 })
+
+import native from '../desktop/native.cjs'
+import path from 'node:path'
+test('desktop save dialog accepts local exports and focuses the existing profile', () => {
+  const dialog = (name, url = 'blob:null/test') =>
+    native.saveDialog({ getFilename: () => name, getURL: () => url }, 'downloads')
+  assert.equal(dialog('..\\..\\score.xlsx').defaultPath, path.join('downloads', 'score.xlsx'))
+  assert.ok(dialog('slides.pptx'))
+  assert.equal(dialog('exam.pdf', 'https://example.test/exam.pdf'), null)
+  for (const name of ['paper.pdf.exe', 'NUL.json', 'game.cmd', 'foo.html.']) assert.equal(dialog(name), null)
+  const calls = []
+  native.focusExisting([
+    { isDestroyed: () => true },
+    {
+      isDestroyed: () => false,
+      isMinimized: () => true,
+      restore: () => calls.push('restore'),
+      show: () => calls.push('show'),
+      focus: () => calls.push('focus'),
+    },
+  ])
+  assert.deepEqual(calls, ['restore', 'show', 'focus'])
+  assert.doesNotMatch(read('desktop/preload.cjs'), /exposeInMainWorld|ipcRenderer\.send/)
+})
+
+test('Windows installer uses the original icon with a full resolution set', () => {
+  const ico = readFileSync('desktop/app.ico')
+  assert.equal(ico.readUInt16LE(2), 1)
+  const count = ico.readUInt16LE(4)
+  assert.equal(count, 7)
+  for (let i = 0; i < count; i++) {
+    const entry = 6 + i * 16
+    const start = ico.readUInt32LE(entry + 12)
+    assert.ok(start + ico.readUInt32LE(entry + 8) <= ico.length)
+    assert.equal(ico.readUInt32BE(start), 0x89504e47)
+    assert.equal(ico.readUInt32BE(start + 16), ico[entry] || 256)
+  }
+  assert.equal(JSON.parse(read('desktop/package.json')).build.win.icon, 'app.ico')
+})

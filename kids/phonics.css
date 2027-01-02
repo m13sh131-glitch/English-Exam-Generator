@@ -1,0 +1,1005 @@
+@font-face {
+  font-family: PhNaskh;
+  font-weight: 700;
+  src: url(../assets/naskh.woff2) format('woff2');
+}
+body:has(#phonics) {
+  overflow: hidden;
+}
+#phonics {
+  --ink: #25204d;
+  --a: #6540bb;
+  --paper: #fffdf5;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: radial-gradient(ellipse at 80% 0, #fff8df, transparent 50%), linear-gradient(#dcf6ff, #eae7ff);
+  color: var(--ink);
+  font:
+    700 20px/1.55 PhNaskh,
+    Arial;
+  text-align: center;
+  overscroll-behavior: contain;
+}
+#phonics * {
+  box-sizing: border-box;
+}
+#phonics :where(h1, h2, h3, p) {
+  margin: 0.35em 0;
+  color: inherit;
+  font: inherit;
+}
+#phonics h1 {
+  font-size: clamp(34px, 5vw, 58px);
+  line-height: 1.4;
+}
+#phonics h2 {
+  font-size: 32px;
+}
+#phonics button,
+#phonics summary,
+#phonics label,
+#phonics input,
+#phonics select,
+#phonics textarea {
+  font: inherit;
+  color: inherit;
+  width: auto;
+  max-width: 100%;
+  min-height: 48px;
+  line-height: 1.45;
+  margin: 0;
+}
+#phonics button,
+#phonics input,
+#phonics select,
+#phonics textarea {
+  background: #fff;
+  border: 2px solid #ddd9fb;
+  border-radius: 18px;
+  padding: 7px 16px;
+}
+#phonics button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 4px 0 #d9d5f2;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+  touch-action: manipulation;
+  white-space: normal;
+}
+#phonics button:hover {
+  transform: translateY(-3px);
+  border-color: #7651be;
+}
+#phonics button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+#phonics button:disabled {
+  opacity: 0.62;
+}
+#phonics :focus-visible {
+  outline: 4px solid #153f98;
+  outline-offset: 4px;
+}
+#phonics button.phMain {
+  background: var(--a);
+  border-color: var(--a);
+  color: white;
+  box-shadow: 0 4px #402887;
+}
+#phonics label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 5px;
+}
+#phonics input[type='checkbox'] {
+  width: 24px;
+  accent-color: var(--a);
+}
+#phonics #kidCode {
+  width: 120px;
+}
+#phonics .phNav,
+.phRow,
+.mapTitle,
+.coach,
+.micPh,
+.gamesNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+}
+#phonics .phNav {
+  padding: 10px 4%;
+  background: #ffffffbd;
+  border-bottom: 2px solid white;
+}
+#phonics .phNav b {
+  margin-left: auto;
+  font-size: 25px;
+}
+#phonics .phPage {
+  margin: 0 auto;
+  max-width: 1250px;
+  padding: 12px 26px 80px;
+}
+#phonics .coach {
+  border-radius: 34px;
+  background: #ffffffbf;
+  padding: 2px 20px;
+  min-height: 79px;
+  text-align: right;
+  margin: 0 0 14px;
+  box-shadow: 0 6px 16px #293c7a08;
+}
+#phonics .coach > div {
+  flex: 1;
+  min-width: 10ch;
+}
+#phonics .coach strong {
+  font-size: 23px;
+}
+#phonics #cue {
+  display: block;
+  color: #673494;
+}
+.owl {
+  width: 86px;
+  margin: -8px 0;
+  overflow: visible;
+  animation: bob 3s ease-in-out infinite;
+}
+.owl g:not([transform]),
+#phonics .pic g:not([transform]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.waving {
+  animation: wave 2.7s infinite;
+  transform-origin: left bottom;
+}
+.blink {
+  animation: blink 5s infinite;
+}
+#phonics.talking .owl {
+  animation: nod 0.8s infinite;
+}
+#phonics.won .clap,
+#phonics.won .waving {
+  animation: wave 0.45s 4;
+}
+.wave {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.wave i {
+  display: block;
+  border-radius: 10px;
+  width: 5px;
+  height: 6px;
+  background: #956ce0;
+}
+#phonics.talking .wave i {
+  animation: levels 0.55s infinite alternate;
+}
+#phonics .wave i:nth-child(even) {
+  animation-delay: -0.36s;
+}
+#phonics .wave i:nth-child(3) {
+  animation-delay: -0.18s;
+}
+.mapTitle {
+  justify-content: space-between;
+  padding: 0 12px 8px;
+}
+.islands {
+  border: 6px solid white;
+  box-shadow: 0 12px 26px #4561a624;
+  border-radius: 40px;
+  padding: 20px 4%;
+  background:
+    radial-gradient(ellipse at 35% 20%, #fff9 2%, transparent 2.5%) 0 0/97px 71px,
+    linear-gradient(#75d9ef, #a1efee 34%, #71c9f6 65%, #a8f6db);
+  overflow: hidden;
+}
+.islandRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8%;
+  padding: 18px 0 34px;
+}
+.islandRow:nth-child(even) {
+  direction: ltr;
+}
+.islandRow:before {
+  position: absolute;
+  content: '';
+  border: 7px dashed white;
+  top: 46%;
+  bottom: -48%;
+  left: 5%;
+  right: 4%;
+  border-width: 7px 0 0 7px;
+  border-radius: 70px 0 0 70px;
+}
+.islandRow:nth-child(even):before {
+  border-width: 7px 7px 0 0;
+  border-radius: 0 70px 70px 0;
+}
+.islandRow:last-child:before {
+  bottom: auto;
+}
+#phonics .islet {
+  direction: rtl;
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 12px 6px;
+  border-radius: 48% 48% 32% 32%;
+  border: 4px solid white;
+  box-shadow:
+    0 9px #97dc7e,
+    0 15px #409987,
+    0 23px 0 #4d99b34a;
+}
+.islet:nth-child(even) {
+  top: 16px;
+}
+#phonics .r1 button,
+#phonics .r4 button {
+  box-shadow:
+    0 9px #ffda6d,
+    0 15px #df9964,
+    0 23px #4d99b34a;
+}
+#phonics .r2 button,
+#phonics .r5 button {
+  box-shadow:
+    0 9px #eeadfb,
+    0 15px #a18bd4,
+    0 23px #4d99b34a;
+}
+#phonics .pic {
+  width: 104px;
+  height: auto;
+  max-width: 98%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 1px #35226111);
+}
+.islet b {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  min-width: 52px;
+  background: var(--a);
+  color: white;
+  font-size: 34px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+.islet small {
+  font-size: 16px;
+  color: #5e4f85;
+}
+.islet:hover .pic,
+.playing .pic {
+  animation: bob 0.84s ease-in-out infinite;
+}
+.lessonPh {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 15px;
+  align-items: start;
+}
+.lessonPh > .coach,
+.lessonPh > .phBox {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.skyPh,
+.worldPh,
+.soundBox,
+.phBox {
+  border-radius: 32px;
+  background: #ffffffcb;
+  box-shadow: 0 8px 14px #5f69aa0d;
+  min-width: 0;
+}
+.worldPh,
+.soundBox,
+.phBox {
+  padding: 18px;
+}
+.skyPh {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.1;
+  background: linear-gradient(#8fdcfa, #e4fff9);
+}
+.vista {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.skyPh h2 {
+  position: relative;
+  text-shadow: 0 2px 6px #fff;
+}
+#phonics .skyPh button {
+  position: absolute;
+  background: none;
+  border: none;
+  box-shadow: none;
+  bottom: 10%;
+  padding: 0;
+}
+#phonics .heroPh {
+  width: 38%;
+  left: 18%;
+  height: 68%;
+}
+#phonics .heroPh .pic {
+  width: auto;
+  height: 100%;
+  animation: bob 4s infinite;
+}
+#phonics .glyphPh {
+  flex-direction: column;
+  right: 23%;
+  color: #3e2779;
+  text-shadow: 0 4px white;
+  font-size: 30px;
+}
+.glyphPh b {
+  font-size: clamp(56px, 7vw, 104px);
+  line-height: 1;
+}
+.wordsPh {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 18px 0;
+  gap: 7px;
+}
+#phonics .wordsPh button {
+  flex-direction: column;
+  padding: 8px 0;
+  font-size: 23px;
+}
+#phonics .wordsPh .pic,
+.wordsPh img {
+  width: 85%;
+  max-height: 86px;
+  object-fit: contain;
+}
+#demoPh {
+  font-size: 54px;
+  min-height: 84px;
+  line-height: 1.6;
+}
+#demoPh em {
+  font-style: normal;
+  color: #b0334b;
+}
+#demoPh span {
+  font-size: 35px;
+  color: #76678c;
+  margin-left: 16px;
+}
+#demoPh.playing b,
+.cardsPh .playing b,
+.playing.glyphPh b {
+  display: inline-block;
+  animation: nod 0.6s ease-in-out 2;
+  text-shadow: 0 0 15px #ffda4c;
+}
+.cardsPh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+  margin-bottom: 18px;
+}
+#phonics .cardsPh button {
+  flex-direction: column;
+  background: var(--bg);
+  border-color: var(--tone);
+  box-shadow: 0 5px var(--tone);
+  padding: 6px;
+  gap: 0;
+  font-size: 17px;
+}
+.cardsPh b {
+  font-size: 46px;
+  line-height: 1.5;
+}
+.cardsPh i {
+  background: var(--tone);
+  height: 5px;
+  border-radius: 4px;
+  width: var(--length);
+}
+.cardsPh .playing i {
+  animation: meter 0.6s both;
+}
+.shade0 {
+  --bg: #ffe0dc;
+  --tone: #fc847b;
+}
+.shade1 {
+  --bg: #ddf8df;
+  --tone: #55c487;
+}
+.shade2 {
+  --bg: #d5edff;
+  --tone: #66b7f9;
+}
+.shade3 {
+  --bg: #ebddff;
+  --tone: #ae87eb;
+  grid-column: 1/-1;
+}
+#phonics .shade3 {
+  flex-direction: row;
+  gap: 14px;
+}
+#phonics .shade3 i {
+  display: none;
+}
+#phonics .playing {
+  outline: 4px solid #6436bd;
+  outline-offset: 1px;
+}
+#phonics #reference {
+  font-size: 17px;
+  color: #6b477e;
+}
+.micPh button {
+  font-size: 17px !important;
+}
+.shapesPh {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.shapesPh b {
+  font-size: 42px;
+  display: block;
+}
+#phonics .playing .wing,
+#phonics .playing .trunk,
+#phonics .playing .walk {
+  animation: wave 0.5s infinite;
+}
+#phonics .playing .hinge,
+#phonics .playing .flap {
+  animation: openDoor 0.8s alternate infinite;
+  transform-origin: right;
+}
+#phonics .playing .swim,
+.drift {
+  animation: drift 5s infinite alternate;
+}
+#phonics .playing .swim {
+  animation-duration: 1s;
+}
+#phonics .playing .bloom {
+  animation: turn 3s linear infinite;
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-21deg);
+  }
+}
+@keyframes meter {
+  from {
+    transform: scaleX(0.04);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes levels {
+  to {
+    height: 30px;
+  }
+}
+@keyframes nod {
+  50% {
+    transform: scale(1.08) translateY(-3px);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(20px);
+  }
+}
+@keyframes openDoor {
+  to {
+    transform: scaleX(0.2);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  98%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.05);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#phonics.paused *,
+#phonics.still * {
+  animation: none !important;
+  transition: none !important;
+}
+#phonics.contrast,
+#phonics.contrast :is(button, section, span, small, label, .coach, .phNav) {
+  background: #fff !important;
+  color: #111 !important;
+  border-color: #111 !important;
+}
+#phonics.contrast button {
+  outline: 2px solid #111;
+}
+@media (prefers-reduced-motion: reduce) {
+  #phonics * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 940px) {
+  #phonics .phPage {
+    padding: 12px;
+  }
+  .lessonPh {
+    display: flex;
+    flex-direction: column;
+  }
+  .lessonPh > * {
+    width: 100%;
+  }
+  .islandRow {
+    gap: 4%;
+  }
+  .islet b {
+    font-size: 26px;
+    min-width: 44px;
+  }
+  .mapTitle {
+    justify-content: center;
+  }
+}
+@media (max-width: 660px) {
+  #phonics {
+    font-size: 17px;
+  }
+  #phonics .phNav {
+    gap: 7px;
+  }
+  #phonics .phNav b {
+    order: -1;
+    width: 100%;
+  }
+  #phonics button,
+  #phonics select,
+  #phonics input {
+    padding: 6px 9px;
+  }
+  .islands {
+    padding: 8px 6% 35px;
+  }
+  .islandRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 9%;
+    padding: 20px 0;
+  }
+  .islandRow:before {
+    top: 15%;
+    bottom: -24%;
+  }
+  #phonics .islet {
+    font-size: 17px;
+  }
+  #phonics .islet small {
+    font-size: 14px;
+  }
+  #phonics .coach {
+    padding: 9px;
+    gap: 5px;
+  }
+  #phonics .coach strong {
+    font-size: 18px;
+  }
+  .owl {
+    width: 59px;
+  }
+  .wave {
+    display: none;
+  }
+  .worldPh,
+  .soundBox,
+  .phBox {
+    padding: 10px;
+  }
+  #phonics .wordsPh button {
+    font-size: 18px;
+  }
+  .wordsPh {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .skyPh {
+    aspect-ratio: 1.65;
+  }
+  #phonics .skyPh h2 {
+    font-size: 23px;
+  }
+  #phonics .glyphPh {
+    font-size: 22px;
+    right: 18%;
+  }
+  #phonics .heroPh {
+    left: 17%;
+  }
+  #phonics .cardsPh button {
+    font-size: 15px;
+  }
+  .cardsPh b {
+    font-size: 40px;
+  }
+}
+#phonics .coach strong:focus {
+  outline: none;
+}
+#phonics .coach strong:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: #8363e8;
+  text-underline-offset: 6px;
+}
+#phonics #demoPh.playing {
+  outline: 0;
+}
+#phonics .skyPh > .vista g[transform] {
+  transform-origin: 0 0;
+}
+#phonics .skyPh > .vista {
+  pointer-events: none;
+}
+#phonics .gamesNav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
+  margin-top: 24px;
+}
+#phonics .gamesNav button {
+  flex-direction: column;
+  min-height: 158px;
+}
+#phonics .gamesNav button:nth-child(3n) {
+  background: #ffe9df;
+}
+#phonics .gamesNav button:nth-child(3n + 1) {
+  background: #def9ee;
+}
+#phonics .gamesNav .pic {
+  width: 76px;
+}
+.playPh {
+  min-height: 440px;
+}
+#phRound {
+  padding: 15px 0;
+  max-width: 850px;
+  margin: auto;
+}
+.choicePh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+}
+#phonics .choicePh button {
+  font-size: clamp(26px, 4vw, 38px);
+  min-width: 78px;
+  min-height: 85px;
+  padding: 6px 14px;
+}
+#phonics .choicePh .pic,
+#phonics .discovery .pic {
+  width: 96px;
+}
+#phonics .balloons button {
+  border-radius: 50%;
+  background: #ffe0d9;
+  animation: bob 2s infinite alternate;
+  min-height: 115px;
+}
+#phonics .balloons button:nth-child(2n) {
+  background: #cdeafe;
+  animation-delay: -0.74s;
+}
+#phonics .matchPh {
+  border-color: #17825e;
+  background: #daffea;
+}
+#phonics .retryPh {
+  border-style: dashed;
+}
+#phonics .memory {
+  max-width: 340px;
+  margin: auto;
+}
+#phonics #feedbackPh {
+  min-height: 74px;
+  color: #2f5d52;
+  font-size: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#phonics #feedbackPh .pic {
+  width: 58px;
+}
+#phonics .pen,
+#inkPh {
+  display: block;
+  margin: 12px auto;
+  width: min(480px, 100%);
+  background: white;
+  border-radius: 20px;
+  touch-action: none;
+  direction: ltr;
+}
+#phonics .pen {
+  max-height: 320px;
+}
+#phonics .pen .stroke {
+  stroke-dasharray: 3 5;
+}
+#phonics .forms,
+#cargo {
+  font-size: 42px;
+}
+#mazePh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(340px, 100%);
+  margin: auto;
+}
+#mazePh span {
+  display: grid;
+  place-items: center;
+  background: #e4fae5;
+  font-size: 40px;
+  min-height: 75px;
+  border: 3px solid white;
+}
+#mazePh .owl {
+  width: 68px;
+}
+.discovery {
+  display: flex;
+  flex-wrap: wrap;
+  isolation: isolate;
+  min-height: 300px;
+  position: relative;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  padding: 20px;
+  background: #b5effd;
+}
+.discovery .vista {
+  z-index: -1;
+}
+#phonics .discovery button {
+  border-radius: 50%;
+  padding: 5px;
+}
+#phonics .discovery button:nth-child(even) {
+  align-self: flex-end;
+}
+#phonics .discovery button:nth-child(odd) {
+  align-self: flex-start;
+}
+.teachPh {
+  text-align: right;
+}
+#phonics .teachPh summary {
+  font-size: 24px;
+  color: #3a2e7b;
+  cursor: pointer;
+  padding: 10px;
+}
+#phonics .teachPh > details {
+  border-bottom: 2px solid #e7e1fa;
+  padding: 14px;
+}
+#phonics .teachPh button {
+  margin: 6px;
+}
+#phonics .teachPh .micPh {
+  justify-content: start;
+  background: #eeecfc;
+  border-radius: 20px;
+  padding: 12px;
+}
+.tablePh {
+  max-height: 370px;
+  max-width: 100%;
+  overflow: auto;
+}
+.tablePh table {
+  width: 100%;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.tablePh th,
+.tablePh td {
+  white-space: nowrap;
+  text-align: right;
+  padding: 9px;
+  color: #242148;
+}
+#phonics #alertPh:not(:empty) {
+  position: sticky;
+  top: 0;
+  padding: 10px;
+  background: #fff3cc;
+  z-index: 4;
+}
+.region {
+  color: #154775;
+  background: #eafcffbf;
+  margin: 18px auto 8px;
+  border-radius: 40px;
+  padding: 3px 24px;
+  width: fit-content;
+  position: relative;
+}
+#phonics .stickers {
+  margin: 0 0 18px;
+}
+#phonics .stickers .pic {
+  width: 72px;
+}
+#phonics .islandRow::before {
+  bottom: -80%;
+}
+#phonics .islandRow:last-child::before {
+  bottom: auto;
+}
+#phonics .coach .owl {
+  flex-shrink: 0;
+}
+
+#phonics.talking .coach .beak {
+  animation: beakSpeak 0.24s ease-in-out infinite alternate;
+}
+#phonics.listening .coach .owl {
+  animation: listenTilt 1.15s ease-in-out infinite alternate;
+}
+#phonics.listening .wave i {
+  background: #15775f;
+  height: 12px;
+}
+@keyframes beakSpeak {
+  from {
+    transform: scaleY(0.56);
+  }
+  to {
+    transform: translateY(2px) scaleY(1.25);
+  }
+}
+@keyframes listenTilt {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(5deg);
+  }
+}
+
+#phonics .sukunLab {
+  text-align: center;
+}
+#phonics .sukunLab .pic {
+  width: min(120px, 40vw);
+}
+#closedSteps {
+  padding: 18px 6px;
+}
+#closedSteps > div {
+  background: #f2eeff;
+  color: #31295c;
+  border-radius: 18px;
+  padding: 8px 18px;
+}
+#closedSteps b,
+#phonics #closedTiles button,
+#assembledPh {
+  display: block;
+  font:
+    700 clamp(36px, 7vw, 56px) / 1.7 PhNaskh,
+    serif;
+}
+#closedSteps em {
+  color: #943350;
+  font-style: normal;
+}
+#assembledPh {
+  min-height: 1.7em;
+  margin: 12px auto 0;
+  width: min(300px, 95%);
+  border-bottom: 3px dashed currentColor;
+}
+#closedSteps.playing > div {
+  animation: closedPart var(--stepTime, 0.2s) ease-in-out both;
+}
+#closedSteps.playing > div:nth-of-type(2) {
+  animation-delay: var(--stepTime, 0.2s);
+}
+#closedSteps.playing > div:nth-of-type(3) {
+  animation-delay: calc(2 * var(--stepTime, 0.2s));
+}
+@keyframes closedPart {
+  50% {
+    background: #ffdc78;
+    transform: translateY(-7px);
+  }
+  100% {
+    box-shadow: inset 0 -4px #7558cc;
+  }
+}
+
+#phonics #savingPh:not(:empty) {
+  position: fixed;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
+  padding: 0.3rem 0.9rem;
+  background: #213359;
+  color: white;
+  border-radius: 1rem;
+  z-index: 5;
+  pointer-events: none;
+}

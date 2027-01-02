@@ -1,0 +1,58 @@
+"""Start npm run live with its default loopback address."""
+from playwright.sync_api import sync_playwright
+import shutil,os
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'))
+ p=b.new_page(viewport=dict(width=1440,height=960))
+ p.on("dialog",lambda d:d.accept())
+ p.set_default_timeout(9000)
+ p.goto('http://127.0.0.1:8137')
+ p.locator('[data-view="Exam Studio"]').first.click()
+ p.fill('#count','1');p.click('#build')
+ p.locator('[data-view="Classroom Live"]').first.click()
+ p.click('#teacherLanguage')
+ p.wait_for_selector('html[lang=ar] #host')
+ p.select_option('#teams','Teams')
+ assert 'فرق' in p.inner_text('#teams')
+ p.click('#host')
+ p.wait_for_selector('#session img')
+ link=p.inner_text('#session p')
+ s=b.new_page()
+ s.set_default_timeout(8000)
+ frames=[]
+ if os.getenv('NO_WS'):s.add_init_script('window.WebSocket=undefined')
+ s.on('websocket',lambda ws:ws.on('framereceived',lambda payload:frames.append(payload)))
+ s.goto(link);s.fill('#nickname','Robin');s.click('#language')
+ assert s.inner_text('#connect')=='الانضمام إلى الفصل' and s.input_value('#team')=='Sun'
+ s.click('#connect')
+ s.wait_for_selector('#game h2')
+ assert 'انتظر معلمك' in s.inner_text('#game h2')
+ p.get_by_text("Robin",exact=False).first.wait_for()
+ assert p.inner_text('#progressLive')=='السؤال التالي'
+ assert p.inner_text('#session h2').startswith('انضم بالرمز')
+ if os.getenv('CAPTURE'):p.screenshot(path='docs/screens/live.png')
+ p.click('#progressLive')
+ choice=s.locator('#game button').first
+ original=choice.inner_text()
+ s.click('#language')
+ assert choice.inner_text()==original
+ if not os.getenv('NO_WS'):assert frames, 'No WebSocket traffic'
+ choice.click()
+ s.get_by_text('Submitted',exact=False).wait_for()
+ s.click('#language')
+ s.reload();s.get_by_text('تم التسليم',exact=False).wait_for()
+ assert original in s.inner_text('#game')
+ p.reload()
+ p.locator('[data-view="Classroom Live"]').first.click()
+ p.wait_for_selector('#progressLive')
+ p.click('#progressLive')
+ s.get_by_text('الإجابة ·',exact=False).wait_for()
+ assert 'الشمس' in s.inner_text('#game')
+ s.click('#language');s.get_by_text('Answer ·',exact=False).wait_for()
+ p.click('#progressLive')
+ with p.expect_download() as d:p.click('#saveLive')
+ assert 'Robin' in d.value.path().read_text()
+ p.click('#endLive')
+ s.wait_for_selector('#join:visible')
+ assert not s.evaluate("sessionStorage.getItem('seat')")
+ print('Two-browser live join, submit, reload, reveal, CSV and closure passed')

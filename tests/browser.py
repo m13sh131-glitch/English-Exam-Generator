@@ -57,7 +57,14 @@ with sync_playwright() as pw:
     p.goto(url)
     wait_for("document.querySelector('.local').textContent.includes('Offline ready')")
     access();capture('library')
-    count=p.evaluate('''async()=>{
+    # Chromium may spend tens of seconds releasing 1,166 SVG documents.
+    # Keep the full decode check independent of the timed UI interactions.
+    pictures=b.new_context(service_workers='block')
+    preview=pictures.new_page()
+    preview.on('pageerror',lambda exc:errors.append(str(exc)))
+    preview.on('request',lambda r:external.append(r.url) if r.url.startswith('http') and not r.url.startswith(url) else None)
+    preview.goto(url)
+    count=preview.evaluate('''async()=>{
       const {drawings}=await import('./assets/drawings.js')
       const {imageURL}=await import('./shared/media.js')
       const ids=Object.keys(drawings)
@@ -69,6 +76,7 @@ with sync_playwright() as pw:
       }
       return ids.length
     }''')
+    pictures.close()
     assert count>=1000
     print(count,'local pictures decoded')
 
@@ -97,10 +105,19 @@ with sync_playwright() as pw:
     p.fill('#size','105')
     p.click('#applyPic')
     assert p.locator('.exam-paper img').first.get_attribute('src').startswith('data:image/jpeg;')
+    # A pending save must refresh a library opened before the commit.
+    p.evaluate('''()=>new Promise(ready=>navigator.locks.request('eth.restore',()=>{
+        ready()
+        return new Promise(release=>window.finishBackup=release)
+    }))''')
     p.click('#save')
-    nav('Saved Exams');p.click('[data-open="0"]')
+    assert p.is_disabled('#save')
+    nav('Saved Exams')
+    assert not p.locator('[data-open="0"]').count()
+    p.evaluate('window.finishBackup()')
+    p.click('[data-open="0"]')
     assert p.locator('.exam-paper img').first.get_attribute('alt')=='School icon <safe>'
-    assert p.evaluate("[...document.querySelectorAll('.exam-paper img')].every(x=>x.complete&&x.naturalWidth)")
+    wait_for("[...document.querySelectorAll('.exam-paper img')].every(x=>x.complete&&x.naturalWidth)")
     data=json.loads(p.evaluate("localStorage.getItem('eth5')"))[0]['items']
     for sel in ['#print','#key','#docx','#docKey']:
         path=download(sel)
@@ -129,6 +146,7 @@ with sync_playwright() as pw:
     assert p.inner_text('.reveal')==data[0]['correct']
     p.click('#exitSlides')
     p.click('#convert');p.select_option('#format','race');p.click('#saveGame')
+    wait_for("localStorage.getItem('eth.games')!==null")
     assert len(json.loads(p.evaluate("localStorage.getItem('eth.games')")))==1
     game=json.loads(download('#exportGame').read_text())
     upload('#readGame',game)
@@ -146,7 +164,16 @@ with sync_playwright() as pw:
     p.fill('#code','T1')
     for i,q in enumerate(data):
         p.check(f'[name="a{i}"][value="{q["options"].index(q["correct"])}"]')
+    before=p.locator('#take fieldset').all_text_contents()
+    p.click('#teacherLanguage')
+    wait_for("document.documentElement.dir==='rtl' && document.querySelector('#submitFile').textContent==='تنزيل الإجابات'")
+    assert p.input_value('#code')=='T1' and p.locator('#take fieldset').all_text_contents()==before
+    assert p.locator('#take :checked').count()==8
+    no_overflow()
     response=json.loads(download('#submitFile').read_text())
+    p.click('#teacherLanguage')
+    wait_for("document.documentElement.dir==='ltr'")
+    assert p.inner_text('#submitFile')=='Download responses'
     task['questions'][0]['image']['data']='https://example.invalid/remote.jpg'
     upload('#task',task);wait_for("document.querySelector('#take').textContent.includes('Invalid task')")
     p.goto(url);nav('Classroom');upload('#receive',response)
@@ -156,8 +183,10 @@ with sync_playwright() as pw:
     wait_for("document.querySelector('#endVoice').disabled===false")
     p.wait_for_timeout(300);p.click('#endVoice')
     p.wait_for_selector('audio[src^="blob:"]')
+    p.click('#compare')
+    assert p.locator('#prior audio').get_attribute('src').startswith('blob:')
     p.click('#eraseVoice')
-    assert not p.locator('audio').get_attribute('src')
+    assert p.locator('audio[src]').count()==0
     nav('Source Lab')
     p.fill('#source','The children discovered flowers. Six gardeners looked after the plants.')
     p.click('#toListening')
@@ -179,6 +208,10 @@ with sync_playwright() as pw:
             p.evaluate('''()=>{for(const el of document.querySelectorAll('[data-pick]')){if(document.querySelector('#board').inert)break;el.click()}}''')
         p.wait_for_selector('#nextRound')
         p.click('#leave')
+    p.select_option('#format','recall');p.click('#playGame')
+    p.click('#pauseGame');p.click('dialog button')
+    p.fill('#board input',dict(One='1',Two='2',Three='3',Four='4')[p.inner_text('#board .prompt')])
+    p.click('#checkRecall');p.wait_for_selector('#nextRound');p.click('#leave')
     nav('Kids Zone');access();capture('worlds')
     completed=p.evaluate(Path('tests/activities.js').read_text())
     assert len(set(completed))==100
@@ -205,6 +238,7 @@ with sync_playwright() as pw:
     p.click('#leave');nav('Parents');capture('parents')
     assert len(json.loads(download('#reportFile').read_text())['activities'])==100
     p.click('#resetProgress')
+    wait_for("localStorage.getItem('eth.v7.progress')==='{}'")
     assert p.evaluate("localStorage.getItem('eth.v7.progress')")=='{}'
     print('RTL, axe checks, touch tracing, report and reset passed')
     for w in [320,390,768,1024,1440]:

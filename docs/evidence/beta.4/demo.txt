@@ -1,0 +1,30 @@
+Browser session, synthetic audio only. Image frames from Chromium. Track matched by MP3 digest and observed time.
+The first two rows contain frame count with duration, then start times in seconds and milliseconds with event count. Cue rows list ID, start and length in seconds.
+444 frames over 48.3480658531189 seconds
+1798882178.644735 1798882180561 16
+hello 1.92 1.25
+learn 4.09 2.3
+1-0 7.42 0.43
+repeat 8.44 1.7
+1-3 10.8 0.7
+repeat 12.04 1.7
+1-w1 15.62 0.65
+repeat 16.99 1.7
+1-6 20.22 0.6
+1-6 22.94 0.6
+5-w1 24.6 0.77
+learn 30.79 2.3
+1-name 37.28 0.62
+1-name 38.04 0.62
+good 39.0 0.86
+learn 42.24 2.3
+[STREAM]
+codec_name=h264
+width=1250
+height=940
+duration=49.080000
+[/STREAM]
+[STREAM]
+codec_name=aac
+duration=48.348000
+[/STREAM]

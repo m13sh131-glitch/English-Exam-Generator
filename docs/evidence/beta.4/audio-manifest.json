@@ -1,0 +1,4182 @@
+[
+ {
+  "id": "0-name",
+  "written": "أَلِف",
+  "expectedIPA": "ʔalif",
+  "input": "?alif",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-0",
+  "written": "أَ",
+  "expectedIPA": "ʔa",
+  "input": "?a",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-1",
+  "written": "إِ",
+  "expectedIPA": "ʔi",
+  "input": "?i",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-2",
+  "written": "أُ",
+  "expectedIPA": "ʔu",
+  "input": "?u",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-3",
+  "written": "آ",
+  "expectedIPA": "ʔaː",
+  "input": "?a:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-4",
+  "written": "إِي",
+  "expectedIPA": "ʔiː",
+  "input": "?i:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-5",
+  "written": "أُو",
+  "expectedIPA": "ʔuː",
+  "input": "?u:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-6",
+  "written": "رَأْ",
+  "expectedIPA": "raʔ",
+  "input": "Ra?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-w0",
+  "written": "أَسَد",
+  "expectedIPA": "ʔasad",
+  "input": "?asad",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-w1",
+  "written": "أَرْنَب",
+  "expectedIPA": "ʔarnab",
+  "input": "?aRnab",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-w2",
+  "written": "أَنْف",
+  "expectedIPA": "ʔanf",
+  "input": "?anf",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-w3",
+  "written": "أُذُن",
+  "expectedIPA": "ʔuðun",
+  "input": "?uDun",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "0-w4",
+  "written": "إِبْرَة",
+  "expectedIPA": "ʔibra",
+  "input": "?ibRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#0-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-name",
+  "written": "بَاء",
+  "expectedIPA": "baːʔ",
+  "input": "ba:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-0",
+  "written": "بَ",
+  "expectedIPA": "ba",
+  "input": "ba",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-1",
+  "written": "بِ",
+  "expectedIPA": "bi",
+  "input": "bi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-2",
+  "written": "بُ",
+  "expectedIPA": "bu",
+  "input": "bu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-3",
+  "written": "بَا",
+  "expectedIPA": "baː",
+  "input": "ba:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-4",
+  "written": "بِي",
+  "expectedIPA": "biː",
+  "input": "bi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-5",
+  "written": "بُو",
+  "expectedIPA": "buː",
+  "input": "bu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-6",
+  "written": "أَبْ",
+  "expectedIPA": "ʔab",
+  "input": "?ab",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-w0",
+  "written": "بَطَّة",
+  "expectedIPA": "batˤtˤa",
+  "input": "bat[t[a",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-w1",
+  "written": "بَاب",
+  "expectedIPA": "baːb",
+  "input": "ba:b",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-w2",
+  "written": "بَيْت",
+  "expectedIPA": "bajt",
+  "input": "bajt",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-w3",
+  "written": "بَالُون",
+  "expectedIPA": "baːluːn",
+  "input": "ba:lu:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-w4",
+  "written": "بَحْر",
+  "expectedIPA": "baħr",
+  "input": "baHR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-extra0",
+  "written": "إِبْ",
+  "expectedIPA": "ʔib",
+  "input": "?ib",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "1-extra1",
+  "written": "أُبْ",
+  "expectedIPA": "ʔub",
+  "input": "?ub",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#1-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-name",
+  "written": "تَاء",
+  "expectedIPA": "taːʔ",
+  "input": "ta:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-0",
+  "written": "تَ",
+  "expectedIPA": "ta",
+  "input": "ta",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-1",
+  "written": "تِ",
+  "expectedIPA": "ti",
+  "input": "ti",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-2",
+  "written": "تُ",
+  "expectedIPA": "tu",
+  "input": "tu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-3",
+  "written": "تَا",
+  "expectedIPA": "taː",
+  "input": "ta:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-4",
+  "written": "تِي",
+  "expectedIPA": "tiː",
+  "input": "ti:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-5",
+  "written": "تُو",
+  "expectedIPA": "tuː",
+  "input": "tu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-6",
+  "written": "أَتْ",
+  "expectedIPA": "ʔat",
+  "input": "?at",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-w0",
+  "written": "تُفَّاحَة",
+  "expectedIPA": "tuffaːħa",
+  "input": "tuffa:Ha",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-w1",
+  "written": "تَمْر",
+  "expectedIPA": "tamr",
+  "input": "tamR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-w2",
+  "written": "تَاج",
+  "expectedIPA": "taːdʒ",
+  "input": "ta:dZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-w3",
+  "written": "تِين",
+  "expectedIPA": "tiːn",
+  "input": "ti:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-w4",
+  "written": "تِمْسَاح",
+  "expectedIPA": "timsaːħ",
+  "input": "timsa:H",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-extra0",
+  "written": "إِتْ",
+  "expectedIPA": "ʔit",
+  "input": "?it",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "2-extra1",
+  "written": "أُتْ",
+  "expectedIPA": "ʔut",
+  "input": "?ut",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#2-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-name",
+  "written": "ثَاء",
+  "expectedIPA": "θaːʔ",
+  "input": "Ta:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-0",
+  "written": "ثَ",
+  "expectedIPA": "θa",
+  "input": "Ta",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-1",
+  "written": "ثِ",
+  "expectedIPA": "θi",
+  "input": "Ti",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-2",
+  "written": "ثُ",
+  "expectedIPA": "θu",
+  "input": "Tu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-3",
+  "written": "ثَا",
+  "expectedIPA": "θaː",
+  "input": "Ta:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-4",
+  "written": "ثِي",
+  "expectedIPA": "θiː",
+  "input": "Ti:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-5",
+  "written": "ثُو",
+  "expectedIPA": "θuː",
+  "input": "Tu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-6",
+  "written": "أَثْ",
+  "expectedIPA": "ʔaθ",
+  "input": "?aT",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-w0",
+  "written": "ثَعْلَب",
+  "expectedIPA": "θaʕlab",
+  "input": "TaAlab",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-w1",
+  "written": "ثَوْب",
+  "expectedIPA": "θawb",
+  "input": "Tawb",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-w2",
+  "written": "ثَلْج",
+  "expectedIPA": "θaldʒ",
+  "input": "TaldZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-w3",
+  "written": "ثُوم",
+  "expectedIPA": "θuːm",
+  "input": "Tu:m",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-w4",
+  "written": "ثُعْبَان",
+  "expectedIPA": "θuʕbaːn",
+  "input": "TuAba:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-extra0",
+  "written": "إِثْ",
+  "expectedIPA": "ʔiθ",
+  "input": "?iT",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "3-extra1",
+  "written": "أُثْ",
+  "expectedIPA": "ʔuθ",
+  "input": "?uT",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#3-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-name",
+  "written": "جِيم",
+  "expectedIPA": "dʒiːm",
+  "input": "dZi:m",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-0",
+  "written": "جَ",
+  "expectedIPA": "dʒa",
+  "input": "dZa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-1",
+  "written": "جِ",
+  "expectedIPA": "dʒi",
+  "input": "dZi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-2",
+  "written": "جُ",
+  "expectedIPA": "dʒu",
+  "input": "dZu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-3",
+  "written": "جَا",
+  "expectedIPA": "dʒaː",
+  "input": "dZa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-4",
+  "written": "جِي",
+  "expectedIPA": "dʒiː",
+  "input": "dZi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-5",
+  "written": "جُو",
+  "expectedIPA": "dʒuː",
+  "input": "dZu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-6",
+  "written": "أَجْ",
+  "expectedIPA": "ʔadʒ",
+  "input": "?adZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-w0",
+  "written": "جَمَل",
+  "expectedIPA": "dʒamal",
+  "input": "dZamal",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-w1",
+  "written": "جَبَل",
+  "expectedIPA": "dʒabal",
+  "input": "dZabal",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-w2",
+  "written": "جَزَرَة",
+  "expectedIPA": "dʒazara",
+  "input": "dZazaRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-w3",
+  "written": "جَرَس",
+  "expectedIPA": "dʒaras",
+  "input": "dZaRas",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-w4",
+  "written": "جُبْن",
+  "expectedIPA": "dʒubn",
+  "input": "dZubn",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-extra0",
+  "written": "إِجْ",
+  "expectedIPA": "ʔidʒ",
+  "input": "?idZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "4-extra1",
+  "written": "أُجْ",
+  "expectedIPA": "ʔudʒ",
+  "input": "?udZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#4-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-name",
+  "written": "حَاء",
+  "expectedIPA": "ħaːʔ",
+  "input": "Ha:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-0",
+  "written": "حَ",
+  "expectedIPA": "ħa",
+  "input": "Ha",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-1",
+  "written": "حِ",
+  "expectedIPA": "ħi",
+  "input": "Hi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-2",
+  "written": "حُ",
+  "expectedIPA": "ħu",
+  "input": "Hu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-3",
+  "written": "حَا",
+  "expectedIPA": "ħaː",
+  "input": "Ha:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-4",
+  "written": "حِي",
+  "expectedIPA": "ħiː",
+  "input": "Hi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-5",
+  "written": "حُو",
+  "expectedIPA": "ħuː",
+  "input": "Hu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-6",
+  "written": "أَحْ",
+  "expectedIPA": "ʔaħ",
+  "input": "?aH",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-w0",
+  "written": "حِصَان",
+  "expectedIPA": "ħisˤaːn",
+  "input": "His[a:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-w1",
+  "written": "حَبْل",
+  "expectedIPA": "ħabl",
+  "input": "Habl",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-w2",
+  "written": "حُوت",
+  "expectedIPA": "ħuːt",
+  "input": "Hu:t",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-w3",
+  "written": "حَقِيبَة",
+  "expectedIPA": "ħaqiːba",
+  "input": "Haqi:ba",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-w4",
+  "written": "حِذَاء",
+  "expectedIPA": "ħiðaːʔ",
+  "input": "HiDa:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-extra0",
+  "written": "إِحْ",
+  "expectedIPA": "ʔiħ",
+  "input": "?iH",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "5-extra1",
+  "written": "أُحْ",
+  "expectedIPA": "ʔuħ",
+  "input": "?uH",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#5-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-name",
+  "written": "خَاء",
+  "expectedIPA": "xaːʔ",
+  "input": "Xa:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-0",
+  "written": "خَ",
+  "expectedIPA": "xa",
+  "input": "Xa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-1",
+  "written": "خِ",
+  "expectedIPA": "xi",
+  "input": "Xi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-2",
+  "written": "خُ",
+  "expectedIPA": "xu",
+  "input": "Xu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-3",
+  "written": "خَا",
+  "expectedIPA": "xaː",
+  "input": "Xa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-4",
+  "written": "خِي",
+  "expectedIPA": "xiː",
+  "input": "Xi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-5",
+  "written": "خُو",
+  "expectedIPA": "xuː",
+  "input": "Xu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-6",
+  "written": "أَخْ",
+  "expectedIPA": "ʔax",
+  "input": "?aX",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-w0",
+  "written": "خَرُوف",
+  "expectedIPA": "xaruːf",
+  "input": "XaRu:f",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-w1",
+  "written": "خَيْمَة",
+  "expectedIPA": "xajma",
+  "input": "Xajma",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-w2",
+  "written": "خُبْز",
+  "expectedIPA": "xubz",
+  "input": "Xubz",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-w3",
+  "written": "خِيَار",
+  "expectedIPA": "xijaːr",
+  "input": "Xija:R",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-w4",
+  "written": "خَاتَم",
+  "expectedIPA": "xaːtam",
+  "input": "Xa:tam",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-extra0",
+  "written": "إِخْ",
+  "expectedIPA": "ʔix",
+  "input": "?iX",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "6-extra1",
+  "written": "أُخْ",
+  "expectedIPA": "ʔux",
+  "input": "?uX",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#6-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-name",
+  "written": "دَال",
+  "expectedIPA": "daːl",
+  "input": "da:l",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-0",
+  "written": "دَ",
+  "expectedIPA": "da",
+  "input": "da",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-1",
+  "written": "دِ",
+  "expectedIPA": "di",
+  "input": "di",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-2",
+  "written": "دُ",
+  "expectedIPA": "du",
+  "input": "du",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-3",
+  "written": "دَا",
+  "expectedIPA": "daː",
+  "input": "da:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-4",
+  "written": "دِي",
+  "expectedIPA": "diː",
+  "input": "di:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-5",
+  "written": "دُو",
+  "expectedIPA": "duː",
+  "input": "du:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-6",
+  "written": "أَدْ",
+  "expectedIPA": "ʔad",
+  "input": "?ad",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-w0",
+  "written": "دَجَاجَة",
+  "expectedIPA": "dadʒaːdʒa",
+  "input": "dadZa:dZa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-w1",
+  "written": "دُبّ",
+  "expectedIPA": "dubb",
+  "input": "dubb",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-w2",
+  "written": "دَلْو",
+  "expectedIPA": "dalw",
+  "input": "dalw",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-w3",
+  "written": "دَفْتَر",
+  "expectedIPA": "daftar",
+  "input": "daftaR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-w4",
+  "written": "دَرَّاجَة",
+  "expectedIPA": "darraːdʒa",
+  "input": "daRRa:dZa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-extra0",
+  "written": "إِدْ",
+  "expectedIPA": "ʔid",
+  "input": "?id",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "7-extra1",
+  "written": "أُدْ",
+  "expectedIPA": "ʔud",
+  "input": "?ud",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#7-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-name",
+  "written": "ذَال",
+  "expectedIPA": "ðaːl",
+  "input": "Da:l",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-0",
+  "written": "ذَ",
+  "expectedIPA": "ða",
+  "input": "Da",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-1",
+  "written": "ذِ",
+  "expectedIPA": "ði",
+  "input": "Di",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-2",
+  "written": "ذُ",
+  "expectedIPA": "ðu",
+  "input": "Du",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-3",
+  "written": "ذَا",
+  "expectedIPA": "ðaː",
+  "input": "Da:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-4",
+  "written": "ذِي",
+  "expectedIPA": "ðiː",
+  "input": "Di:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-5",
+  "written": "ذُو",
+  "expectedIPA": "ðuː",
+  "input": "Du:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-6",
+  "written": "أَذْ",
+  "expectedIPA": "ʔað",
+  "input": "?aD",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-w0",
+  "written": "ذُرَة",
+  "expectedIPA": "ðura",
+  "input": "DuRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-w1",
+  "written": "ذِئْب",
+  "expectedIPA": "ðiʔb",
+  "input": "Di?b",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-w2",
+  "written": "ذَهَب",
+  "expectedIPA": "ðahab",
+  "input": "Dahab",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-w3",
+  "written": "ذُبَابَة",
+  "expectedIPA": "ðubaːba",
+  "input": "Duba:ba",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-w4",
+  "written": "ذَيْل",
+  "expectedIPA": "ðajl",
+  "input": "Dajl",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-extra0",
+  "written": "إِذْ",
+  "expectedIPA": "ʔið",
+  "input": "?iD",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "8-extra1",
+  "written": "أُذْ",
+  "expectedIPA": "ʔuð",
+  "input": "?uD",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#8-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-name",
+  "written": "رَاء",
+  "expectedIPA": "raːʔ",
+  "input": "Ra:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-0",
+  "written": "رَ",
+  "expectedIPA": "ra",
+  "input": "Ra",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-1",
+  "written": "رِ",
+  "expectedIPA": "ri",
+  "input": "Ri",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-2",
+  "written": "رُ",
+  "expectedIPA": "ru",
+  "input": "Ru",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-3",
+  "written": "رَا",
+  "expectedIPA": "raː",
+  "input": "Ra:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-4",
+  "written": "رِي",
+  "expectedIPA": "riː",
+  "input": "Ri:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-5",
+  "written": "رُو",
+  "expectedIPA": "ruː",
+  "input": "Ru:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-6",
+  "written": "أَرْ",
+  "expectedIPA": "ʔar",
+  "input": "?aR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-w0",
+  "written": "رُمَّانَة",
+  "expectedIPA": "rummaːna",
+  "input": "Rumma:na",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-w1",
+  "written": "رِيشَة",
+  "expectedIPA": "riːʃa",
+  "input": "Ri:Sa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-w2",
+  "written": "رَايَة",
+  "expectedIPA": "raːja",
+  "input": "Ra:ja",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-w3",
+  "written": "رَمْل",
+  "expectedIPA": "raml",
+  "input": "Raml",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-w4",
+  "written": "رَأْس",
+  "expectedIPA": "raʔs",
+  "input": "Ra?s",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-extra0",
+  "written": "إِرْ",
+  "expectedIPA": "ʔir",
+  "input": "?iR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "9-extra1",
+  "written": "أُرْ",
+  "expectedIPA": "ʔur",
+  "input": "?uR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#9-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-name",
+  "written": "زَاي",
+  "expectedIPA": "zaːj",
+  "input": "za:j",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-0",
+  "written": "زَ",
+  "expectedIPA": "za",
+  "input": "za",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-1",
+  "written": "زِ",
+  "expectedIPA": "zi",
+  "input": "zi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-2",
+  "written": "زُ",
+  "expectedIPA": "zu",
+  "input": "zu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-3",
+  "written": "زَا",
+  "expectedIPA": "zaː",
+  "input": "za:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-4",
+  "written": "زِي",
+  "expectedIPA": "ziː",
+  "input": "zi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-5",
+  "written": "زُو",
+  "expectedIPA": "zuː",
+  "input": "zu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-6",
+  "written": "أَزْ",
+  "expectedIPA": "ʔaz",
+  "input": "?az",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-w0",
+  "written": "زَهْرَة",
+  "expectedIPA": "zahra",
+  "input": "zahRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-w1",
+  "written": "زَرَافَة",
+  "expectedIPA": "zaraːfa",
+  "input": "zaRa:fa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-w2",
+  "written": "زُجَاجَة",
+  "expectedIPA": "zudʒaːdʒa",
+  "input": "zudZa:dZa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-w3",
+  "written": "زَيْتُون",
+  "expectedIPA": "zajtuːn",
+  "input": "zajtu:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-w4",
+  "written": "زَوْرَق",
+  "expectedIPA": "zawraq",
+  "input": "zawRaq",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-extra0",
+  "written": "إِزْ",
+  "expectedIPA": "ʔiz",
+  "input": "?iz",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "10-extra1",
+  "written": "أُزْ",
+  "expectedIPA": "ʔuz",
+  "input": "?uz",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#10-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-name",
+  "written": "سِين",
+  "expectedIPA": "siːn",
+  "input": "si:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-0",
+  "written": "سَ",
+  "expectedIPA": "sa",
+  "input": "sa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-1",
+  "written": "سِ",
+  "expectedIPA": "si",
+  "input": "si",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-2",
+  "written": "سُ",
+  "expectedIPA": "su",
+  "input": "su",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-3",
+  "written": "سَا",
+  "expectedIPA": "saː",
+  "input": "sa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-4",
+  "written": "سِي",
+  "expectedIPA": "siː",
+  "input": "si:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-5",
+  "written": "سُو",
+  "expectedIPA": "suː",
+  "input": "su:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-6",
+  "written": "أَسْ",
+  "expectedIPA": "ʔas",
+  "input": "?as",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-w0",
+  "written": "سَمَكَة",
+  "expectedIPA": "samaka",
+  "input": "samaka",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-w1",
+  "written": "سَبْعَة",
+  "expectedIPA": "sabʕa",
+  "input": "sabAa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-w2",
+  "written": "سَاعَة",
+  "expectedIPA": "saːʕa",
+  "input": "sa:Aa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-w3",
+  "written": "سَفِينَة",
+  "expectedIPA": "safiːna",
+  "input": "safi:na",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-w4",
+  "written": "سَيَّارَة",
+  "expectedIPA": "sajjaːra",
+  "input": "sajja:Ra",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-extra0",
+  "written": "إِسْ",
+  "expectedIPA": "ʔis",
+  "input": "?is",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "11-extra1",
+  "written": "أُسْ",
+  "expectedIPA": "ʔus",
+  "input": "?us",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#11-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-name",
+  "written": "شِين",
+  "expectedIPA": "ʃiːn",
+  "input": "Si:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-0",
+  "written": "شَ",
+  "expectedIPA": "ʃa",
+  "input": "Sa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-1",
+  "written": "شِ",
+  "expectedIPA": "ʃi",
+  "input": "Si",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-2",
+  "written": "شُ",
+  "expectedIPA": "ʃu",
+  "input": "Su",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-3",
+  "written": "شَا",
+  "expectedIPA": "ʃaː",
+  "input": "Sa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-4",
+  "written": "شِي",
+  "expectedIPA": "ʃiː",
+  "input": "Si:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-5",
+  "written": "شُو",
+  "expectedIPA": "ʃuː",
+  "input": "Su:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-6",
+  "written": "أَشْ",
+  "expectedIPA": "ʔaʃ",
+  "input": "?aS",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-w0",
+  "written": "شَمْس",
+  "expectedIPA": "ʃams",
+  "input": "Sams",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-w1",
+  "written": "شَجَرَة",
+  "expectedIPA": "ʃadʒara",
+  "input": "SadZaRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-w2",
+  "written": "شَمْعَة",
+  "expectedIPA": "ʃamʕa",
+  "input": "SamAa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-w3",
+  "written": "شَاطِئ",
+  "expectedIPA": "ʃaːtˤiʔ",
+  "input": "Sa:t[i?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-w4",
+  "written": "شُبَّاك",
+  "expectedIPA": "ʃubbaːk",
+  "input": "Subba:k",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-extra0",
+  "written": "إِشْ",
+  "expectedIPA": "ʔiʃ",
+  "input": "?iS",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "12-extra1",
+  "written": "أُشْ",
+  "expectedIPA": "ʔuʃ",
+  "input": "?uS",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#12-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-name",
+  "written": "صَاد",
+  "expectedIPA": "sˤaːd",
+  "input": "s[a:d",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-0",
+  "written": "صَ",
+  "expectedIPA": "sˤa",
+  "input": "s[a",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-1",
+  "written": "صِ",
+  "expectedIPA": "sˤi",
+  "input": "s[i",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-2",
+  "written": "صُ",
+  "expectedIPA": "sˤu",
+  "input": "s[u",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-3",
+  "written": "صَا",
+  "expectedIPA": "sˤaː",
+  "input": "s[a:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-4",
+  "written": "صِي",
+  "expectedIPA": "sˤiː",
+  "input": "s[i:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-5",
+  "written": "صُو",
+  "expectedIPA": "sˤuː",
+  "input": "s[u:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-6",
+  "written": "أَصْ",
+  "expectedIPA": "ʔasˤ",
+  "input": "?as[",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-w0",
+  "written": "صَقْر",
+  "expectedIPA": "sˤaqr",
+  "input": "s[aqR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-w1",
+  "written": "صُنْدُوق",
+  "expectedIPA": "sˤunduːq",
+  "input": "s[undu:q",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-w2",
+  "written": "صَابُون",
+  "expectedIPA": "sˤaːbuːn",
+  "input": "s[a:bu:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-w3",
+  "written": "صَحْن",
+  "expectedIPA": "sˤaħn",
+  "input": "s[aHn",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-w4",
+  "written": "صَخْرَة",
+  "expectedIPA": "sˤaxra",
+  "input": "s[aXRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-extra0",
+  "written": "إِصْ",
+  "expectedIPA": "ʔisˤ",
+  "input": "?is[",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "13-extra1",
+  "written": "أُصْ",
+  "expectedIPA": "ʔusˤ",
+  "input": "?us[",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#13-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-name",
+  "written": "ضَاد",
+  "expectedIPA": "dˤaːd",
+  "input": "dHa:d",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-0",
+  "written": "ضَ",
+  "expectedIPA": "dˤa",
+  "input": "dHa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-1",
+  "written": "ضِ",
+  "expectedIPA": "dˤi",
+  "input": "dHi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-2",
+  "written": "ضُ",
+  "expectedIPA": "dˤu",
+  "input": "dHu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-3",
+  "written": "ضَا",
+  "expectedIPA": "dˤaː",
+  "input": "dHa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-4",
+  "written": "ضِي",
+  "expectedIPA": "dˤiː",
+  "input": "dHi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-5",
+  "written": "ضُو",
+  "expectedIPA": "dˤuː",
+  "input": "dHu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-6",
+  "written": "أَضْ",
+  "expectedIPA": "ʔadˤ",
+  "input": "?adH",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-w0",
+  "written": "ضِفْدَع",
+  "expectedIPA": "dˤifdaʕ",
+  "input": "dHifdaA",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-w1",
+  "written": "ضِرْس",
+  "expectedIPA": "dˤirs",
+  "input": "dHiRs",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-w2",
+  "written": "ضَوْء",
+  "expectedIPA": "dˤawʔ",
+  "input": "dHaw?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-w3",
+  "written": "ضَبَاب",
+  "expectedIPA": "dˤabaːb",
+  "input": "dHaba:b",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-w4",
+  "written": "ضَبّ",
+  "expectedIPA": "dˤabb",
+  "input": "dHabb",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-extra0",
+  "written": "إِضْ",
+  "expectedIPA": "ʔidˤ",
+  "input": "?idH",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "14-extra1",
+  "written": "أُضْ",
+  "expectedIPA": "ʔudˤ",
+  "input": "?udH",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#14-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-name",
+  "written": "طَاء",
+  "expectedIPA": "tˤaːʔ",
+  "input": "t[a:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-0",
+  "written": "طَ",
+  "expectedIPA": "tˤa",
+  "input": "t[a",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-1",
+  "written": "طِ",
+  "expectedIPA": "tˤi",
+  "input": "t[i",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-2",
+  "written": "طُ",
+  "expectedIPA": "tˤu",
+  "input": "t[u",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-3",
+  "written": "طَا",
+  "expectedIPA": "tˤaː",
+  "input": "t[a:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-4",
+  "written": "طِي",
+  "expectedIPA": "tˤiː",
+  "input": "t[i:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-5",
+  "written": "طُو",
+  "expectedIPA": "tˤuː",
+  "input": "t[u:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-6",
+  "written": "أَطْ",
+  "expectedIPA": "ʔatˤ",
+  "input": "?at[",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-w0",
+  "written": "طَائِر",
+  "expectedIPA": "tˤaːʔir",
+  "input": "t[a:?iR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-w1",
+  "written": "طَائِرَة",
+  "expectedIPA": "tˤaːʔira",
+  "input": "t[a:?iRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-w2",
+  "written": "طَبْل",
+  "expectedIPA": "tˤabl",
+  "input": "t[abl",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-w3",
+  "written": "طَاوِلَة",
+  "expectedIPA": "tˤaːwila",
+  "input": "t[a:wila",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-w4",
+  "written": "طَمَاطِم",
+  "expectedIPA": "tˤamaːtˤim",
+  "input": "t[ama:t[im",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-extra0",
+  "written": "إِطْ",
+  "expectedIPA": "ʔitˤ",
+  "input": "?it[",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "15-extra1",
+  "written": "أُطْ",
+  "expectedIPA": "ʔutˤ",
+  "input": "?ut[",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#15-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-name",
+  "written": "ظَاء",
+  "expectedIPA": "ðˤaːʔ",
+  "input": "Za:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-0",
+  "written": "ظَ",
+  "expectedIPA": "ðˤa",
+  "input": "Za",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-1",
+  "written": "ظِ",
+  "expectedIPA": "ðˤi",
+  "input": "Zi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-2",
+  "written": "ظُ",
+  "expectedIPA": "ðˤu",
+  "input": "Zu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-3",
+  "written": "ظَا",
+  "expectedIPA": "ðˤaː",
+  "input": "Za:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-4",
+  "written": "ظِي",
+  "expectedIPA": "ðˤiː",
+  "input": "Zi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-5",
+  "written": "ظُو",
+  "expectedIPA": "ðˤuː",
+  "input": "Zu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-6",
+  "written": "أَظْ",
+  "expectedIPA": "ʔaðˤ",
+  "input": "?aZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-w0",
+  "written": "ظَبْي",
+  "expectedIPA": "ðˤabj",
+  "input": "Zabj",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-w1",
+  "written": "ظَرْف",
+  "expectedIPA": "ðˤarf",
+  "input": "ZaRf",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-w2",
+  "written": "ظِلّ",
+  "expectedIPA": "ðˤill",
+  "input": "Zill",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-w3",
+  "written": "ظُفْر",
+  "expectedIPA": "ðˤufr",
+  "input": "ZufR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-w4",
+  "written": "ظَهْر",
+  "expectedIPA": "ðˤahr",
+  "input": "ZahR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-extra0",
+  "written": "إِظْ",
+  "expectedIPA": "ʔiðˤ",
+  "input": "?iZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "16-extra1",
+  "written": "أُظْ",
+  "expectedIPA": "ʔuðˤ",
+  "input": "?uZ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#16-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-name",
+  "written": "عَيْن",
+  "expectedIPA": "ʕajn",
+  "input": "Aajn",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-0",
+  "written": "عَ",
+  "expectedIPA": "ʕa",
+  "input": "Aa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-1",
+  "written": "عِ",
+  "expectedIPA": "ʕi",
+  "input": "Ai",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-2",
+  "written": "عُ",
+  "expectedIPA": "ʕu",
+  "input": "Au",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-3",
+  "written": "عَا",
+  "expectedIPA": "ʕaː",
+  "input": "Aa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-4",
+  "written": "عِي",
+  "expectedIPA": "ʕiː",
+  "input": "Ai:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-5",
+  "written": "عُو",
+  "expectedIPA": "ʕuː",
+  "input": "Au:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-6",
+  "written": "أَعْ",
+  "expectedIPA": "ʔaʕ",
+  "input": "?aA",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-w0",
+  "written": "عِنَب",
+  "expectedIPA": "ʕinab",
+  "input": "Ainab",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-w1",
+  "written": "عَيْن",
+  "expectedIPA": "ʕajn",
+  "input": "Aajn",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-w2",
+  "written": "عَسَل",
+  "expectedIPA": "ʕasal",
+  "input": "Aasal",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-w3",
+  "written": "عَلَم",
+  "expectedIPA": "ʕalam",
+  "input": "Aalam",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-w4",
+  "written": "عُشّ",
+  "expectedIPA": "ʕuʃʃ",
+  "input": "AuSS",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-extra0",
+  "written": "إِعْ",
+  "expectedIPA": "ʔiʕ",
+  "input": "?iA",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "17-extra1",
+  "written": "أُعْ",
+  "expectedIPA": "ʔuʕ",
+  "input": "?uA",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#17-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-name",
+  "written": "غَيْن",
+  "expectedIPA": "ɣajn",
+  "input": "Qajn",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-0",
+  "written": "غَ",
+  "expectedIPA": "ɣa",
+  "input": "Qa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-1",
+  "written": "غِ",
+  "expectedIPA": "ɣi",
+  "input": "Qi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-2",
+  "written": "غُ",
+  "expectedIPA": "ɣu",
+  "input": "Qu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-3",
+  "written": "غَا",
+  "expectedIPA": "ɣaː",
+  "input": "Qa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-4",
+  "written": "غِي",
+  "expectedIPA": "ɣiː",
+  "input": "Qi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-5",
+  "written": "غُو",
+  "expectedIPA": "ɣuː",
+  "input": "Qu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-6",
+  "written": "أَغْ",
+  "expectedIPA": "ʔaɣ",
+  "input": "?aQ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-w0",
+  "written": "غَيْمَة",
+  "expectedIPA": "ɣajma",
+  "input": "Qajma",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-w1",
+  "written": "غَزَال",
+  "expectedIPA": "ɣazaːl",
+  "input": "Qaza:l",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-w2",
+  "written": "غُرَاب",
+  "expectedIPA": "ɣuraːb",
+  "input": "QuRa:b",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-w3",
+  "written": "غُصْن",
+  "expectedIPA": "ɣusˤn",
+  "input": "Qus[n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-w4",
+  "written": "غَوَّاصَة",
+  "expectedIPA": "ɣawwaːsˤa",
+  "input": "Qawwa:s[a",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-extra0",
+  "written": "إِغْ",
+  "expectedIPA": "ʔiɣ",
+  "input": "?iQ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "18-extra1",
+  "written": "أُغْ",
+  "expectedIPA": "ʔuɣ",
+  "input": "?uQ",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#18-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-name",
+  "written": "فَاء",
+  "expectedIPA": "faːʔ",
+  "input": "fa:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-0",
+  "written": "فَ",
+  "expectedIPA": "fa",
+  "input": "fa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-1",
+  "written": "فِ",
+  "expectedIPA": "fi",
+  "input": "fi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-2",
+  "written": "فُ",
+  "expectedIPA": "fu",
+  "input": "fu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-3",
+  "written": "فَا",
+  "expectedIPA": "faː",
+  "input": "fa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-4",
+  "written": "فِي",
+  "expectedIPA": "fiː",
+  "input": "fi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-5",
+  "written": "فُو",
+  "expectedIPA": "fuː",
+  "input": "fu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-6",
+  "written": "أَفْ",
+  "expectedIPA": "ʔaf",
+  "input": "?af",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-w0",
+  "written": "فِيل",
+  "expectedIPA": "fiːl",
+  "input": "fi:l",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-w1",
+  "written": "فَرَاشَة",
+  "expectedIPA": "faraːʃa",
+  "input": "faRa:Sa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-w2",
+  "written": "فَرَاوِلَة",
+  "expectedIPA": "faraːwila",
+  "input": "faRa:wila",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-w3",
+  "written": "فِنْجَان",
+  "expectedIPA": "findʒaːn",
+  "input": "findZa:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-w4",
+  "written": "فَأْر",
+  "expectedIPA": "faʔr",
+  "input": "fa?R",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-extra0",
+  "written": "إِفْ",
+  "expectedIPA": "ʔif",
+  "input": "?if",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "19-extra1",
+  "written": "أُفْ",
+  "expectedIPA": "ʔuf",
+  "input": "?uf",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#19-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-name",
+  "written": "قَاف",
+  "expectedIPA": "qaːf",
+  "input": "qa:f",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-0",
+  "written": "قَ",
+  "expectedIPA": "qa",
+  "input": "qa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-1",
+  "written": "قِ",
+  "expectedIPA": "qi",
+  "input": "qi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-2",
+  "written": "قُ",
+  "expectedIPA": "qu",
+  "input": "qu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-3",
+  "written": "قَا",
+  "expectedIPA": "qaː",
+  "input": "qa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-4",
+  "written": "قِي",
+  "expectedIPA": "qiː",
+  "input": "qi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-5",
+  "written": "قُو",
+  "expectedIPA": "quː",
+  "input": "qu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-6",
+  "written": "أَقْ",
+  "expectedIPA": "ʔaq",
+  "input": "?aq",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-w0",
+  "written": "قِطَّة",
+  "expectedIPA": "qitˤtˤa",
+  "input": "qit[t[a",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-w1",
+  "written": "قَمَر",
+  "expectedIPA": "qamar",
+  "input": "qamaR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-w2",
+  "written": "قَلَم",
+  "expectedIPA": "qalam",
+  "input": "qalam",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-w3",
+  "written": "قَلْب",
+  "expectedIPA": "qalb",
+  "input": "qalb",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-w4",
+  "written": "قِطَار",
+  "expectedIPA": "qitˤaːr",
+  "input": "qit[a:R",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-extra0",
+  "written": "إِقْ",
+  "expectedIPA": "ʔiq",
+  "input": "?iq",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "20-extra1",
+  "written": "أُقْ",
+  "expectedIPA": "ʔuq",
+  "input": "?uq",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#20-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-name",
+  "written": "كَاف",
+  "expectedIPA": "kaːf",
+  "input": "ka:f",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-0",
+  "written": "كَ",
+  "expectedIPA": "ka",
+  "input": "ka",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-1",
+  "written": "كِ",
+  "expectedIPA": "ki",
+  "input": "ki",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-2",
+  "written": "كُ",
+  "expectedIPA": "ku",
+  "input": "ku",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-3",
+  "written": "كَا",
+  "expectedIPA": "kaː",
+  "input": "ka:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-4",
+  "written": "كِي",
+  "expectedIPA": "kiː",
+  "input": "ki:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-5",
+  "written": "كُو",
+  "expectedIPA": "kuː",
+  "input": "ku:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-6",
+  "written": "أَكْ",
+  "expectedIPA": "ʔak",
+  "input": "?ak",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-w0",
+  "written": "كَلْب",
+  "expectedIPA": "kalb",
+  "input": "kalb",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-w1",
+  "written": "كُرَة",
+  "expectedIPA": "kura",
+  "input": "kuRa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-w2",
+  "written": "كِتَاب",
+  "expectedIPA": "kitaːb",
+  "input": "kita:b",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-w3",
+  "written": "كُرْسِيّ",
+  "expectedIPA": "kursijj",
+  "input": "kuRsijj",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-w4",
+  "written": "كَأْس",
+  "expectedIPA": "kaʔs",
+  "input": "ka?s",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-extra0",
+  "written": "إِكْ",
+  "expectedIPA": "ʔik",
+  "input": "?ik",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "21-extra1",
+  "written": "أُكْ",
+  "expectedIPA": "ʔuk",
+  "input": "?uk",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#21-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-name",
+  "written": "لَام",
+  "expectedIPA": "laːm",
+  "input": "la:m",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-0",
+  "written": "لَ",
+  "expectedIPA": "la",
+  "input": "la",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-1",
+  "written": "لِ",
+  "expectedIPA": "li",
+  "input": "li",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-2",
+  "written": "لُ",
+  "expectedIPA": "lu",
+  "input": "lu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-3",
+  "written": "لَا",
+  "expectedIPA": "laː",
+  "input": "la:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-4",
+  "written": "لِي",
+  "expectedIPA": "liː",
+  "input": "li:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-5",
+  "written": "لُو",
+  "expectedIPA": "luː",
+  "input": "lu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-6",
+  "written": "أَلْ",
+  "expectedIPA": "ʔal",
+  "input": "?al",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-w0",
+  "written": "لَيْمُونَة",
+  "expectedIPA": "lajmuːna",
+  "input": "lajmu:na",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-w1",
+  "written": "لَبَن",
+  "expectedIPA": "laban",
+  "input": "laban",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-w2",
+  "written": "لِسَان",
+  "expectedIPA": "lisaːn",
+  "input": "lisa:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-w3",
+  "written": "لَوْز",
+  "expectedIPA": "lawz",
+  "input": "lawz",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-w4",
+  "written": "لَيْل",
+  "expectedIPA": "lajl",
+  "input": "lajl",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-extra0",
+  "written": "إِلْ",
+  "expectedIPA": "ʔil",
+  "input": "?il",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "22-extra1",
+  "written": "أُلْ",
+  "expectedIPA": "ʔul",
+  "input": "?ul",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#22-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-name",
+  "written": "مِيم",
+  "expectedIPA": "miːm",
+  "input": "mi:m",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-0",
+  "written": "مَ",
+  "expectedIPA": "ma",
+  "input": "ma",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-1",
+  "written": "مِ",
+  "expectedIPA": "mi",
+  "input": "mi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-2",
+  "written": "مُ",
+  "expectedIPA": "mu",
+  "input": "mu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-3",
+  "written": "مَا",
+  "expectedIPA": "maː",
+  "input": "ma:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-4",
+  "written": "مِي",
+  "expectedIPA": "miː",
+  "input": "mi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-5",
+  "written": "مُو",
+  "expectedIPA": "muː",
+  "input": "mu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-6",
+  "written": "أَمْ",
+  "expectedIPA": "ʔam",
+  "input": "?am",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-w0",
+  "written": "مَوْزَة",
+  "expectedIPA": "mawza",
+  "input": "mawza",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-w1",
+  "written": "مَجْد",
+  "expectedIPA": "madʒd",
+  "input": "madZd",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-w2",
+  "written": "مِفْتَاح",
+  "expectedIPA": "miftaːħ",
+  "input": "mifta:H",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-w3",
+  "written": "مَطَر",
+  "expectedIPA": "matˤar",
+  "input": "mat[aR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-w4",
+  "written": "مِظَلَّة",
+  "expectedIPA": "miðˤalla",
+  "input": "miZalla",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-extra0",
+  "written": "إِمْ",
+  "expectedIPA": "ʔim",
+  "input": "?im",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "23-extra1",
+  "written": "أُمْ",
+  "expectedIPA": "ʔum",
+  "input": "?um",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#23-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-name",
+  "written": "نُون",
+  "expectedIPA": "nuːn",
+  "input": "nu:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-0",
+  "written": "نَ",
+  "expectedIPA": "na",
+  "input": "na",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-1",
+  "written": "نِ",
+  "expectedIPA": "ni",
+  "input": "ni",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-2",
+  "written": "نُ",
+  "expectedIPA": "nu",
+  "input": "nu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-3",
+  "written": "نَا",
+  "expectedIPA": "naː",
+  "input": "na:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-4",
+  "written": "نِي",
+  "expectedIPA": "niː",
+  "input": "ni:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-5",
+  "written": "نُو",
+  "expectedIPA": "nuː",
+  "input": "nu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-6",
+  "written": "أَنْ",
+  "expectedIPA": "ʔan",
+  "input": "?an",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-w0",
+  "written": "نَحْلَة",
+  "expectedIPA": "naħla",
+  "input": "naHla",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-w1",
+  "written": "نَجْم",
+  "expectedIPA": "nadʒm",
+  "input": "nadZm",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-w2",
+  "written": "نَخْلَة",
+  "expectedIPA": "naxla",
+  "input": "naXla",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-w3",
+  "written": "نَمْلَة",
+  "expectedIPA": "namla",
+  "input": "namla",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-w4",
+  "written": "نَهْر",
+  "expectedIPA": "nahr",
+  "input": "nahR",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-extra0",
+  "written": "إِنْ",
+  "expectedIPA": "ʔin",
+  "input": "?in",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "24-extra1",
+  "written": "أُنْ",
+  "expectedIPA": "ʔun",
+  "input": "?un",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#24-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-name",
+  "written": "هَاء",
+  "expectedIPA": "haːʔ",
+  "input": "ha:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-0",
+  "written": "هَ",
+  "expectedIPA": "ha",
+  "input": "ha",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-1",
+  "written": "هِ",
+  "expectedIPA": "hi",
+  "input": "hi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-2",
+  "written": "هُ",
+  "expectedIPA": "hu",
+  "input": "hu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-3",
+  "written": "هَا",
+  "expectedIPA": "haː",
+  "input": "ha:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-4",
+  "written": "هِي",
+  "expectedIPA": "hiː",
+  "input": "hi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-5",
+  "written": "هُو",
+  "expectedIPA": "huː",
+  "input": "hu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-6",
+  "written": "أَهْ",
+  "expectedIPA": "ʔah",
+  "input": "?ah",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-w0",
+  "written": "هُدْهُد",
+  "expectedIPA": "hudhud",
+  "input": "hudhud",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-w1",
+  "written": "هِلَال",
+  "expectedIPA": "hilaːl",
+  "input": "hila:l",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-w2",
+  "written": "هَدِيَّة",
+  "expectedIPA": "hadijja",
+  "input": "hadijja",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-w3",
+  "written": "هَاتِف",
+  "expectedIPA": "haːtif",
+  "input": "ha:tif",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-w4",
+  "written": "هَرَم",
+  "expectedIPA": "haram",
+  "input": "haRam",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-extra0",
+  "written": "إِهْ",
+  "expectedIPA": "ʔih",
+  "input": "?ih",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "25-extra1",
+  "written": "أُهْ",
+  "expectedIPA": "ʔuh",
+  "input": "?uh",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#25-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-name",
+  "written": "وَاو",
+  "expectedIPA": "waːw",
+  "input": "wa:w",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-0",
+  "written": "وَ",
+  "expectedIPA": "wa",
+  "input": "wa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-1",
+  "written": "وِ",
+  "expectedIPA": "wi",
+  "input": "wi",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-2",
+  "written": "وُ",
+  "expectedIPA": "wu",
+  "input": "wu",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-3",
+  "written": "وَا",
+  "expectedIPA": "waː",
+  "input": "wa:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-4",
+  "written": "وِي",
+  "expectedIPA": "wiː",
+  "input": "wi:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-5",
+  "written": "وُو",
+  "expectedIPA": "wuː",
+  "input": "wu:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-6",
+  "written": "أَوْ",
+  "expectedIPA": "ʔaw",
+  "input": "?aw",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-w0",
+  "written": "وَرْدَة",
+  "expectedIPA": "warda",
+  "input": "waRda",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-w1",
+  "written": "وَجْه",
+  "expectedIPA": "wadʒh",
+  "input": "wadZh",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-w2",
+  "written": "وَرَقَة",
+  "expectedIPA": "waraqa",
+  "input": "waRaqa",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-w3",
+  "written": "وِسَادَة",
+  "expectedIPA": "wisaːda",
+  "input": "wisa:da",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-w4",
+  "written": "وَادٍ",
+  "expectedIPA": "waːd",
+  "input": "wa:d",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-extra0",
+  "written": "إِوْ",
+  "expectedIPA": "ʔiw",
+  "input": "?iw",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "26-extra1",
+  "written": "أُوْ",
+  "expectedIPA": "ʔuw",
+  "input": "?uw",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#26-extra1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-name",
+  "written": "يَاء",
+  "expectedIPA": "jaːʔ",
+  "input": "ja:?",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-name",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-0",
+  "written": "يَ",
+  "expectedIPA": "ja",
+  "input": "ja",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-1",
+  "written": "يِ",
+  "expectedIPA": "ji",
+  "input": "ji",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-2",
+  "written": "يُ",
+  "expectedIPA": "ju",
+  "input": "ju",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-3",
+  "written": "يَا",
+  "expectedIPA": "jaː",
+  "input": "ja:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-4",
+  "written": "يِي",
+  "expectedIPA": "jiː",
+  "input": "ji:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-5",
+  "written": "يُو",
+  "expectedIPA": "juː",
+  "input": "ju:",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-5",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-6",
+  "written": "أَيْ",
+  "expectedIPA": "ʔaj",
+  "input": "?aj",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-6",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-w0",
+  "written": "يَد",
+  "expectedIPA": "jad",
+  "input": "jad",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-w0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-w1",
+  "written": "يَمَامَة",
+  "expectedIPA": "jamaːma",
+  "input": "jama:ma",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-w1",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-w2",
+  "written": "يَخْت",
+  "expectedIPA": "jaxt",
+  "input": "jaXt",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-w2",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-w3",
+  "written": "يَقْطِين",
+  "expectedIPA": "jaqtˤiːn",
+  "input": "jaqt[i:n",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-w3",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-w4",
+  "written": "يَاقُوت",
+  "expectedIPA": "jaːquːt",
+  "input": "ja:qu:t",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-w4",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-extra0",
+  "written": "إِيْ",
+  "expectedIPA": "ʔij",
+  "input": "?ij",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-extra0",
+  "status": "Synthetic, unverified"
+ },
+ {
+  "id": "27-extra1",
+  "written": "أُيْ",
+  "expectedIPA": "ʔuj",
+  "input": "?uj",
+  "source": "eSpeak NG Arabic, phoneme input",
+  "license": "Synthetic output · project license (engine GPL-3.0-or-later, not distributed)",
+  "location": "assets/phonics-audio.js#27-extra1",
+  "status": "Synthetic, unverified"
+ }
+]

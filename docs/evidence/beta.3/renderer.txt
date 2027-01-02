@@ -1,0 +1,1 @@
+Chromium renderer terminated mid-restore. Verified partial data, then recovered original state on cold offline restart.

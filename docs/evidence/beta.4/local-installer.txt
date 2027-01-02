@@ -1,0 +1,8 @@
+Local unsigned Linux cross-build · npm run cross:windows
+Verified x64 executable and packaged files. Installer checksum d6ee266f2b7cc1c05745ceb991b90b753b2daab8cc6a6c19633f788afde53f99  English-Teacher-Hub-Setup-8.0.0-beta.4.exe
+SubType = NSIS-3 Unicode
+Everything is Ok
+Everything is Ok
+Installer ASAR matches source-verified ASAR.
+desktop-stage/dist/win-unpacked/English Teacher Hub.exe: PE32+ executable for MS Windows 10.00 (GUI), x86-64, 15 sections
+English-Teacher-Hub-Setup-8.0.0-beta.4.exe: OK

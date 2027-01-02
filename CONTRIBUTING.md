@@ -12,3 +12,7 @@ Start from an up-to-date development branch. Work on a topic branch, keep change
 Export a teacher package, inspect every question and embedded image, remove identifiers and confirm ownership or redistribution rights. Private classroom material stays private. Use an appropriate open license for your contributions and keep bundled credit. Test a clean import and preview. Offer one clearly named JSON file under community/ with a short description of objectives, grade, provenance, changes and reviewer notes in a pull request. Never submit task files, responses or reports. Maintainers check licensing, accessibility, package validation, distractors and suitability before approval. No repository content is automatically fetched into Kids Zone.
 
 Report sensitive issues privately as described in [Security](SECURITY.md). Follow the [Code of conduct](CODE_OF_CONDUCT.md).
+
+## V8 review checks
+
+Run `npm run package` and the [V8 browser checks](docs/INSTALL.md). Include migration and malformed-input cases for storage changes. The public workflow exercises one Linux runner. Native packaging remains manual. The lesson in assets/garden.json illustrates a versioned resource. For catalog changes include provenance, rights, sample files, expected answers and the outcome of a trial install. Teacher review and maintainer approval precede inclusion.

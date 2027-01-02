@@ -3,3 +3,5 @@ Twemoji © Twitter, Inc. and other contributors. Artwork licensed under Creative
 English names and categories from Emojibase data (see Emojibase.txt) with edits. Unicode data terms (Unicode.txt) https://www.unicode.org/license.txt.
 Interface icons from Lucide 0.468.0 (Lucide.txt). DM Sans Latin variable font (DM-Sans.txt).
 Original interface illustrations and lesson diagrams © English Teacher Hub contributors under MIT (../LICENSE).
+
+The generated shelf preview module repeats 13 of the above CC BY 4.0 images at library size. These do not add to the illustration count. The garden lesson is original MIT content by English Teacher Hub contributors.

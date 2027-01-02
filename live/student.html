@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Classroom Live</title>
+  <link rel="stylesheet" href="/style.css" />
+  <body class="pupil">
+    <main>
+      <button id="language" lang="ar">العربية</button>
+      <h1 data-label="Classroom Live">Classroom Live</h1>
+      <p id="status" role="status"></p>
+      <section class="panel" id="join">
+        <label
+          ><span data-label="Join code"></span><input id="code" dir="ltr" inputmode="numeric" maxlength="6"
+        /></label>
+        <label
+          ><span data-label="Nickname · no real names"></span><input id="nickname" dir="auto" maxlength="20"
+        /></label>
+        <label
+          ><span data-label="Team if enabled"></span>
+          <select id="team">
+            <option value="Sun" data-label="Sun"></option>
+            <option value="Moon" data-label="Moon"></option>
+          </select>
+        </label>
+        <button id="connect" data-label="Join class" class="primary"></button>
+      </section>
+      <details>
+        <summary>Submit written response · تسليم الإجابة</summary>
+        <label>Inbox code · رمز التسليم<input id="pin" maxlength="12" /></label>
+        <label>Response JSON · ملف الإجابة<input type="file" id="responseFile" accept=".json" /></label>
+        <button id="handin">Send to teacher · إرسال للمعلم</button>
+        <p role="status" id="sent"></p>
+      </details>
+      <div class="panel" id="game" hidden></div>
+      <button id="leave" data-label="Forget session" hidden></button>
+    </main>
+    <script type="module" src="/student.js"></script>
+  </body>
+</html>

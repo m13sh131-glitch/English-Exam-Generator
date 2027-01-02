@@ -64,7 +64,7 @@ export function parsePack(p) {
   if (kind === 'game') {
     if (
       !validText(p.objective, 200) ||
-      !['quiz', 'race', 'goal', 'cards'].includes(p.mode) ||
+      !['quiz', 'race', 'goal', 'cards', 'recall', 'tiles', 'dictation'].includes(p.mode) ||
       ![1, 2, 3].includes(p.difficulty)
     )
       throw Error('Check game settings.')

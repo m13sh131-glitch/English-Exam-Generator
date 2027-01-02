@@ -1,15 +1,24 @@
 {
   "name": "english-teacher-hub",
-  "version": "7.0.0-beta.1",
+  "version": "8.0.0-beta.4",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests.mjs tests/core.mjs",
+    "test": "node --test tests.mjs tests/core.mjs tests/v8.mjs tests/beta4.mjs tests/educator.mjs tests/phonics.mjs tests/contracts.mjs tests/scanner.mjs tests/live.mjs",
     "start": "node server.mjs",
+    "live": "node server.mjs --live",
+    "ai": "node server.mjs --ai",
+    "speech": "node server.mjs --speech",
+    "ocr": "node server.mjs --ocr",
     "integration": "node integration.mjs",
-    "assets": "node scripts/assets.mjs",
+    "assets": "node scripts/assets.mjs && node scripts/shelves.mjs",
+    "package": "npm run desktop && python scripts/package.py",
     "desktop": "node scripts/desktop.mjs",
+    "verify:windows": "node scripts/windows.mjs",
+    "cross:windows": "npm run desktop && node scripts/cross-windows.mjs && npm run verify:windows",
     "e2e": "python tests/browser.py",
+    "bench:omr": "node scripts/omr-benchmark.mjs",
+    "audit:bank": "node scripts/audit-bank.mjs",
     "catalog": "node scripts/catalog.mjs"
   },
   "devDependencies": {
@@ -18,7 +27,10 @@
     "@twemoji/svg": "15.0.0",
     "axe-core": "4.10.3",
     "emojibase-data": "15.3.2",
+    "fake-indexeddb": "6.2.9",
     "lucide-static": "0.468.0",
-    "prettier": "3.6.2"
+    "prettier": "3.6.2",
+    "qrcode-generator": "2.0.4",
+    "ws": "8.23.4"
   }
 }

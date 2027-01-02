@@ -1,0 +1,98 @@
+{
+  "refs": {
+    "beta.2": "49b1c1f18105bf3e9a2c705ebf14965dea6e8293",
+    "beta.3": "1cdcbe64c42322336c3b3041dfc1fb7aa34bd84c"
+  },
+  "rows": {
+    "beta.2": [
+      {
+        "Host 60 seats": 0.8287990000000036,
+        "JSON bytes": 13980,
+        "English OCR": 599.3424819999999,
+        "Save 150 plans": 854.5,
+        "Restore 150 plans": 511.29999999701977,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 0.9354109999999309,
+        "JSON bytes": 13980,
+        "English OCR": 466.64735700000006,
+        "Save 150 plans": 625,
+        "Restore 150 plans": 408.70000000298023,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 1.3632749999999305,
+        "JSON bytes": 13980,
+        "English OCR": 492.027612,
+        "Save 150 plans": 486,
+        "Restore 150 plans": 349.1000000014901,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 0.9828430000000026,
+        "JSON bytes": 13980,
+        "English OCR": 498.087036,
+        "Save 150 plans": 601,
+        "Restore 150 plans": 458.1000000014901,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 1.443667000000005,
+        "JSON bytes": 13980,
+        "English OCR": 448.56707600000004,
+        "Save 150 plans": 472.8999999985099,
+        "Restore 150 plans": 471.3999999985099,
+        "File bytes": 10524426
+      }
+    ],
+    "beta.3": [
+      {
+        "Host 60 seats": 1.812010999999984,
+        "JSON bytes": 13980,
+        "English OCR": 546.5759830000001,
+        "Save 150 plans": 595,
+        "Restore 150 plans": 566.7999999970198,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 1.708752000000004,
+        "JSON bytes": 13980,
+        "English OCR": 451.924226,
+        "Save 150 plans": 796.2999999970198,
+        "Restore 150 plans": 441.6000000014901,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 1.4837489999999889,
+        "JSON bytes": 13980,
+        "English OCR": 553.903638,
+        "Save 150 plans": 684.6000000014901,
+        "Restore 150 plans": 422.5,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 0.965330999999992,
+        "JSON bytes": 13980,
+        "English OCR": 530.4778190000001,
+        "Save 150 plans": 749.2000000029802,
+        "Restore 150 plans": 421.69999999552965,
+        "File bytes": 10524426
+      },
+      {
+        "Host 60 seats": 2.327329999999961,
+        "JSON bytes": 13980,
+        "English OCR": 1695.5568599999997,
+        "Save 150 plans": 1752.1999999955297,
+        "Restore 150 plans": 989,
+        "File bytes": 10524426
+      }
+    ]
+  },
+  "budgets": {
+    "Host 60 seats": 100,
+    "English OCR": 2000,
+    "Save 150 plans": 3000,
+    "Restore 150 plans": 5000
+  }
+}

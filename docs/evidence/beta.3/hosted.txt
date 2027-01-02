@@ -1,0 +1,21 @@
+Selected lines from GitHub Actions logs, m13sh131-glitch/English-Exam-Generator
+
+Run 53122495355, job 164500739027
+2027-01-01T10:01:32.1811082Z firefox 153.0 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
+2027-01-01T10:02:19.6104124Z webkit 26.5 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
+
+Run 53125216731, job 164509225239
+2027-01-01T10:24:26.0583185Z ℹ pass 39
+2027-01-01T10:27:14.3150943Z Verified x64 executable and packaged files. Installer checksum cf0f5231a3ff86c94a4796c037245e207ec54d9984b53d5b855051ac3b149275  English-Teacher-Hub-Setup-8.0.0-beta.3.exe
+2027-01-01T10:29:01.0069468Z V7 installed and saved four questions
+2027-01-01T10:29:01.0070412Z Upgraded, started offline, retained V7 record and saved and verified DOCX using the native dialog
+2027-01-01T10:29:01.0071241Z Uninstalled without removing isolated profile
+2027-01-01T10:29:07.5260763Z edge 159.0.4402.55 demo, keyboard, offline favorites, search, RTL blueprint widths, content isolation passed
+
+Run 53125684415, job 164510698495
+2027-01-01T10:28:42.6350436Z ℹ pass 39
+2027-01-01T10:29:40.7507826Z Interrupted restore blocked four legacy writers and a partial snapshot. Recovery and draft retry passed.
+2027-01-01T10:29:40.7508924Z Interleaved gradebook change at marker publication preserved the competing row and cleared the marker.
+2027-01-01T10:29:48.6459816Z Chromium renderer terminated mid-restore. Verified partial data, then recovered original state on cold offline restart.
+2027-01-01T10:30:08.9075265Z student page 1 · print versus PDF layout 0.998, ink ratio 1.030
+2027-01-01T10:30:08.9075802Z teacher page 1 · print versus PDF layout 0.999, ink ratio 1.028

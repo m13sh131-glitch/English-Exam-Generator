@@ -1,6 +1,6 @@
 {
   "name": "english-teacher-hub-desktop",
-  "version": "7.0.0-beta.1",
+  "version": "8.0.0-beta.4",
   "description": "Offline English assessment and practice workspace",
   "author": "English Teacher Hub contributors",
   "license": "MIT",
@@ -16,6 +16,7 @@
   },
   "build": {
     "appId": "org.englishteacherhub.desktop",
+    "publish": null,
     "productName": "English Teacher Hub",
     "files": [
       "*.js",
@@ -36,12 +37,17 @@
     "win": {
       "target": "nsis",
       "artifactName": "English-Teacher-Hub-Setup-${version}.${ext}",
-      "signAndEditExecutable": false
+      "signExecutable": false,
+      "icon": "app.ico"
     },
     "nsis": {
       "oneClick": false,
+      "differentialPackage": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "createDesktopShortcut": true,
+      "installerIcon": "app.ico",
+      "uninstallerIcon": "app.ico",
+      "deleteAppDataOnUninstall": false
     },
     "mac": {
       "identity": null

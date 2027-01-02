@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: node scripts/desktop.mjs
       - name: Install pinned build tools
@@ -22,6 +23,35 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run win
+      - name: Verify x64 executable, icons, archive and checksum
+        run: npm run verify:windows
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: e63f151cce6b18744bce6ac07818c8d1791d41b6
+          path: baseline
+          persist-credentials: false
+      - name: Build V7 upgrade fixture
+        working-directory: baseline
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          node scripts/desktop.mjs
+          cd desktop-stage
+          npm ci --no-audit --no-fund
+          npm run win
+      - name: Check install, launch, offline reload, V7 upgrade, native PDF and DOCX and uninstall
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          python -m pip install playwright==1.62.0 pywinauto==0.6.9
+          python tests/windows.py
+      - name: Exercise Microsoft Edge with the same offline fixtures
+        env:
+          BROWSERS: edge
+        run: python tests/portability.py
       - uses: actions/upload-artifact@v4
         with:
           name: English-Teacher-Hub-Windows-x64

@@ -634,3 +634,225 @@ dialog::backdrop {
 .paper .question {
   display: flow-root;
 }
+
+.folio + .folio {
+  margin-top: 18px;
+}
+.folio .block {
+  cursor: grab;
+}
+.folio .selected {
+  outline: 2px solid #6551dc;
+  outline-offset: 1px;
+}
+#inspector {
+  display: grid;
+  gap: 10px;
+}
+#variants {
+  display: flex;
+  gap: 5px;
+}
+#layoutPaper {
+  max-height: 80vh;
+}
+#layoutPaper .folio img {
+  margin: 0;
+}
+@media print {
+  .printingReport #app > section:not(#work),
+  .printingReport #work > :not(section),
+  .printingReport #work > section > :not(#reportBody) {
+    display: none;
+  }
+  .printingReport #reportPrint {
+    color: black;
+    background: white;
+  }
+}
+.wide {
+  grid-column: 1/-1;
+}
+#agenda .agenda {
+  width: 100%;
+  background: var(--soft);
+  text-align: start;
+  margin-top: 6px;
+}
+#lessonPrint {
+  display: none;
+}
+@media print {
+  #app:has(#lessonPrint) > :not(#lessonPrint) {
+    display: none;
+  }
+  #lessonPrint {
+    display: block;
+    color: black;
+    white-space: pre-wrap;
+  }
+}
+summary {
+  min-height: 30px;
+  padding-block: 4px;
+}
+#slideEditor {
+  display: grid;
+  gap: 12px;
+}
+#stage {
+  min-width: 0;
+}
+#resourcePreview pre {
+  max-height: 22em;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+.command {
+  width: min(560px, 94vw);
+  margin: auto;
+  box-shadow: 0 14px 60px #10163244;
+  color: var(--ink);
+}
+.command::backdrop {
+  background: #14183080;
+}
+.command .toolbar {
+  justify-content: space-between;
+}
+.results {
+  display: grid;
+  gap: 4px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.results button {
+  border: 0;
+  text-align: start;
+}
+.results button:hover {
+  background: var(--soft);
+}
+#commands kbd {
+  font-size: 11px;
+  color: var(--muted);
+}
+.banner button {
+  display: inline-flex;
+}
+nav button {
+  padding-block: 6px;
+}
+nav small {
+  padding-block: 8px 3px;
+}
+@media (max-width: 1250px) {
+  #commands span,
+  #commands kbd {
+    display: none;
+  }
+  #commands {
+    padding: 9px;
+  }
+}
+@media (max-width: 650px) {
+  header {
+    flex-wrap: wrap;
+  }
+  #tools {
+    gap: 6px;
+  }
+  .banner button {
+    margin-bottom: 6px;
+  }
+}
+
+/* Keep direction changes local to the teacher chrome and form labels. */
+.teacherArabic:not(.child) :is(h1, h2, nav small, .brand) {
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+.teacherArabic:not(.child) :is(input, textarea, .paper, .folio, #stage) {
+  unicode-bidi: plaintext;
+}
+.teacherArabic:not(.child) :is(.paper, .folio, #stage) {
+  direction: ltr;
+}
+.teacherArabic:not(.child) .banner::after {
+  inset: 0 auto 0 0;
+  background-position: left bottom;
+}
+.teacherArabic:not(.child) .banner h2 {
+  max-width: 52%;
+}
+.teacherArabic:not(.child) .shelf svg {
+  transform: scaleX(-1);
+  margin-left: 0;
+  margin-right: auto;
+}
+@media screen and (min-width: 901px) {
+  .teacherArabic:not(.child) aside {
+    inset: 0 0 0 auto;
+    border-right: 0;
+    border-left: 1px solid var(--line);
+  }
+  .teacherArabic:not(.child) main {
+    margin-left: 0;
+    margin-right: var(--rail);
+  }
+  .teacherArabic:not(.child) nav {
+    overflow-y: auto;
+  }
+}
+@media (max-width: 650px) {
+  .teacherArabic:not(.child) .banner :is(p, h2) {
+    max-width: 100%;
+  }
+  .teacherArabic:not(.child) .shelf svg {
+    right: auto;
+    left: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .shelf {
+    transition: none;
+  }
+}
+body.pupil #teacherLanguage {
+  display: block;
+  margin-block-end: 1rem;
+  margin-inline-start: auto;
+}
+body.pupil.teacherArabic main {
+  margin-inline: auto;
+}
+dialog.demo {
+  width: min(900px, 96vw);
+  overflow-wrap: anywhere;
+}
+.demo fieldset {
+  min-width: 0;
+}
+.demo fieldset label {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#pinTool {
+  margin-block: 8px;
+}
+#layoutPaper .drawing .object {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+#layoutPaper .drawing .object:hover {
+  outline: 2px solid #5641ba;
+}
+#layoutPaper .drawing.guides {
+  background-image: linear-gradient(#67679855 1px, transparent 1px),
+    linear-gradient(90deg, #67679855 1px, transparent 1px);
+  background-size: 5% 5%;
+}

@@ -1,0 +1,9 @@
+# Local speech evaluation
+
+The [target manifest](evidence/beta.5/audio-manifest.json) covers 418 phonics references and 14 Noura cues. The audio is a candidate for teacher review. **Zero qualified approvals.** The earlier [manifest](evidence/beta.4/audio-manifest.json) belongs to commit 3ba4af0. No MP3 bytes from that bank were reused.
+
+The authoring tool passes explicit phonemes and duration conditioning to local neural inference at 24 kHz. A short pattern uses speed 1.04 and a long pattern 0.75. Names, other syllables, words and coach speech use 0.93. The tool normalizes the waveform, fades its boundaries and encodes mono MP3 at 64 kbit/s. It does not stretch previously generated audio. The model does not encode the emphatic marker directly. The adapter tries adjacent vowel backing and flags all 70 affected references in the manifest. This cannot establish the intended distinction.
+
+[Signal measurements](evidence/beta.5/audio-signal.json) were made on the decoded MP3s. At a threshold of 0.015 of full scale, the first-to-last active sample span was 370–2,347 ms. Each of the 84 long patterns exceeded its short counterpart by 125–251 ms, averaging 224 ms. Peak amplitude ranged from 0.376 to 0.762. Whole-clip RMS ranged from 0.098 to 0.104. All 432 encoded digests were distinct. Each reference and each prompt decoded in Chromium. These tests measure signal presence, relative timing and integrity. They cannot certify phonetic identity, vowel duration alone, dialect, naturalness, speaker characteristics or suitability for children.
+
+Listen to the comparison sample in order. Greeting and listening cue, بَ بَا بِ بِي بُ بُو أَبْ, repetition cue, جَ جَا أَجْ, بَاب, then praise. Check the [audit](ARABIC-PHONICS-AUDIO-AUDIT.md) before using any clip. Prioritize emphatics, glottal stops, ج, ح versus ه, long vowels versus diphthongs, final consonants and pauses. Review all 14 coach phrases separately. Use a teacher model whenever uncertain.

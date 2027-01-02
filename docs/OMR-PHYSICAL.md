@@ -1,0 +1,10 @@
+# Paper and camera validation protocol
+
+This is a planned field test. See [the synthetic study](OMR-STUDY.md) for software results.
+
+1. Use invented student codes, consenting adult participants and empty desks. Keep photos and answer keys offline. Do not collect names, faces, classroom records or location metadata. Obtain permission for each camera. Delete captures after adjudication.
+2. Record the commit, OS, camera, browser, resolution, lighting, printer, paper size, ink, print scaling and distance. Print at actual size with all four corners visible. Include legacy Grid 2 and Grid 3 with 1, 39, 40, 41, 80, 81 and 100 questions, 2–5 choices, forms A–D, different keys, page order and weights.
+3. Two reviewers independently transcribe each marked physical page before scanning. Include pencil, pen, light fills, crossed-out/erased, blank and multiple responses. Resolve disagreements on the original. Predeclare which rows must be deferred. Record ground truth, sheet ID and expected mark totals separately.
+4. Use at least two printers and two phones, daylight and side shadows, straight and angled, three independent captures per condition. Separately attempt cropped sheets, wrong keys/forms, duplicate pages, mixed student codes, refused camera access, cancelled batches and lost focus. Keep a held-out set for any retest after tuning.
+5. Before correction record rejected valid sheets / valid captures, incorrectly accepted invalid sheets / invalid captures, wrong definitive answers / clear rows, accepted ambiguous answers / ambiguous rows and uncertain clear answers / clear rows. Count rejected pages separately. Break down by device, condition and version. Include denominators, repeated-sheet clustering and review time. Do not pool these with synthetic totals.
+6. Correct every flagged row. Confirm only complete sets. Verify the gradebook and CSV/XLSX against independently calculated results. A mismatched ID, unconfirmed write or silently accepted ambiguous mark requires investigation before reliance on that configuration. Report failures and retest with fresh pages.

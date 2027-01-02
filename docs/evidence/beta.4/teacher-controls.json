@@ -1,0 +1,1269 @@
+{
+  "A small pet that purrs = cat": {
+    "lookup": "A small pet that purrs = cat",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "ABCD ABCD": {
+    "lookup": "ABCD ABCD",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "About": {
+    "lookup": "حول التطبيق",
+    "views": [
+      "navigation"
+    ]
+  },
+  "About this release": {
+    "lookup": "حول هذا الإصدار",
+    "views": [
+      "About"
+    ]
+  },
+  "Accept reviewed gradebook": {
+    "lookup": "اعتماد السجل بعد المراجعة",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Add at least four pairs": {
+    "lookup": "إضافة أربعة أزواج على الأقل",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Add question": {
+    "lookup": "إضافة سؤال",
+    "views": [
+      "Source Lab",
+      "Listening",
+      "Game Creator",
+      "Classroom"
+    ]
+  },
+  "Add slide": {
+    "lookup": "إضافة شريحة",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Analytics": {
+    "lookup": "تحليل النتائج",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Answer distribution": {
+    "lookup": "توزيع الإجابات",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Answer key · up to 100 letters": {
+    "lookup": "مفتاح الإجابة حتى ١٠٠ حرف",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Answer or definition": {
+    "lookup": "الإجابة أو التعريف",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Assessment": {
+    "lookup": "التقويم",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Assessment settings": {
+    "lookup": "إعدادات الاختبار",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Audio waveform": {
+    "lookup": "الموجة الصوتية",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Backup and recovery": {
+    "lookup": "النسخ الاحتياطي والاستعادة",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Backup limit in MB": {
+    "lookup": "حد حجم النسخة بالميغابايت",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Backups": {
+    "lookup": "النسخ الاحتياطية",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Body or script": {
+    "lookup": "المحتوى أو النص",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Build from words": {
+    "lookup": "إنشاء من كلمات",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Cancel": {
+    "lookup": "إلغاء",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Cancel import": {
+    "lookup": "إلغاء الاستيراد",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Cancel transcription": {
+    "lookup": "إلغاء التفريغ",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Category": {
+    "lookup": "الفئة",
+    "views": [
+      "Exam Studio",
+      "Question Bank",
+      "Quiz"
+    ]
+  },
+  "Chapter or page": {
+    "lookup": "الفصل أو الصفحة",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Check and edit this draft. Remove the key before sharing.": {
+    "lookup": "راجع هذه المسودة وحرّرها. احذف مفتاح الإجابة قبل المشاركة.",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Choices per question": {
+    "lookup": "عدد الخيارات لكل سؤال",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Choose a saved tool to inspect up to five versions, newest first. Export before restoring.": {
+    "lookup": "اختر أداة لعرض ما يصل إلى خمسة إصدارات بدءًا من الأحدث. صدّر نسخة قبل الاستعادة.",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Class": {
+    "lookup": "الفصل",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Classroom": {
+    "lookup": "الفصل",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Classroom Live": {
+    "lookup": "الفصل المباشر",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Classroom activity": {
+    "lookup": "نشاط صفي",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Clear installed resources": {
+    "lookup": "مسح الموارد المثبتة",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Content author": {
+    "lookup": "مؤلف المحتوى",
+    "views": [
+      "Exam Studio",
+      "Game Creator",
+      "Presentations"
+    ]
+  },
+  "Create from a lesson": {
+    "lookup": "إنشاء من درس",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Create game": {
+    "lookup": "إنشاء لعبة",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Create paper activity": {
+    "lookup": "إنشاء نشاط ورقي",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Delete": {
+    "lookup": "حذف",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Delete all plans": {
+    "lookup": "حذف كل الخطط",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Delete learning history": {
+    "lookup": "حذف سجل التعلم",
+    "views": [
+      "Parents"
+    ]
+  },
+  "Delete save": {
+    "lookup": "حذف المحفوظات",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Design pages": {
+    "lookup": "تصميم الصفحات",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Device voice": {
+    "lookup": "صوت الجهاز",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Difficulty": {
+    "lookup": "الصعوبة",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Discard": {
+    "lookup": "حذف التسجيل",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Document history": {
+    "lookup": "سجل المستندات",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Download DOCX": {
+    "lookup": "تنزيل DOCX",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Download PDF": {
+    "lookup": "تنزيل PDF",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Download answer key PDF": {
+    "lookup": "تنزيل مفتاح الإجابة بصيغة PDF",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Download plans": {
+    "lookup": "تنزيل الخطط",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Download private backup": {
+    "lookup": "تنزيل نسخة خاصة",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Download this gradebook": {
+    "lookup": "تنزيل سجل الدرجات المعروض",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Draft questions": {
+    "lookup": "صياغة الأسئلة",
+    "views": [
+      "Source Lab",
+      "Listening"
+    ]
+  },
+  "Draft revision pack": {
+    "lookup": "إعداد حزمة مراجعة",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Edit questions and pictures": {
+    "lookup": "تعديل الأسئلة والصور",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Edit slide": {
+    "lookup": "تعديل الشريحة",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Editable transcript": {
+    "lookup": "نص قابل للتحرير",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Exam Studio": {
+    "lookup": "استوديو الاختبارات",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Exam form": {
+    "lookup": "نموذج الاختبار",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Export HTML": {
+    "lookup": "تصدير HTML",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Export exam": {
+    "lookup": "تصدير الاختبار",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Export game": {
+    "lookup": "تصدير اللعبة",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Export progress report": {
+    "lookup": "تصدير تقرير التقدم",
+    "views": [
+      "Parents"
+    ]
+  },
+  "Export review JSON": {
+    "lookup": "تصدير المراجعة بصيغة JSON",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Export reviewed text": {
+    "lookup": "تصدير النص بعد المراجعة",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Export teacher deck": {
+    "lookup": "تصدير عرض المعلم",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Export worksheet": {
+    "lookup": "تصدير ورقة العمل",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Filter by class": {
+    "lookup": "تصفية حسب الفصل",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Flashcards / slides": {
+    "lookup": "بطاقات تعليمية وشرائح",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Format": {
+    "lookup": "نوع اللعبة",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Game Creator": {
+    "lookup": "مصمم الألعاب",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Game settings": {
+    "lookup": "إعدادات اللعبة",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "General English and Arabic require a local multilingual Whisper model. Basic English covers numbers and colours. Recognition may be wrong. Type or correct the draft yourself.": {
+    "lookup": "يتطلب التفريغ العام للإنجليزية والعربية نموذج ويسبر محليًا متعدد اللغات. يقتصر الوضع الأساسي على الأعداد والألوان بالإنجليزية. راجع النص وصححه.",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Generate new exam": {
+    "lookup": "إنشاء اختبار جديد",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Grade": {
+    "lookup": "الصف",
+    "views": [
+      "Exam Studio",
+      "Question Bank",
+      "Source Lab",
+      "Listening",
+      "Game Creator",
+      "Quiz"
+    ]
+  },
+  "Grade an external paper": {
+    "lookup": "تصحيح اختبار ورقي خارجي",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Heading": {
+    "lookup": "العنوان",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Homework": {
+    "lookup": "الواجب المنزلي",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Host a round": {
+    "lookup": "استضافة جولة",
+    "views": [
+      "Classroom Live"
+    ]
+  },
+  "Illustration": {
+    "lookup": "رسم توضيحي",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Import a teacher game": {
+    "lookup": "استيراد لعبة تعليمية",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Import exam or worksheet": {
+    "lookup": "استيراد اختبار أو ورقة عمل",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Inspect backup": {
+    "lookup": "فحص النسخة الاحتياطية",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Inspect gradebook conflict": {
+    "lookup": "فحص تعارض سجل الدرجات",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Inspect versions": {
+    "lookup": "فحص الإصدارات",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Installed model": {
+    "lookup": "النموذج المثبت",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Installed on this device": {
+    "lookup": "الموارد المثبتة على الجهاز",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Keep for comparison": {
+    "lookup": "الاحتفاظ للمقارنة",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Key DOCX": {
+    "lookup": "مفتاح الإجابة بصيغة DOCX",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Latest take": {
+    "lookup": "آخر تسجيل",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Layout": {
+    "lookup": "التخطيط",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Learning objective": {
+    "lookup": "هدف التعلم",
+    "views": [
+      "Planner",
+      "Source Lab",
+      "Game Creator"
+    ]
+  },
+  "Learning on this device": {
+    "lookup": "التعلم على هذا الجهاز",
+    "views": [
+      "Parents"
+    ]
+  },
+  "Lesson": {
+    "lookup": "الدرس",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Lesson material": {
+    "lookup": "مادة الدرس",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Lesson preparation": {
+    "lookup": "تحضير الدروس",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Library": {
+    "lookup": "المكتبة",
+    "views": [
+      "navigation"
+    ]
+  },
+  "License for your content": {
+    "lookup": "ترخيص المحتوى",
+    "views": [
+      "Exam Studio",
+      "Game Creator",
+      "Presentations"
+    ]
+  },
+  "Listening": {
+    "lookup": "الاستماع",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Listening script": {
+    "lookup": "نص الاستماع",
+    "views": [
+      "Listening",
+      "Classroom"
+    ]
+  },
+  "Listening studio": {
+    "lookup": "استوديو الاستماع",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Local AI": {
+    "lookup": "الذكاء الاصطناعي المحلي",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Local AI settings": {
+    "lookup": "إعدادات الذكاء الاصطناعي المحلي",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Local OCR language": {
+    "lookup": "لغة التعرّف المحلي على النص",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Local network setup": {
+    "lookup": "إعداد الشبكة المحلية",
+    "views": [
+      "Classroom Live"
+    ]
+  },
+  "Model": {
+    "lookup": "النموذج",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "My games": {
+    "lookup": "ألعابي",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "My week": {
+    "lookup": "أسبوعي",
+    "views": [
+      "Planner"
+    ]
+  },
+  "New game": {
+    "lookup": "لعبة جديدة",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "New lesson": {
+    "lookup": "درس جديد",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Next": {
+    "lookup": "التالي",
+    "views": [
+      "Question Bank"
+    ]
+  },
+  "No class activity yet": {
+    "lookup": "لا يوجد نشاط صفي بعد",
+    "views": [
+      "Scanner",
+      "Analytics"
+    ]
+  },
+  "Offline collection": {
+    "lookup": "مجموعة متاحة دون اتصال",
+    "views": [
+      "Resources"
+    ]
+  },
+  "One clue and answer per line, separated by =": {
+    "lookup": "تلميح وإجابة في كل سطر يفصل بينهما =",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Open in Local AI": {
+    "lookup": "فتح في الذكاء الاصطناعي المحلي",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Open in Source Lab": {
+    "lookup": "فتح في مختبر المصادر",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Open text in Listening": {
+    "lookup": "فتح النص في الاستماع",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Open your assignment": {
+    "lookup": "افتح مهمتك",
+    "views": [
+      "Student"
+    ]
+  },
+  "Optional marks in question order": {
+    "lookup": "درجات اختيارية حسب ترتيب الأسئلة",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "PDF OCR": {
+    "lookup": "التعرّف على النص في PDF",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "PDF pages · up to 100": {
+    "lookup": "صفحات PDF حتى ١٠٠ صفحة",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "PDF, DOCX, TXT, Markdown or image": {
+    "lookup": "ملف PDF أو DOCX أو TXT أو Markdown أو صورة",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Paper title": {
+    "lookup": "عنوان الاختبار",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Parents": {
+    "lookup": "أولياء الأمور",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Plan this lesson": {
+    "lookup": "تخطيط الدرس",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Planner": {
+    "lookup": "المخطط",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Presentations": {
+    "lookup": "العروض التقديمية",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Preview a local resource or V7 teacher file": {
+    "lookup": "معاينة مورد محلي أو ملف معلم من الإصدار السابع",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Preview game": {
+    "lookup": "معاينة اللعبة",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Previous": {
+    "lookup": "السابق",
+    "views": [
+      "Question Bank"
+    ]
+  },
+  "Previous revision": {
+    "lookup": "النسخة السابقة",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Previous take": {
+    "lookup": "التسجيل السابق",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Print": {
+    "lookup": "طباعة",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Print lesson": {
+    "lookup": "طباعة الدرس",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Private gradebook backup": {
+    "lookup": "نسخة خاصة من سجل الدرجات",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Private workspace backup": {
+    "lookup": "نسخة خاصة من مساحة العمل",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Pronunciation practice": {
+    "lookup": "تدريب النطق",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Question Bank": {
+    "lookup": "بنك الأسئلة",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Questions": {
+    "lookup": "الأسئلة",
+    "views": [
+      "Exam Studio",
+      "Quiz"
+    ]
+  },
+  "Questions per page": {
+    "lookup": "عدد الأسئلة في الصفحة",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Quiz": {
+    "lookup": "اختبار قصير",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Record locally": {
+    "lookup": "تسجيل محلي",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Remove": {
+    "lookup": "إزالة",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Reopen": {
+    "lookup": "إعادة الفتح",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Repeat": {
+    "lookup": "التكرار",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Replace saved workspace": {
+    "lookup": "استبدال مساحة العمل المحفوظة",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Resource library": {
+    "lookup": "مكتبة الموارد",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Resource type": {
+    "lookup": "نوع المورد",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Resources": {
+    "lookup": "الموارد",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Restore from backup": {
+    "lookup": "استعادة نسخة احتياطية",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Restore plans": {
+    "lookup": "استعادة الخطط",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Review & versions": {
+    "lookup": "المراجعة والنماذج",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Review an older gradebook edit": {
+    "lookup": "مراجعة تعديل قديم لسجل الدرجات",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Review and save paper": {
+    "lookup": "مراجعة الاختبار وحفظه",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Review in Source Lab": {
+    "lookup": "مراجعة في مختبر المصادر",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Revision": {
+    "lookup": "المراجعة",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Rule-based draft": {
+    "lookup": "مسودة وفق القواعد",
+    "views": [
+      "Source Lab",
+      "Listening"
+    ]
+  },
+  "Save exam": {
+    "lookup": "حفظ الاختبار",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Save game": {
+    "lookup": "حفظ اللعبة",
+    "views": [
+      "Game Creator"
+    ]
+  },
+  "Save lesson": {
+    "lookup": "حفظ الدرس",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Save locally": {
+    "lookup": "حفظ محلي",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Saved Exams": {
+    "lookup": "الاختبارات المحفوظة",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Saved on this device": {
+    "lookup": "المحفوظات على هذا الجهاز",
+    "views": [
+      "Saved Exams"
+    ]
+  },
+  "Saved tool": {
+    "lookup": "الأداة المحفوظة",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Scanner": {
+    "lookup": "الماسح الضوئي",
+    "views": [
+      "navigation"
+    ]
+  },
+  "School": {
+    "lookup": "المدرسة",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Search": {
+    "lookup": "بحث",
+    "views": [
+      "Question Bank"
+    ]
+  },
+  "Search questions": {
+    "lookup": "البحث في الأسئلة",
+    "views": [
+      "Question Bank"
+    ]
+  },
+  "Search resources": {
+    "lookup": "البحث في الموارد",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Selected passage · up to 4,000 characters": {
+    "lookup": "النص المحدد حتى ٤٠٠٠ حرف",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Send to local model": {
+    "lookup": "إرسال إلى النموذج المحلي",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Share a teacher deck or convert to PPTX": {
+    "lookup": "مشاركة عرض المعلم أو تحويله إلى PPTX",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Share teacher content": {
+    "lookup": "مشاركة مواد المعلم",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Show answer": {
+    "lookup": "إظهار الإجابة",
+    "views": [
+      "Question Bank"
+    ]
+  },
+  "Source Lab": {
+    "lookup": "مختبر المصادر",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Source text": {
+    "lookup": "النص المصدر",
+    "views": [
+      "Source Lab"
+    ]
+  },
+  "Speed": {
+    "lookup": "السرعة",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Start a class activity": {
+    "lookup": "بدء نشاط صفي",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Start quiz": {
+    "lookup": "بدء الاختبار",
+    "views": [
+      "Quiz"
+    ]
+  },
+  "Stop": {
+    "lookup": "إيقاف",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Stop recording": {
+    "lookup": "إيقاف التسجيل",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Student": {
+    "lookup": "الطالب",
+    "views": [
+      "navigation"
+    ]
+  },
+  "Suggested grade": {
+    "lookup": "الصف المقترح",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Task": {
+    "lookup": "المهمة",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Task file": {
+    "lookup": "ملف المهمة",
+    "views": [
+      "Student"
+    ]
+  },
+  "Teacher": {
+    "lookup": "المعلم",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Teacher marked. Enter a prompt and a private key or rubric. For matching, enter one pair per line separated by a vertical bar. Use True or False for a statement.": {
+    "lookup": "يصحّح المعلم الإجابات. اكتب السؤال ودليل التصحيح الخاص. للمطابقة ضع كل زوج في سطر وافصل بينهما بخط عمودي. استخدم True أو False للعبارات.",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "Teacher notes": {
+    "lookup": "ملاحظات المعلم",
+    "views": [
+      "Presentations"
+    ]
+  },
+  "Teaching date": {
+    "lookup": "تاريخ التدريس",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Teaching strategy": {
+    "lookup": "استراتيجية التدريس",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Term": {
+    "lookup": "الفصل الدراسي",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Test connection": {
+    "lookup": "اختبار الاتصال",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "The garden": {
+    "lookup": "The garden",
+    "views": [
+      "Resources"
+    ]
+  },
+  "Title": {
+    "lookup": "العنوان",
+    "views": [
+      "Exam Studio",
+      "Source Lab",
+      "Listening",
+      "Game Creator"
+    ]
+  },
+  "Transcribe locally": {
+    "lookup": "تحويل التسجيل إلى نص محليًا",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Transcript language": {
+    "lookup": "لغة التفريغ",
+    "views": [
+      "Listening"
+    ]
+  },
+  "Try a sample class": {
+    "lookup": "جرّب فصلًا توضيحيًا",
+    "views": [
+      "Library"
+    ]
+  },
+  "Unit": {
+    "lookup": "الوحدة",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Unverified draft": {
+    "lookup": "مسودة لم تُراجع",
+    "views": [
+      "Local AI"
+    ]
+  },
+  "Use as template": {
+    "lookup": "استخدام كقالب",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Use only if an older app changed marks. Close older clients first. Only the present gradebook is available here. Check your other backups for missing marks.": {
+    "lookup": "استخدم هذا الخيار فقط إذا تغيّرت الدرجات في إصدار قديم. أغلق الإصدارات القديمة أولًا. يظهر السجل الحالي فقط. راجع النسخ الأخرى بحثًا عن درجات مفقودة.",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Use reviewed questions": {
+    "lookup": "استخدام الأسئلة المراجعة",
+    "views": [
+      "Source Lab",
+      "Listening"
+    ]
+  },
+  "Validation report": {
+    "lookup": "تقرير التحقق",
+    "views": [
+      "Exam Studio"
+    ]
+  },
+  "Verify downloaded copy": {
+    "lookup": "التحقّق من النسخة المنزّلة",
+    "views": [
+      "Backups"
+    ]
+  },
+  "Week containing": {
+    "lookup": "الأسبوع الذي يشمل",
+    "views": [
+      "Planner"
+    ]
+  },
+  "Written assessment": {
+    "lookup": "اختبار كتابي",
+    "views": [
+      "Classroom"
+    ]
+  },
+  "▶ Play": {
+    "lookup": "▶ تشغيل",
+    "views": [
+      "Listening"
+    ]
+  }
+}

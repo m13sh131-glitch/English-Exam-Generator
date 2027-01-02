@@ -1,4 +1,6 @@
-# Verification record
+# Historical V7 verification record
+
+For the current branch see [V8 verification](V8-BETA3-REPORT.md).
 
 Baseline e9f91a7 passed all five original Node tests, the mock-DOM integration harness and the local equivalent of the Python workflow. See [plan and acceptance gates](PLAN.md).
 

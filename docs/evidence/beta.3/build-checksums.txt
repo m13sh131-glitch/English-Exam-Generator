@@ -1,0 +1,3 @@
+69bf12c1497bea8388f82c5e5de6316e9d9009b5d6130c336f94528f70b18acf  English-Teacher-Hub-8.0.0-beta.3-desktop-source.zip
+26f5356f4e0ff56157b11790d0bee665c22aa046de224fd36d871543197cca99  English-Teacher-Hub-8.0.0-beta.3-web.zip
+9aedc8c5ee043590065607d7f4ac8653005c56f208a6e37cebee564b7feafd72  English-Teacher-Hub-Setup-8.0.0-beta.3.exe
