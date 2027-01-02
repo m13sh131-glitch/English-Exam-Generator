@@ -25,7 +25,9 @@ function shape(obj, keys) {
 export async function validateWorkspace(data) {
   ensure(data?.format === 'eth-workspace/8')
   shape(data.local, ['eth5', 'eth.classes', 'eth.games', 'eth.v7.progress'])
-  shape(data.records, ['planner', 'template', 'design', 'deck', 'resources'])
+  const hasSchool = Object.hasOwn(data.records ?? {}, 'phonics')
+  shape(data.records, hasSchool ? [...keys, 'phonics'] : keys)
+  if (hasSchool) ensure(data.records.phonics)
   for (const [key, raw] of Object.entries(data.local)) {
     if (raw === null) continue
     const list = safeJSON(raw)
@@ -72,6 +74,10 @@ export async function validateWorkspace(data) {
   for (const [key, record] of Object.entries(data.records)) {
     if (record === null) continue
     const value = await verify(record)
+    if (key === 'phonics') {
+      const { validateSchool } = await import('../kids/phonics-school.js')
+      await validateSchool(value)
+    }
     if (key === 'planner') validatePlans(value)
     if (key === 'template') await decodeLayout(validateLayout(value))
     if (key === 'design') await check(value)
@@ -169,6 +175,7 @@ function gradebookReview($, signal, rtl) {
 export function workspace(root, signal) {
   root.innerHTML = `<section id="workspaceBackup" class="panel"><h2>Private workspace backup</h2>
   <p>Save exams, class results and rosters, games, family progress, plans, page design, template, slides and installed resources. Includes answers and teacher notes. Store the file privately.</p>
+  <p>Includes saved Arabic Phonics World profiles, progress, plans, settings, cards and teacher recordings. Temporary child takes are excluded. Use only trusted private backups.</p>
   <p>Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded.</p><label>Backup limit in MB<input id="capacity" type="number" min="16" max="128" value="96"></label>
   <button id="saveWorkspace">Download private backup</button>
   <label>Inspect backup<input id="workspaceFile" type="file" accept=".json,.ethbackup"></label>
@@ -203,7 +210,28 @@ export function workspace(root, signal) {
       save.disabled = file.disabled = restore.disabled = false
     }
   }
+  const schoolInfo = (data) => {
+    const school = data.records.phonics?.data
+    if (!school) return rtl() ? 'لن تتغيّر بيانات عالم الحروف.' : 'Existing phonics data will be preserved.'
+    const learners = school.profiles.length,
+      recordings = Object.keys(school.clips).length
+    return rtl()
+      ? `عالم الحروف · ملفات المتعلمين ${learners} · تسجيلات المعلم ${recordings}`
+      : `Phonics · Learner profiles ${learners} · Teacher recordings ${recordings}`
+  }
   const backup = async (data) => {
+    if (
+      data.records.phonics &&
+      (signal.aborted ||
+        !confirm(
+          schoolInfo(data) +
+            '\n' +
+            (rtl()
+              ? 'هل تريد تنزيل نسخة خاصة تشمل هذه البيانات؟'
+              : 'Download a private copy including these records?'),
+        ))
+    )
+      throw Error(rtl() ? 'أُلغي التنزيل.' : 'Download cancelled.')
     const body = await encodeArchive(await validateWorkspace(data), +$('capacity').value)
     if (!signal.aborted)
       download(
@@ -237,16 +265,21 @@ export function workspace(root, signal) {
         ' · ' +
         Object.keys(data.records)
           .filter((k) => data.records[k])
-          .join(', ')
+          .filter((k) => k !== 'phonics')
+          .join(', ') +
+        ' · ' +
+        schoolInfo(data)
       restore.hidden = false
     })
   restore.onclick = () =>
     run(async () => {
       if (
         !confirm(
-          rtl()
-            ? 'هل تريد استبدال جميع البيانات المحفوظة المذكورة بما فيها الدرجات ونسخ الاسترداد وإعادة تحميل الصفحة؟ ستُنزّل أولًا نسخة احتياطية من البيانات الحالية.'
-            : 'Replace all listed saved data, including scores and recovery copies, and reload? A backup of current data will download first.',
+          schoolInfo(after) +
+            '\n' +
+            (rtl()
+              ? 'هل تريد استبدال جميع البيانات المحفوظة المذكورة بما فيها الدرجات ونسخ الاسترداد وإعادة تحميل الصفحة؟ ستُنزّل أولًا نسخة احتياطية من البيانات الحالية.'
+              : 'Replace all listed saved data, including scores and recovery copies, and reload? A backup of current data will download first.'),
         )
       )
         return

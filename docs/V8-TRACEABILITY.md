@@ -283,3 +283,9 @@ The Backups tool now checks a sealed gradebook export against a reselected file.
 Run 53201113413 timed out after 6.5 seconds on a DOCX download. Local reproduction produced all 14 one-page A4 PDFs and all 14 editable documents. The test now allows 30 seconds and retains the contents, image and layout checks.
 
 Next · Add a version-compatible private Arabic Phonics World record to both archive formats. Keep older files readable and preserve data omitted in an older file.
+
+### B02 and P25 · Workspace archive
+
+Current phonics records participate in the same IDB transaction and revision checks as the five original tools. Both versions of both archive formats passed tests/phonics_backup.py. The older 12,643,084-byte segmented test and recovery checks still pass.
+
+Next · Resolve the save and immediate navigation race in tests/browser.py exposed by hosted run 53236105455. Defer rendering a stale Saved Exams list or refresh on commit, even with a queued workspace lock.

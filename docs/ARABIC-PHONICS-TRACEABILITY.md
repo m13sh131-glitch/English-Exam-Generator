@@ -108,7 +108,7 @@ Run the Node file with `node --test tests/phonics.mjs`. Python filenames below u
 | P22 | Shared exports → 14 Arabic materials | phonics-print.js, teacher/exports.js, shared/office.js | phonics_print parsed 14 A4 PDFs and 14 editable DOCX files | All 28 charts and Baa set passed print_samples.py. Native Word and printer inspection open |
 | P23 | Existing responsive shell → RTL child controls | phonics.css, phonics.js | phonics, phonics_accessibility, browser_zoom passed five axe states, widths and zoom | Screen reader, phone, tablet and pen trials open |
 | P24 | New → local reusable assets | phonics-art.js, phonics.css, student-sw.js | python docs/evidence/beta.4/animation.py measured 90 intervals per width | Headless timing only. Battery and GPU use unmeasured |
-| P25 | Hub vault → private and teaching files | shared/vault.js, phonics-teacher.js, student-sw.js | Offline playback, corrupt file rejection and restoration passed | Separate private backup required. Prior versions and exports may retain data |
+| P25 | Hub vault → private and teaching files | shared/vault.js, phonics-teacher.js, student-sw.js | Offline playback, corrupt file rejection and restoration passed | Private backup now integrated. Prior versions and exports may retain data |
 | P26 | Older suites → Node and five browser suites | tests/phonics*.py, tests/portability.py | Chromium detailed, Firefox, WebKit and Edge offline smoke passed | No full matrix of devices, words and activities |
 | P27 | Existing → maintained | docs/LICENSES.md, lockfiles | Local assets, public standard runners and free tools | No paid speech, inference, deployment or signing |
 | P28 | Existing log → two matrices | docs/V8-CONTINUATION.md | git log and branch checkpoints | Next step in final log |
@@ -124,3 +124,9 @@ Checks · Three phonics Node tests passed. MP4 decoded end to end. Two 90-interv
 Open · 418 synthetic references need human review. No independently approved curriculum items. Gradebook fingerprint protects cooperating writers only. Performance changes are mixed.
 
 Next · Complete the remaining regression, public runner evidence and original B01–B24 acceptance record.
+
+### P25 and P26 · Private backups
+
+tests/phonics_backup.py passed offline. Learner and recording counts appear before private download and on inspection. A changed revision rejects a stale restore. Both JSON and segmented archives without the optional final record preserve the current school. Temporary child takes remain outside the vault. A dedicated lesson export still strips profiles and plans.
+
+Next · Check the illustrated exam save race in B02, then P06 and P12. Compare local neural speech with the inventory and maintain separate qualified review status.

@@ -135,6 +135,9 @@ export function editor(key) {
   }
 }
 export const keys = ['planner', 'design', 'template', 'deck', 'resources']
+// Keep this trailing record optional so pre-phonics archives remain readable.
+// It has its own private history and cannot be restored as a generic document.
+export const workspaceKeys = [...keys, 'phonics']
 export const legacy = ['eth5', 'eth.classes', 'eth.games', 'eth.v7.progress']
 // Web Locks serialize the writers, but another renderer can still be
 // reading a stale localStorage cache when its lock request is granted.
@@ -240,10 +243,10 @@ export async function workspaceSnapshot() {
     const records = {},
       baseline = {}
     await transaction('readonly', (store) => {
-      for (const k of keys) {
+      for (const k of workspaceKeys) {
         const req = store.get(k)
         req.onsuccess = () => {
-          records[k] = req.result?.current ?? null
+          if (k !== 'phonics' || req.result?.current) records[k] = req.result?.current ?? null
           baseline[k] = revision(req.result)
         }
       }
@@ -334,15 +337,16 @@ export function replaceWorkspace(before, after) {
       let failure
       try {
         await transaction('readwrite', (store) => {
-          let pending = keys.length
-          for (const k of keys) {
+          let pending = workspaceKeys.length
+          for (const k of workspaceKeys) {
             const req = store.get(k)
             req.onsuccess = () => {
               if (failure) return
               try {
                 if (revision(req.result) !== baseline[k]) throw Error('Workspace changed. Reopen the backup.')
                 const current = after.records[k]
-                store.put(current ? updated(req.result, current) : { revision: crypto.randomUUID() }, k)
+                if (k !== 'phonics' || current)
+                  store.put(current ? updated(req.result, current) : { revision: crypto.randomUUID() }, k)
                 if (--pending === 0) {
                   check()
                   localStorage.setItem(marker, id)

@@ -1,7 +1,7 @@
 // Version 8 stays readable. Version 9 stores separately hashed JSON values,
 // allowing incremental encoding and validation without one giant JSON string.
-import { keys, legacy, safeJSON, seal, verify } from './vault.js'
-const names = [...legacy, ...keys],
+import { workspaceKeys, legacy, safeJSON, seal, verify } from './vault.js'
+const names = [...legacy, ...workspaceKeys],
   prefix = 'ETH9\n'
 const maxPart = 16_000_000
 function limit(mb) {
@@ -19,6 +19,7 @@ export async function encodeArchive(data, mb = 96) {
     manifest = []
   let size = 0
   for (const k of names) {
+    if (k === 'phonics' && !Object.hasOwn(data.records, k)) continue
     const blob = new Blob([JSON.stringify((legacy.includes(k) ? data.local : data.records)[k])])
     size += blob.size
     if (blob.size > maxPart || size > max)
@@ -45,7 +46,8 @@ export async function decodeArchive(file, mb = 96) {
   if (!Number.isInteger(header) || header < 1 || header > 4096) throw Error('Invalid backup header.')
   let offset = 11 + header
   const manifest = await verify(safeJSON(await file.slice(11, offset).text()))
-  if (!Array.isArray(manifest) || manifest.length !== names.length) throw Error('Incomplete backup.')
+  if (!Array.isArray(manifest) || ![names.length, names.length - 1].includes(manifest.length))
+    throw Error('Incomplete backup.')
   const data = { format: 'eth-workspace/8', local: {}, records: {} }
   for (const [i, part] of manifest.entries()) {
     const { key, bytes, hash } = part

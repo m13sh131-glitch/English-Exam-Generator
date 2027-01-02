@@ -407,6 +407,9 @@ Saved work changed in another tab. Keep your draft. Reload and check Backups.|ت
 Search questions|البحث في الأسئلة
 Private workspace backup|نسخة خاصة من مساحة العمل
 Download private backup|تنزيل نسخة خاصة
+Includes saved Arabic Phonics World profiles, progress, plans, settings, cards and teacher recordings. Temporary child takes are excluded. Use only trusted private backups.|تتضمن النسخة ملفات المتعلمين والتقدّم والخطط والإعدادات والبطاقات وتسجيلات المعلم في عالم الحروف. لا تشمل تسجيلات الأطفال المؤقتة. استخدم النسخ الخاصة الموثوقة فقط.
+Only current saved records are included. Save pending edits and close other tabs first. Settings and previous revisions are excluded.|تتضمن النسخة السجلات الحالية فقط. احفظ التعديلات وأغلق علامات التبويب الأخرى أولًا. لا تشمل إعدادات التطبيق العامة والإصدارات السابقة.
+Backup limit in MB|حدّ النسخة الاحتياطية بالميغابايت
 Inspect backup|فحص النسخة الاحتياطية
 Replace saved workspace|استبدال مساحة العمل المحفوظة
 Build an exam first, then come back to play.|أنشئ اختبارًا أولًا ثم عُد لبدء اللعب.
