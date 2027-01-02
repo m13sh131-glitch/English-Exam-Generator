@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { lessons, sounds, closed } from '../kids/phonics-data.js'
-import audio from '../assets/phonics-audio.js'
+import { createHash } from 'node:crypto'
+import audio, { prompts } from '../assets/phonics-audio.js'
 test('complete alphabet, seven patterns, contextual sukun and distinct vocabulary', () => {
   assert.equal(lessons.map((l) => l.letter).join(''), 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي')
   assert.equal(lessons.filter((l) => l.joins).length, 22)
@@ -21,8 +22,21 @@ test('complete alphabet, seven patterns, contextual sukun and distinct vocabular
   assert.equal(lessons[4].sounds[0].ipa, 'dʒa')
 })
 test('every clip has an explicit unverified manifest entry and long samples last longer', () => {
-  const manifest = JSON.parse(readFileSync('docs/evidence/beta.4/audio-manifest.json', 'utf8'))
-  assert.equal(manifest.length, 418)
+  const manifest = JSON.parse(readFileSync('docs/evidence/beta.5/audio-manifest.json', 'utf8'))
+  assert.equal(manifest.length, 432)
+  assert.equal(Object.keys(prompts).length, 14)
+  assert.equal(new Set(manifest.map((r) => r.id)).size, 432)
+  const digest = (data) => createHash('sha256').update(data).digest('hex')
+  for (const row of manifest) {
+    const clip = Buffer.from(audio[row.id] ?? prompts[row.id].audio, 'base64')
+    assert.equal(digest(clip), row.sha256)
+    assert.equal(clip.length / 8, row.durationMs)
+    assert.equal(row.voice, 'af_msa')
+    assert.ok(row.status.includes('unverified'))
+    assert.equal(row.emphaticApproximation, row.expectedIPA.includes('ˤ'))
+    assert.ok(row.signalSpanMs >= 120)
+    if (prompts[row.id]) assert.equal(prompts[row.id].text, row.written)
+  }
   assert.equal(Object.keys(audio).length, 418)
   for (const { id, text, ipa } of sounds) {
     const row = manifest.find((r) => r.id === id)
@@ -32,8 +46,11 @@ test('every clip has an explicit unverified manifest entry and long samples last
     assert.ok(Buffer.from(audio[id], 'base64').length > 700)
   }
   for (const [i] of lessons.entries())
-    for (let k = 0; k < 3; k++)
-      assert.ok(audio[i + '-' + k].length < audio[i + '-' + (k + 3)].length, i + '-' + k)
+    for (let k = 0; k < 3; k++) {
+      const short = manifest.find((r) => r.id === i + '-' + k)
+      const long = manifest.find((r) => r.id === i + '-' + (k + 3))
+      assert.ok(short.durationMs < long.durationMs && long.signalSpanMs - short.signalSpanMs >= 65, short.id)
+    }
 })
 import { art, scene } from '../kids/phonics-art.js'
 test('each scene composes its own landscape and illustrated dictionary', () => {

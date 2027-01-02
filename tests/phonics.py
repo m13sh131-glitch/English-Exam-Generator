@@ -53,9 +53,10 @@ with sync_playwright() as w:
     if width==390:capture('phone')
  print('Touch layouts, local microphone permission denial, mock capture and deletion passed')
  result=p.evaluate("""async()=>{
- const {default:refs}=await import('./assets/phonics-audio.js')
+ const {default:refs,prompts}=await import('./assets/phonics-audio.js')
  const ctx=new AudioContext(),lengths={}
- for(const [key,text] of Object.entries(refs)){
+ const cues=Object.fromEntries(Object.entries(prompts).map(([id,p])=>[id,p.audio]))
+ for(const [key,text] of Object.entries({...refs,...cues})){
     const data=Uint8Array.from(atob(text),c=>c.charCodeAt(0))
     const buffer=await ctx.decodeAudioData(data.buffer)
     if(!buffer.getChannelData(0).some(x=>Math.abs(x)>.02)) throw Error('Empty '+key)
@@ -65,8 +66,8 @@ with sync_playwright() as w:
  await ctx.close()
  return Object.keys(lengths).length
  }""")
- assert result==418
- print('418 MP3 buffers decoded with signal and 84 short/long duration pairs ordered')
+ assert result==432
+ print('418 references and 14 Noura MP3 buffers decoded with signal and 84 short/long duration pairs ordered')
  p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
  p.reload()
  p.wait_for_selector('#launchPhonics')

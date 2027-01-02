@@ -1,9 +1,6 @@
 name: Check Arabic voice inputs
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/v8-intelligent-education]
-    paths: ['.github/workflows/voice-check.yml']
 permissions:
   contents: read
 jobs:

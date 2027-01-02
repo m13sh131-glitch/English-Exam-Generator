@@ -130,3 +130,9 @@ Next · Complete the remaining regression, public runner evidence and original B
 tests/phonics_backup.py passed offline. Learner and recording counts appear before private download and on inspection. A changed revision rejects a stale restore. Both JSON and segmented archives without the optional final record preserve the current school. Temporary child takes remain outside the vault. A dedicated lesson export still strips profiles and plans.
 
 Next · Check the illustrated exam save race in B02, then P06 and P12. Compare local neural speech with the inventory and maintain separate qualified review status.
+
+### P06, P12 and P26 · Reference replacement
+
+All 418 references were regenerated locally and 14 guidance prompts added. See [signal measurements and review gaps](ARABIC-AUDIO-QUALITY-REPORT.md). No human approval, Saudi dialect or precise emphatic articulation is asserted. No older audio fallback.
+
+Next · Connect the 14 coach phrases to offline listening, practice and feedback. Cancel speech during recordings and on navigation. Keep separate user controls and test real decoding.

@@ -17,9 +17,17 @@ def fetch(path, limit):
 target = Path(sys.argv[1])
 target.mkdir(exist_ok=True)
 (target/'LICENSE').write_bytes(Path('docs/evidence/beta.5/Apache-2.0.txt').read_bytes())
-for model in ('oddadmix/Nabra-7M-Distill', 'oddadmix/Nabra-7M-Distill-ONNX'):
-    info = json.loads(fetch('api/models/'+model, 300000))
-    ref = info['sha']
+checksums = {
+    'onnx/model_fp16.onnx': 'cafb38ee0d39629c1e228fd7f120bb8dbec896342880f3ac8318cfc10e3f19ff',
+    'voices/af_msa.bin': '129d447a7c9bdce1d5b6cb5ecb789bbfd9f427b7775131a97dfa5638583b3b92',
+}
+for model,ref in [
+    ('oddadmix/Nabra-7M-Distill','03b95013d3dcd8be6f0b0412a157d25518c7b756'),
+    ('oddadmix/Nabra-7M-Distill-ONNX','bbac0f1e6b001bfae89871be366a4b000180deb2')]:
+
+    info = json.loads(fetch('api/models/'+model+'/revision/'+ref, 300000))
+    if info['sha'] != ref:
+        raise ValueError('Unexpected revision')
     license_id = info.get('cardData',{}).get('license')
     print(model, ref, license_id, flush=True)
     card = fetch(model+'/raw/'+ref+'/README.md', 200000).decode()
@@ -32,5 +40,7 @@ for model in ('oddadmix/Nabra-7M-Distill', 'oddadmix/Nabra-7M-Distill-ONNX'):
     if model.endswith('ONNX'):
         for file, size in [('onnx/model_fp16.onnx',19000000),('voices/af_msa.bin',600000)]:
             raw = fetch(model+'/resolve/'+ref+'/'+file,size)
-            print(file,len(raw),hashlib.sha256(raw).hexdigest())
+            if hashlib.sha256(raw).hexdigest() != checksums[file]:
+                raise ValueError('Unexpected model input')
+            print(file,len(raw),checksums[file])
             (target/Path(file).name).write_bytes(raw)
