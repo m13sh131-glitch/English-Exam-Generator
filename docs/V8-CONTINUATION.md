@@ -942,3 +942,15 @@ Tests · 4 scanner checks, the weighted 100-answer browser fixture and three 1,0
 Remaining work and limitations · Physical pencils, camera variation and cross-session batch recovery need further work. See OMR-ERASURES, OMR-ERASURE-HOLDOUT and OMR-PHYSICAL.
 
 Next step · Finish the offline sukun building and writing lab. Run tests/sukun.py plus the original lesson and game suites. Then extend the print matrix.
+
+### Teach sukun through paired listening, silent assembly and handwriting practice
+
+Latest engineering commit `a9e791c2c2c9` · P08, P15, P16, P23. Added a linked workshop in all worlds, three-stage playback highlighting, feedback and reusable freehand tools with single-pointer tracking and dots.
+
+Modified files · .github/workflows/test.yml docs/ARABIC-PHONICS-GUIDE.md docs/ARABIC-PHONICS-TRACEABILITY.md kids/phonics-games.js kids/phonics-player.js kids/phonics.css kids/phonics.js student-sw.js tests/sukun.py and this log.
+
+Tests · tests/sukun.py passed 28 worlds, 88 distinct models, two assembly tasks, narrow offline layout and axe. The existing 20 games and complete reference decode suite passed again.
+
+Remaining work and limitations · Teacher verification of script, audio and stroke direction remains. Highlights show sequence rather than measured phoneme boundaries. No claim of handwriting recognition.
+
+Next step · P22. Verify 28 letters by 14 sheets in two modes using docs/evidence/beta.4/print_samples.py. Run the full regression and package current Windows, PWA and evidence archives.
