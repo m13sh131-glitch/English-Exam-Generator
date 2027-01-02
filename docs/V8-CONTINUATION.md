@@ -1074,3 +1074,15 @@ Tests · 60/60 Node checks, 8102 assignments, 4295 blind review tokens, 149 pack
 Remaining work and limitations · Twelve reading formats remain drills. Their grade fit and semantics need review. No independent approvals.
 
 Next step · Check Windows and web at this revision. Then exercise B02 roster draft recovery in tests/groups.py with concurrent tabs.
+
+### Verify cold journal rollback and the integrated beta.4 review build
+
+Latest engineering commit `85d0b470c97d` · B02, B03, B05, B17, B18, B20, B23, P16, P25, P26 and P29. Verified application tree 0fd929d2a8c1, refreshed the two reports and documented known failures. Used a script-free page to prevent an automatically restored tab repairing the workspace before inspection.
+
+Modified files · README.md docs/ACCESSIBILITY.md docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/INSTALL.md docs/PERFORMANCE.md docs/V8-BETA4-REPORT.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/animation.txt docs/evidence/beta.4/demo.txt docs/evidence/beta.4/hosted.txt docs/evidence/beta.4/local-installer.txt docs/evidence/beta.4/long-paper.txt docs/evidence/beta.4/long_paper.py docs/evidence/beta.4/offline-games.txt docs/evidence/beta.4/performance-busy.json docs/evidence/beta.4/performance-services.json docs/evidence/beta.4/performance.json docs/evidence/beta.4/regression.txt tests/renderer_recovery.py and this log.
+
+Tests · Both crash modes verified the interrupted legacy write, matching journal, offline recovery and journal cleanup. Hosted 60/60, integration, Chromium, Firefox, WebKit and Windows/Edge passed. Local 100-item layouts, 560 durable completions, 84 shuffled completions and all changed document links passed.
+
+Remaining work and limitations · No independent educational approvals. Native artifact access returned HTTP 403 here. Separate local installer statically verified. OMR exceeded 120 ms under load. Keep the roadmap, pronunciation, real-device, network, Word and assistive technology checks open.
+
+Next step · B02/B10. In tests/groups.py add a two-tab stale roster draft fixture, then implement local scoped undo/redo and review before restoration without altering submitted marks. Follow with P21 teaching pack conflict checks.
