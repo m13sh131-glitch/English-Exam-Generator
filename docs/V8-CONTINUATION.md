@@ -1050,3 +1050,15 @@ Tests · tests/phonics_games.py passed the established 20 activities, delayed ex
 Remaining work and limitations · Three activities sampled with natural shuffle. Fixed coverage covers all 560 combinations, not every permutation.
 
 Next step · B03. Give every spelling target an explicit context and a private explanation. Include the affected records in blind review and preserve the original flag ledger.
+
+### Give 648 spelling assignments explicit sentence clues and private explanations
+
+Latest engineering commit `dd45a794d547` · B03 and B04. Audited 72 spelling targets. Extended quality checks and blind review to all affected assignments. Preserved prior IDs, grades, answer keys, original ledger and candidate count.
+
+Modified files · docs/BANK-AUDIT.md docs/EDUCATOR-REVIEW.md docs/ROADMAP.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/spelling-review.csv scripts/audit-bank.mjs scripts/educator-review.mjs shared/editorial.js shared/spelling.js student-sw.js teacher/quality.js tests/beta4.mjs tests/educator.mjs and this log.
+
+Tests · 59 Node tests, 8102 valid assignments, no outstanding machine warnings, 2375 blind review records in 85 packets. Integration, packaging, educator and assessment browsers passed.
+
+Remaining work and limitations · No actual educator responses. Contextual spelling variants still count as practice. There are zero independently approved questions.
+
+Next step · Verify the updated native and offline builds, then audit legacy reading questions for grade fit and answer cues.
