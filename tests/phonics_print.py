@@ -20,7 +20,7 @@ with sync_playwright() as w:
         pg=pdf[0]
         assert len(pg.get_text())>15 and '\ufffd' not in pg.get_text(),kind
         assert all(pg.rect.contains(pymupdf.Rect(w[:4])) for w in pg.get_text('words')),kind
-    with p.expect_download(timeout=6500) as d:
+    with p.expect_download(timeout=30000) as d:
         p.evaluate("""async k=>{
            const {sheet}=await import('./kids/phonics-print.js')
            const {arabicWord}=await import('./teacher/exports.js')

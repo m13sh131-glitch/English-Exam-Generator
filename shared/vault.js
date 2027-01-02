@@ -159,6 +159,48 @@ export async function currentLegacy(key) {
   }
   throw Error(mismatch)
 }
+// Review an older client's edit. The returned capability can acknowledge
+// only these exact bytes and this IDB baseline, never write the gradebook.
+export async function inspectGradebook() {
+  const key = 'eth.classes'
+  await queue
+  return lock(async () => {
+    requireStableWorkspace()
+    const baseline = await read(stamp(key))
+    const raw = localStorage.getItem(key)
+    const hash = await fingerprint(raw)
+    if (baseline === undefined || baseline === hash) return null
+    if (raw === null) throw Error('Missing gradebook. Restore a trusted backup.')
+    return {
+      raw,
+      hash,
+      acknowledge: () =>
+        enqueue(() =>
+          lock(async () => {
+            let failure
+            try {
+              await transaction('readwrite', (store) => {
+                const req = store.get(stamp(key))
+                req.onsuccess = () => {
+                  try {
+                    requireStableWorkspace()
+                    if (req.result !== baseline || localStorage.getItem(key) !== raw) throw Error(mismatch)
+                    store.put(hash, stamp(key))
+                  } catch (error) {
+                    failure = error
+                    store.transaction.abort()
+                  }
+                }
+              })
+            } catch (error) {
+              throw failure ?? error
+            }
+          }),
+        ),
+    }
+  })
+}
+
 export async function commitLegacy(key, expected, next) {
   if (!legacy.includes(key) || typeof next !== 'string') throw Error('Unknown record.')
   const [before, after] = await Promise.all([fingerprint(expected), fingerprint(next)])

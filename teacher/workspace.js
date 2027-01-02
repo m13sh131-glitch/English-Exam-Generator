@@ -1,6 +1,6 @@
 import { decodeLayout } from './sheets.js'
 import { encodeArchive, decodeArchive } from '../shared/archive.js'
-import { keys, revisions } from '../shared/vault.js'
+import { keys, revisions, inspectGradebook } from '../shared/vault.js'
 import { workspaceSnapshot, replaceWorkspace, verify, safeJSON, seal } from '../shared/vault.js'
 import { download } from '../shared/storage.js'
 import { review, decodeImages, parsePack } from '../shared/packages.js'
@@ -84,6 +84,88 @@ export async function validateWorkspace(data) {
   return data
 }
 
+function gradebookReview($, signal, rtl) {
+  const review = $('inspectGrades'),
+    save = $('saveGrades'),
+    file = $('checkGrades'),
+    accept = $('acceptGrades'),
+    status = $('gradeStatus'),
+    details = $('gradeDetails')
+  let pending
+  function clear() {
+    pending = undefined
+    details.replaceChildren()
+    save.hidden = accept.hidden = $('verifyGrades').hidden = true
+    file.value = ''
+  }
+  const run = async (action) => {
+    review.disabled = file.disabled = save.disabled = accept.disabled = true
+    try {
+      await action()
+    } catch (err) {
+      clear()
+      status.textContent = err.message
+    } finally {
+      review.disabled = file.disabled = save.disabled = accept.disabled = false
+    }
+  }
+  review.onclick = () =>
+    run(async () => {
+      clear()
+      const snapshot = await inspectGradebook()
+      if (!snapshot) {
+        status.textContent = 'No gradebook conflict detected.'
+        return
+      }
+      const record = await seal({ format: 'eth-classes/8', classes: safeJSON(snapshot.raw) })
+      const rows = await gradebook(record)
+      const body = JSON.stringify(record)
+      if (new Blob([body]).size > 12000000) throw Error('Select a gradebook backup under 12 MB.')
+      if (signal.aborted) return
+      pending = { snapshot, body }
+      for (const activity of rows) {
+        const item = document.createElement('li')
+        item.textContent = activity.title + ' · ' + activity.rows.length
+        details.append(item)
+      }
+      details.append('SHA-256 · ' + snapshot.hash.slice(0, 16))
+      status.textContent = 'Check each activity and result count. Download a private copy to continue.'
+      save.hidden = false
+    })
+  save.onclick = () => {
+    download('private-gradebook.json', pending.body)
+    $('verifyGrades').hidden = false
+  }
+  file.onchange = () =>
+    run(async () => {
+      const copy = file.files[0]
+      file.value = ''
+      accept.hidden = true
+      if (!copy || copy.size > 12000000 || (await copy.text()) !== pending.body) {
+        status.textContent = 'Choose the exact copy you just downloaded.'
+        return
+      }
+      status.textContent = 'Private copy verified. Review before accepting.'
+      accept.hidden = false
+    })
+  accept.onclick = () =>
+    run(async () => {
+      if (accept.hidden || signal.aborted) return
+      if (
+        !confirm(
+          rtl()
+            ? 'اعتماد سجل الدرجات المعروض كما هو؟ لن تتغير الدرجات أو بقية مساحة العمل.'
+            : 'Accept this gradebook as saved? Marks and other workspace data will stay unchanged.',
+        )
+      )
+        return
+      await pending.snapshot.acknowledge()
+      clear()
+      status.textContent = 'Gradebook accepted. Retry any pending marks.'
+    })
+  signal.addEventListener('abort', clear, { once: true })
+}
+
 export function workspace(root, signal) {
   root.innerHTML = `<section id="workspaceBackup" class="panel"><h2>Private workspace backup</h2>
   <p>Save exams, class results and rosters, games, family progress, plans, page design, template, slides and installed resources. Includes answers and teacher notes. Store the file privately.</p>
@@ -91,6 +173,13 @@ export function workspace(root, signal) {
   <button id="saveWorkspace">Download private backup</button>
   <label>Inspect backup<input id="workspaceFile" type="file" accept=".json,.ethbackup"></label>
   <p role="status" id="backupStatus"></p><button id="restoreWorkspace" hidden>Replace saved workspace</button></section>
+  <section class="panel" id="gradeReview"><h2>Review an older gradebook edit</h2>
+  <p data-safety>Use only if an older app changed marks. Close older clients first. Only the present gradebook is available here. Check your other backups for missing marks.</p>
+  <button id="inspectGrades">Inspect gradebook conflict</button>
+  <p role="status" id="gradeStatus"></p><ul id="gradeDetails"></ul>
+  <button id="saveGrades" hidden>Download this gradebook</button>
+  <label id="verifyGrades" hidden>Verify downloaded copy<input id="checkGrades" type="file" accept=".json"></label>
+  <button id="acceptGrades" hidden>Accept reviewed gradebook</button></section>
   <section class="panel"><h2>Document history</h2>
   <p data-safety>Choose a saved tool to inspect up to five versions, newest first. Export before restoring.</p>
   <label>Saved tool<select id="historyKey">${keys.map((k) => '<option value="' + k + '">' + k + '</option>').join('')}</select></label>
@@ -101,6 +190,7 @@ export function workspace(root, signal) {
     file = $('workspaceFile'),
     status = $('backupStatus')
   const rtl = () => document.documentElement.lang === 'ar'
+  gradebookReview($, signal, rtl)
   let before, after
   async function run(action) {
     save.disabled = file.disabled = restore.disabled = true

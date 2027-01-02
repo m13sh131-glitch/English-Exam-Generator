@@ -391,6 +391,20 @@ Session closed.|أُغلقت الجلسة.
 Start the optional host and open the loopback teacher address.|شغّل الخادم المحلي وافتح عنوان المعلم على جهازه.
 Start npm run live on the teacher computer first.|شغّل npm run live على جهاز المعلم أولًا.
 Submit answers|إرسال الإجابات
+Review an older gradebook edit|مراجعة تعديل قديم لسجل الدرجات
+Use only if an older app changed marks. Close older clients first. Only the present gradebook is available here. Check your other backups for missing marks.|استخدم هذا الخيار فقط إذا تغيّرت الدرجات في إصدار قديم. أغلق الإصدارات القديمة أولًا. يظهر السجل الحالي فقط. راجع النسخ الأخرى بحثًا عن درجات مفقودة.
+Inspect gradebook conflict|فحص تعارض سجل الدرجات
+Download this gradebook|تنزيل سجل الدرجات المعروض
+Verify downloaded copy|التحقّق من النسخة المنزّلة
+Accept reviewed gradebook|اعتماد السجل بعد المراجعة
+No gradebook conflict detected.|لا يوجد تعارض في سجل الدرجات.
+Missing gradebook. Restore a trusted backup.|سجل الدرجات مفقود. استعد نسخة موثوقة.
+Check each activity and result count. Download a private copy to continue.|تحقّق من كل نشاط وعدد نتائجه. نزّل نسخة خاصة للمتابعة.
+Choose the exact copy you just downloaded.|اختر النسخة التي نزّلتها للتوّ دون تعديل.
+Private copy verified. Review before accepting.|تم التحقّق من النسخة الخاصة. راجع البيانات قبل الاعتماد.
+Gradebook accepted. Retry any pending marks.|تم اعتماد سجل الدرجات. أعد محاولة حفظ الدرجات المعلّقة.
+Saved work changed in another tab. Keep your draft. Reload and check Backups.|تغيّر العمل المحفوظ في علامة تبويب أخرى. احتفظ بمسودتك وأعد تحميل الصفحة وتحقّق من النسخ الاحتياطية.
+Search questions|البحث في الأسئلة
 Private workspace backup|نسخة خاصة من مساحة العمل
 Download private backup|تنزيل نسخة خاصة
 Inspect backup|فحص النسخة الاحتياطية
@@ -616,6 +630,8 @@ const surfaces = [
   '#cameraStatus',
   '#marks option',
   '#workspaceBackup > p',
+  '#gradeStatus',
+  '#search[placeholder]',
   '[data-safety]',
   '#historyItems button',
   '#historyItems',
@@ -690,7 +706,7 @@ function translateElement(element, enabled) {
     originals.set(node, { en: node.data, ar })
     node.data = ar
   }
-  const attr = element.getAttributeNode('aria-label')
+  const attr = element.getAttributeNode(element.id === 'search' ? 'placeholder' : 'aria-label')
   if (!attr) return
   if (enabled) {
     const ar = arabic(attr.value)
