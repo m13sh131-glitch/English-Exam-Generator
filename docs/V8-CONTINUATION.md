@@ -1014,3 +1014,15 @@ Tests · 21 targeted Node tests, package, written, writers, mixed, reconcile and
 Remaining work and limitations · Downloaded drafts need manual re-entry. A crash between gradebook save and cleanup may retain a draft. Other editor history and physical disk pressure are open.
 
 Next step · P16. Extend the geometric tracer with joining forms and the first two marked letters of the selected sukun model. Check all 88 cases and retain isolated practice.
+
+### Guide Arabic joining and marked sukun pairs with the existing tracer
+
+Latest engineering commit `d99674a009d4` · P15, P16, P23 and P26. 72 contextual pathways, 88 marked pairs, review photo, Arabic guidance, no extra game credit.
+
+Modified files · docs/ARABIC-PHONICS-GUIDE.md docs/ARABIC-PHONICS-REPORT.md docs/ARABIC-PHONICS-TRACEABILITY.md docs/ROADMAP.md docs/screens/phonics-joining.png kids/arabic-paths.js kids/phonics-games.js kids/tracing.js student-sw.js tests/phonics.mjs tests/sukun.py tests/tracing.py and this log.
+
+Tests · Four Node phonics tests, all tracing paths, 88 sukun guides, reduced motion, keyboard, freehand, 20 game rounds, delayed exit and five axe states passed.
+
+Remaining work and limitations · Teaching paths require handwriting review and physical pen trials. Word practice beyond the first closed pair remains freehand.
+
+Next step · P26. Verify comparison playback cannot grant credit to another randomized round after rapid replay. Then B03 semantic quality checks.
