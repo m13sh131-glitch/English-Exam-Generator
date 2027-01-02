@@ -70,6 +70,7 @@ function mutate(key, data, session) {
       requireStableWorkspace()
       const next = copy === undefined ? undefined : await seal(copy)
       let stale = false,
+        failure,
         saved
       try {
         await transaction('readwrite', (store) => {
@@ -82,12 +83,17 @@ function mutate(key, data, session) {
               return
             }
             saved = next ? updated(row, next) : { revision: crypto.randomUUID() }
-            store.put(saved, key)
+            try {
+              store.put(saved, key)
+            } catch (err) {
+              failure = err
+              store.transaction.abort()
+            }
           }
         })
       } catch (err) {
         if (stale) throw Error(conflict)
-        throw err
+        throw failure || err
       }
       if (session) session.revision = revision(saved)
       return saved
@@ -377,4 +383,22 @@ export function replaceWorkspace(before, after) {
       localStorage.removeItem(marker)
     }),
   )
+}
+
+// Locate private draft slots even when their associated activity was removed.
+// A removed slot retains only a revision marker, with no prompt or history.
+export async function writtenScopes() {
+  const prefix = 'writtenDraft:'
+  await queue
+  const keys = []
+  await transaction('readonly', (store) => {
+    const cursor = store.openCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'))
+    cursor.onsuccess = () => {
+      const row = cursor.result
+      if (!row) return
+      if (row.value?.current) keys.push(row.key.slice(prefix.length))
+      row.continue()
+    }
+  })
+  return keys
 }

@@ -884,7 +884,7 @@ function classroom() {
         if (writing.isConnected)
           writtenEditor(
             writing,
-            async (data) => {
+            async (data, clearDraft) => {
               const next = {
                 ...data,
                 id: uid(),
@@ -897,10 +897,20 @@ function classroom() {
               await writeClasses(list)
               classes = list
               active = next
-              classroom()
+              try {
+                await clearDraft()
+              } catch {
+                toast(
+                  document.documentElement.lang === 'ar'
+                    ? 'حُفظ الاختبار. راجع المسودة المتبقية.'
+                    : 'Paper saved. Check the remaining draft.',
+                )
+              }
+              if (writing.isConnected) classroom()
             },
             items,
             meta.audio,
+            active?.id,
           )
       })
       .catch((error) => toast(error.message))

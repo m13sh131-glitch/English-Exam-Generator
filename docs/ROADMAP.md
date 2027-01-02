@@ -4,11 +4,11 @@ Use [draft #2](https://github.com/m13sh131-glitch/English-Exam-Generator/pull/2)
 
 ## Next engineering change
 
-B02 · Add recoverable, per-activity drafts to teacher/written.js. Start with the prompt editor and a two-tab test in tests/written.py. Store draft revisions separately from submitted marks. Restore only after explicit review, reject stale writes, allow discard and test quota, cancellation, offline restart and unsaved fields. Keep P16 contextual stroke work separate.
+P16 · Extend the existing tracing controls with contextual joining paths and the first two letters of the selected sukun model. Confirm isolated and connected cases, RTL, keyboard, reduced motion, freehand preservation and separate practice credit.
 
 ## Independent engineering backlog
 
-1. **B02, B16** · Extend autosave and bounded undo to unsaved written prompts, roster edits and the remaining editors. Exercise quota and conflicting older profiles. Limit decoding pressure in image and document workers, test maliciously large inputs with inert fixtures and upgrade the four deprecated build dependencies through compatible packager releases.
+1. **B02, B16** · Extend autosave and bounded undo to roster edits, written score entry and the remaining editors. Exercise quota and conflicting older profiles. Limit decoding pressure in image and document workers, test maliciously large inputs with inert fixtures and upgrade the four deprecated build dependencies through compatible packager releases.
 2. **B03, B04, B10** · Develop original reviewed question sets grade by grade. Start with the [75 editorial candidates and the correction queue](BANK-AUDIT.md). Use the [blind review packets](EDUCATOR-REVIEW.md) and verify identity, disputes and curriculum citations independently. Add owner-reviewed adjudication history without self-approval. Improve listening and matching structure, marking explanations, infeasibility suggestions, form variation and review of revision suggestions. Preserve grade-scoped reporting.
 3. **B05–B08** · Move remaining direct visual shortcuts onto the native layout path. Compare reading order and vector tables on mixed 100-item exams. Extend object placement with text reflow around drawings. Improve multi-column tables, source-page linkage, OCR cancellation and limits. Expand beyond the two simulated residue sets and add opt-in protected batch recovery beyond the current tab.
 4. **B09–B12, B14, B19** · Add bounded restart fault injection, roster reconciliation and new parallel exercises. Extend branching and difficulty in existing activities. Separate camera, file, network and speech UI from the remaining engine interfaces. Verify approved optional speech and AI models only if installed. Keep all manual routes.

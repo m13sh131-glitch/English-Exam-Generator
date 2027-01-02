@@ -1,3 +1,4 @@
+import { promptDrafts } from './prompt-drafts.js'
 import { makeTask } from '../student/task.js'
 import { download } from '../shared/storage.js'
 import { validResponses } from '../shared/written.js'
@@ -7,15 +8,15 @@ import { escape as e } from '../engine.js'
 import { appliedLayout } from './design.js'
 import { result } from '../shared/assessment.js'
 
-export function writtenEditor(root, save, current = [], audio = '') {
+export function writtenEditor(root, save, current = [], audio = '', scope = '') {
   const ar = document.documentElement.lang === 'ar'
   const $ = (id) => root.querySelector('#' + id)
   root.innerHTML = `<summary>Written assessment</summary><p data-safety>Teacher marked. Enter a prompt and a private key or rubric. For matching, enter one pair per line separated by a vertical bar. Use True or False for a statement.</p>
- <label>Paper title<input id="writingTitle" maxlength="100"></label><p>${ar ? 'للاختيار المتعدد أدخل بديلين إلى خمسة في سطور منفصلة، الإجابة الصحيحة أولًا.' : 'For multiple choice, enter two to five options on separate lines, correct answer first.'}</p>
+ <div id="draftTools"></div><fieldset id="draftFields" disabled><legend>${ar ? 'مسودة الاختبار' : 'Paper draft'}</legend><label>Paper title<input id="writingTitle" maxlength="100"></label><p>${ar ? 'للاختيار المتعدد أدخل بديلين إلى خمسة في سطور منفصلة، الإجابة الصحيحة أولًا.' : 'For multiple choice, enter two to five options on separate lines, correct answer first.'}</p>
  ${current.length ? '<label><input type="checkbox" id="mixCurrent">' + (ar ? 'إضافة الاختبار الحالي' : 'Include current exam') + '</label>' : ''}
  <label>Listening script<textarea id="mixedScript" maxlength="4000"></textarea></label><div id="writingList"></div>
  <div class="toolbar"><button id="addWritten">Add question</button><button id="saveWritten" class="primary">Review and save paper</button></div>
- <p role="status" id="writingMessage"></p>`
+ </fieldset><p role="status" id="writingMessage"></p>`
   function add() {
     const row = document.createElement('fieldset')
     row.className = 'card'
@@ -30,15 +31,22 @@ export function writtenEditor(root, save, current = [], audio = '') {
       )
         return
       row.remove()
-      root.querySelectorAll('legend').forEach((l, i) => (l.textContent = 'Q' + (i + 1)))
+      $('writingList')
+        .querySelectorAll('legend')
+        .forEach((l, i) => (l.textContent = 'Q' + (i + 1)))
       $('addWritten').disabled = false
+      drafts.changed()
     }
     $('writingList').append(row)
     $('addWritten').disabled = $('writingList').childElementCount >= 40
     return row
   }
   add()
-  $('addWritten').onclick = () => add().querySelector('select').focus()
+  const drafts = promptDrafts(root, add, scope, current, audio)
+  $('addWritten').onclick = () => {
+    add().querySelector('select').focus()
+    drafts.changed()
+  }
   $('saveWritten').onclick = async (event) => {
     const button = event.currentTarget
     button.disabled = true
@@ -78,12 +86,17 @@ export function writtenEditor(root, save, current = [], audio = '') {
           ar ? 'هل راجعت الأسئلة ومعايير التصحيح؟' : 'Have you reviewed each question and marking guide?',
         )
       )
-        await save({
-          title,
-          items,
-          written: true,
-          audio: $('mixedScript').value.trim() || ($('mixCurrent')?.checked ? audio : ''),
-        })
+        await drafts.submit((clear) =>
+          save(
+            {
+              title,
+              items,
+              written: true,
+              audio: $('mixedScript').value.trim() || ($('mixCurrent')?.checked ? audio : ''),
+            },
+            clear,
+          ),
+        )
     } catch (err) {
       $('writingMessage').textContent = err.message
     } finally {
