@@ -1062,3 +1062,15 @@ Tests · 59 Node tests, 8102 valid assignments, no outstanding machine warnings,
 Remaining work and limitations · No actual educator responses. Contextual spelling variants still count as practice. There are zero independently approved questions.
 
 Next step · Verify the updated native and offline builds, then audit legacy reading questions for grade fit and answer cues.
+
+### Replace single-number reading cues with grade-specific evidence and balanced options
+
+Latest engineering commit `f1b5edee32d2` · B03, B04, B20. Revised 1920 reading assignments and audited their sources, contexts, ranks and keys. The full validator now checks every built-in question against the package limits.
+
+Modified files · docs/BANK-AUDIT.md docs/EDUCATOR-REVIEW.md docs/ROADMAP.md docs/V8-TRACEABILITY.md docs/evidence/beta.4/reading-review.csv scripts/audit-bank.mjs scripts/educator-review.mjs shared/editorial.js shared/reading.js student-sw.js teacher/quality.js tests/beta4.mjs tests/educator.mjs tests/educator.py and this log.
+
+Tests · 60/60 Node checks, 8102 assignments, 4295 blind review tokens, 149 packets, integration, packaging and offline educator import passed. Fixed 80 overlong prompts caught during testing.
+
+Remaining work and limitations · Twelve reading formats remain drills. Their grade fit and semantics need review. No independent approvals.
+
+Next step · Check Windows and web at this revision. Then exercise B02 roster draft recovery in tests/groups.py with concurrent tabs.
