@@ -160,3 +160,11 @@ Next · Record the 418-control playback sweep, complete the native and local reg
 The [offline run](evidence/beta.4/playback.txt) played every reference at normal speed. All 418 unique lesson button IDs, player IDs and blob digests matched. Navigation released all observed playback URLs. See [measurements and reproduction steps](PERFORMANCE.md). The updated [hosted checks](evidence/beta.4/hosted.txt) include the sukun workshop, new cues and old backups. Human sign-off remains zero. Native Word pagination and sustained device checks are still open.
 
 Next · P16. After B02, add a contextual stroke example for a joined sukun pair to the existing workshop and test isolated, connected, non-joining, keyboard and reduced-motion cases before extending it across letters. Keep the freehand route available.
+
+### P25, P26 · Offline completion and exit
+
+The previous packaged run reached the final reward but reloaded with 19 games recorded on the last letter. The asynchronous test predicate returned too early. kids/phonics.js now marks pending saves, waits for the queue on exit and requests the browser's unsaved-changes warning. Teacher actions receive write errors. tests/phonics_games.py holds the workspace lock and verifies the dialog closes only after the final writing record commits.
+
+Run `npm run package` then `python docs/evidence/beta.4/offline_games.py`. The [packaged run](evidence/beta.4/offline-games.txt) completed and restarted all twenty activities on every letter in a single offline profile. Each durable read and the final reload retained all 560 entries. Fixed ordering checks solvable routes. Random permutations, human input and physical power loss remain separate. A browser can ignore the unload warning.
+
+Next · B02 prompt recovery, then P16 contextual stroke paths.

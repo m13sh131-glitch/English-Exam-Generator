@@ -991,3 +991,15 @@ body:has(#phonics) {
     box-shadow: inset 0 -4px #7558cc;
   }
 }
+
+#phonics #savingPh:not(:empty) {
+  position: fixed;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
+  padding: 0.3rem 0.9rem;
+  background: #213359;
+  color: white;
+  border-radius: 1rem;
+  z-index: 5;
+  pointer-events: none;
+}

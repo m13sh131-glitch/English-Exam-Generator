@@ -319,3 +319,7 @@ Next · Complete P22 matrix verification and reconcile native packaging and regr
 The [hosted regression](https://github.com/m13sh131-glitch/English-Exam-Generator/actions/runs/53238497085) passed on `a9866b31f59b`, following the scanner and sukun fixture fixes. See [selected output](evidence/beta.4/hosted.txt), [local transcript](evidence/beta.4/regression.txt) and [measurement conditions](PERFORMANCE.md). Three dependency scans found zero known vulnerabilities. Four transitive build dependencies are deprecated. Native Windows and cross-built installer checks have separate hashes in the [owner report](V8-BETA4-REPORT.md). The 784 phonics worksheet combinations in both formats passed structural checks.
 
 Next · B02. Start a two-tab prompt recovery test in tests/written.py. Implement per-activity revisions in teacher/written.js, separate from submitted responses. Require review before recovery, reject stale updates and cover quota, discard, restart and cancellation. See [the remaining work for both phases](ROADMAP.md).
+
+### B02, B20 · Queue drain and offline game progress
+
+Verified the interrupted review head f308da8728e6 against the remote, draft #2 and successful run 53239228927. The [Arabic progress test](evidence/beta.4/offline-games.txt) now checks committed records and the app waits for pending writes before closing the phonics dialog. Browser shutdown can still interrupt uncommitted work. Continue with the per-activity prompt recovery test.

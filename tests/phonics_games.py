@@ -61,4 +61,25 @@ with sync_playwright() as w:
     click('#againPh');click('#listPh')
  assert not errors,errors
  eventually(p,"""async()=>{let d=await (await import('./shared/vault.js')).get('phonics'); return d?.profiles[0].letters[1].games.length===20}""")
+ # Block a new save and ensure Leave waits, even after changing screens.
+ p.evaluate("""()=>new Promise(ready=>{
+    navigator.locks.request('eth.restore',()=>new Promise(done=>{
+        window.finishFixture=done
+        ready()
+    }))
+ })""")
+ click('[data-game="12"]')
+ p.evaluate("()=>{for(let i=0;i<80;i++)document.querySelector('#stepPen').click()}")
+ expect(p.locator('#phonics')).to_have_attribute('aria-busy','true')
+ click('#phBack')
+ expect(p.locator('#savingPh')).to_be_visible()
+ click('#leavePh')
+ expect(p.locator('#phonics')).to_be_visible()
+ p.evaluate('finishFixture()')
+ expect(p.locator('#phonics')).to_have_count(0)
+ p.reload()
+ p.wait_for_selector('#launchPhonics')
+ assert p.evaluate("""async()=>{const x=(await (await import('./shared/vault.js')).get('phonics')).profiles[0].letters[1];return x.games.length===20&&x.writing===2}""")
+ assert not errors, errors
+ print('Blocked close, pending state and post-commit offline reload passed')
  b.close()

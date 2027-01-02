@@ -87,16 +87,40 @@ export async function openPhonics() {
     if ($('alertPh')) $('alertPh').textContent = msg
   }
   let saving = Promise.resolve(),
-    failed = false
+    pending = 0,
+    failed = false,
+    closing = false
+  function warn(ev) {
+    ev.preventDefault()
+    ev.returnValue = true
+  }
+  function indicator() {
+    root.setAttribute('aria-busy', String(pending > 0))
+    if ($('savingPh')) $('savingPh').textContent = pending ? 'جارٍ حفظ التقدّم…' : ''
+    if (pending || failed) window.addEventListener('beforeunload', warn)
+    else window.removeEventListener('beforeunload', warn)
+  }
   function save() {
     const snapshot = structuredClone(data)
-    saving = saving
-      .then(() => db.save(snapshot))
-      .catch((error) => {
+    pending++
+    indicator()
+    const write = saving.then(() => db.save(snapshot))
+    // Keep the queue usable after quota failures. Teacher commands must still
+    // see the rejection, so a failed import cannot report a successful save.
+    saving = write.then(
+      () => {
+        failed = false
+        pending--
+        indicator()
+      },
+      (error) => {
         failed = true
+        pending--
+        indicator()
         report('تعذّر الحفظ. صدّر نسخة محلية قبل الإغلاق. ' + error.message)
-      })
-    return saving
+      },
+    )
+    return write
   }
   function track(kind, value, correct = true, confusion = '') {
     const stat = (profile.letters[index] ??= empty())
@@ -124,9 +148,15 @@ export async function openPhonics() {
     ev.preventDefault()
     close()
   }
-  function close() {
-    if (failed && !confirm('توجد تغييرات لم تحفظ. هل تريد المغادرة؟')) return
+  async function close() {
+    if (closing) return
+    closing = true
     sound.clear()
+    // New game events can arrive while a preceding transaction is finishing.
+    while (pending) await saving
+    closing = false
+    if (failed && !confirm('توجد تغييرات لم تحفظ. هل تريد المغادرة؟')) return
+    window.removeEventListener('beforeunload', warn)
     document.removeEventListener('visibilitychange', hide)
     root.close()
     root.remove()
@@ -137,7 +167,7 @@ export async function openPhonics() {
     root.innerHTML =
       '<div class="phNav"><button id="phBack">' +
       (back ? 'الخريطة' : 'العودة للمكتبة') +
-      '</button><b>عالم الحروف العربية</b><button id="teachPh">للمعلّم</button><button id="optionsPh">الإعدادات</button><button id="leavePh" aria-label="إغلاق">×</button></div><div id="alertPh" role="alert"></div><div class="phPage"><div class="coach">' +
+      '</button><b>عالم الحروف العربية</b><button id="teachPh">للمعلّم</button><button id="optionsPh">الإعدادات</button><button id="leavePh" aria-label="إغلاق">×</button></div><div id="savingPh" role="status"></div><div id="alertPh" role="alert"></div><div class="phPage"><div class="coach">' +
       owl +
       '<div><strong tabindex="-1">' +
       e(instruction) +
@@ -160,6 +190,7 @@ export async function openPhonics() {
     if ($('say')) $('say').onclick = () => sound.speak(cue)
     root.scrollTop = 0
     root.querySelector('.coach strong').focus({ preventScroll: true })
+    indicator()
     if (failed) report('توجد تعديلات غير محفوظة. احفظ نسخة محلية.')
     motion()
   }
